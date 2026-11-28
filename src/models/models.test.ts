@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { characterRig } from '../animation/rig'
 import { inspectAsset } from '../capabilities/runtime'
 import { listVariations } from '../data/recipe'
+import { fastWorldBounds } from '../matrix-utils'
 import { extraAssets } from './collections'
 import { getExpansionAsset } from './expansion/registry'
 import { buildModel } from './index'
@@ -71,7 +72,7 @@ describe.each(allModelVariants)('$key ($recipe.name)', ({ recipe, category, id }
       new T.Color(recipe.primary).getHexString(),
       new T.Color(recipe.accent).getHexString(),
     ]))
-    const bounds = new T.Box3().setFromObject(hd)
+    const bounds = fastWorldBounds(hd)
     const size = bounds.getSize(new T.Vector3()).toArray()
     expect(size.every(v => Number.isFinite(v) && v > 0.5 && v < 5)).toBe(true)
     expect(bounds.min.y).toBeGreaterThan(-0.025)
@@ -156,8 +157,11 @@ describe.each(allModelVariants)('$key ($recipe.name)', ({ recipe, category, id }
       const geometry = skin.geometry as T.BufferGeometry
       const indices = geometry.getAttribute('skinIndex')
       const weights = geometry.getAttribute('skinWeight')
-      const vertex = Array.from({ length: indices.count }, (_, i) => i).find(i => indices.getX(i) === armIndex)
-      if (vertex === undefined) throw new Error('Upper arm has no bound geometry')
+      let vertex = -1
+      for (let i = 0; i < indices.count; i++) {
+        if (indices.getX(i) === armIndex) { vertex = i; break }
+      }
+      if (vertex < 0) throw new Error('Upper arm has no bound geometry')
       expect(weights.getX(vertex)).toBe(1)
       scene.updateMatrixWorld(true)
       const rest = skin.getVertexPosition(vertex, new T.Vector3())

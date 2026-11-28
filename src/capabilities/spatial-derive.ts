@@ -159,60 +159,69 @@ function detectFlatSurfaces(root: T.Object3D, invRoot: T.Matrix4, excludeRoots: 
   const meshBoxes: T.Box3[] = [];
   const rel = new T.Matrix4();
   const v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3();
-  const e1 = new T.Vector3(), e2 = new T.Vector3(), cross = new T.Vector3();
 
   root.traverse(child => {
     if (child.userData.studioOverlay || !(child instanceof T.Mesh) || child instanceof T.SkinnedMesh) return;
     if (isDescendantOfAny(child, excludeRoots)) return;
     const mesh = child as TypedMesh;
-    const pos = mesh.geometry.getAttribute('position') as T.BufferAttribute | undefined;
+    const pos = mesh.geometry.getAttribute('position') as T.BufferAttribute | T.InterleavedBufferAttribute | undefined;
     if (!pos || pos.count < 3) return;
     rel.multiplyMatrices(invRoot, mesh.matrixWorld);
     const mBox = new T.Box3();
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    if (mesh.geometry.boundingBox && isAxisAlignedMatrix(rel)) {
-      mBox.copy(mesh.geometry.boundingBox).applyMatrix4(rel);
-    } else {
-      for (let i = 0; i < pos.count; i++) {
-        v0.fromBufferAttribute(pos, i).applyMatrix4(rel);
-        mBox.expandByPoint(v0);
-      }
+    if (mesh.geometry.boundingBox && isAxisAlignedMatrix(rel)) mBox.copy(mesh.geometry.boundingBox).applyMatrix4(rel);
+    else {
+      for (let i = 0; i < pos.count; i++) mBox.expandByPoint(v0.fromBufferAttribute(pos, i).applyMatrix4(rel));
     }
     if (!mBox.isEmpty()) meshBoxes.push(mBox);
+    if (mBox.isEmpty() || mBox.max.y < 0.2) return;
 
     const flip = rel.determinant() < 0;
     const idx = mesh.geometry.index;
     const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
+    const e = rel.elements;
+    const affine = e[3] === 0 && e[7] === 0 && e[11] === 0 && e[15] === 1;
+    const posArr = affine && !(pos instanceof T.InterleavedBufferAttribute) && pos.itemSize === 3 && !pos.normalized ? pos.array : null;
+    const idxArr = idx ? idx.array : null;
+    const [e0, e1, e2, , e4, e5, e6, , e8, e9, e10, , e12, e13, e14] = e;
+    const o1s = flip ? 2 : 1, o2s = flip ? 1 : 2;
     for (let t = 0; t < triCount; t++) {
-      const i0 = idx ? idx.getX(t * 3) : t * 3;
-      const i1 = idx ? idx.getX(t * 3 + (flip ? 2 : 1)) : t * 3 + (flip ? 2 : 1);
-      const i2 = idx ? idx.getX(t * 3 + (flip ? 1 : 2)) : t * 3 + (flip ? 1 : 2);
-      v0.fromBufferAttribute(pos, i0).applyMatrix4(rel);
-      v1.fromBufferAttribute(pos, i1).applyMatrix4(rel);
-      v2.fromBufferAttribute(pos, i2).applyMatrix4(rel);
-      e1.subVectors(v1, v0);
-      e2.subVectors(v2, v0);
-      cross.crossVectors(e1, e2);
-      const mag = cross.length();
-      if (mag < 1e-6) continue;
-      if (cross.y / mag < 0.992) continue;
-      const avgY = (v0.y + v1.y + v2.y) / 3;
-      if (avgY < 0.2) continue;
-      const area = mag * 0.5;
-      const band = Math.round(avgY * 50); // 2cm height bands
-      const cur = byBand.get(band);
-      const minX = Math.min(v0.x, v1.x, v2.x);
-      const maxX = Math.max(v0.x, v1.x, v2.x);
-      const minZ = Math.min(v0.z, v1.z, v2.z);
-      const maxZ = Math.max(v0.z, v1.z, v2.z);
-      if (!cur) {
-        byBand.set(band, { y: avgY, minX, maxX, minZ, maxZ, area });
+      const b = t * 3;
+      const i0 = idxArr ? Number(idxArr[b]) : b;
+      const i1 = idxArr ? Number(idxArr[b + o1s]) : b + o1s;
+      const i2 = idxArr ? Number(idxArr[b + o2s]) : b + o2s;
+      let x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number;
+      if (posArr) {
+        const p0 = i0 * 3, p1 = i1 * 3, p2 = i2 * 3;
+        const a0 = Number(posArr[p0]), b0 = Number(posArr[p0 + 1]), c0 = Number(posArr[p0 + 2]);
+        const a1 = Number(posArr[p1]), b1 = Number(posArr[p1 + 1]), c1 = Number(posArr[p1 + 2]);
+        const a2 = Number(posArr[p2]), b2 = Number(posArr[p2 + 1]), c2 = Number(posArr[p2 + 2]);
+        y0 = e1 * a0 + e5 * b0 + e9 * c0 + e13; y1 = e1 * a1 + e5 * b1 + e9 * c1 + e13; y2 = e1 * a2 + e5 * b2 + e9 * c2 + e13;
+        if (y0 + y1 + y2 < 0.6) continue;
+        x0 = e0 * a0 + e4 * b0 + e8 * c0 + e12; z0 = e2 * a0 + e6 * b0 + e10 * c0 + e14;
+        x1 = e0 * a1 + e4 * b1 + e8 * c1 + e12; z1 = e2 * a1 + e6 * b1 + e10 * c1 + e14;
+        x2 = e0 * a2 + e4 * b2 + e8 * c2 + e12; z2 = e2 * a2 + e6 * b2 + e10 * c2 + e14;
       } else {
+        v0.fromBufferAttribute(pos, i0).applyMatrix4(rel);
+        v1.fromBufferAttribute(pos, i1).applyMatrix4(rel);
+        v2.fromBufferAttribute(pos, i2).applyMatrix4(rel);
+        if (v0.y + v1.y + v2.y < 0.6) continue;
+        x0 = v0.x; y0 = v0.y; z0 = v0.z; x1 = v1.x; y1 = v1.y; z1 = v1.z; x2 = v2.x; y2 = v2.y; z2 = v2.z;
+      }
+      const ex1 = x1 - x0, ey1 = y1 - y0, ez1 = z1 - z0, ex2 = x2 - x0, ey2 = y2 - y0, ez2 = z2 - z0;
+      const cy = ez1 * ex2 - ex1 * ez2;
+      if (cy <= 0) continue;
+      const cx = ey1 * ez2 - ez1 * ey2, cz = ex1 * ey2 - ey1 * ex2;
+      const magSq = cx * cx + cy * cy + cz * cz;
+      if (magSq < 1e-12 || cy * cy < 0.984064 * magSq) continue;
+      const avgY = (y0 + y1 + y2) / 3, area = Math.sqrt(magSq) * 0.5, band = Math.round(avgY * 50);
+      const cur = byBand.get(band);
+      const minX = Math.min(x0, x1, x2), maxX = Math.max(x0, x1, x2), minZ = Math.min(z0, z1, z2), maxZ = Math.max(z0, z1, z2);
+      if (!cur) byBand.set(band, { y: avgY, minX, maxX, minZ, maxZ, area });
+      else {
         cur.area += area;
-        if (minX < cur.minX) cur.minX = minX;
-        if (maxX > cur.maxX) cur.maxX = maxX;
-        if (minZ < cur.minZ) cur.minZ = minZ;
-        if (maxZ > cur.maxZ) cur.maxZ = maxZ;
+        if (minX < cur.minX) cur.minX = minX; if (maxX > cur.maxX) cur.maxX = maxX;
+        if (minZ < cur.minZ) cur.minZ = minZ; if (maxZ > cur.maxZ) cur.maxZ = maxZ;
       }
     }
   });
@@ -220,32 +229,18 @@ function detectFlatSurfaces(root: T.Object3D, invRoot: T.Matrix4, excludeRoots: 
   const candidates = [...byBand.values()]
     .filter(c => c.area >= 0.16 && (c.maxX - c.minX) >= 0.3 && (c.maxZ - c.minZ) >= 0.3)
     .sort((a, b) => b.area - a.area);
-
   const selected: SurfaceSpec[] = [];
   const usedHeights: number[] = [];
   for (const c of candidates) {
     if (selected.length >= 4) break;
     if (usedHeights.some(y => Math.abs(y - c.y) < 0.14)) continue;
-    const cx = (c.minX + c.maxX) * 0.5;
-    const cz = (c.minZ + c.maxZ) * 0.5;
-    const w = c.maxX - c.minX;
-    const d = c.maxZ - c.minZ;
-    // Measure overhead headroom directly above the inner 60% of the surface.
-    let headroom = Infinity;
-    let occluded = false;
-    const innerMinX = cx - w * 0.3, innerMaxX = cx + w * 0.3;
-    const innerMinZ = cz - d * 0.3, innerMaxZ = cz + d * 0.3;
+    const cx = (c.minX + c.maxX) * 0.5, cz = (c.minZ + c.maxZ) * 0.5, w = c.maxX - c.minX, d = c.maxZ - c.minZ;
+    let headroom = Infinity, occluded = false;
+    const innerMinX = cx - w * 0.3, innerMaxX = cx + w * 0.3, innerMinZ = cz - d * 0.3, innerMaxZ = cz + d * 0.3;
     for (const mb of meshBoxes) {
       if (mb.max.x <= innerMinX || mb.min.x >= innerMaxX || mb.max.z <= innerMinZ || mb.min.z >= innerMaxZ) continue;
-      if (mb.min.y < c.y + 0.02 && mb.max.y > c.y + 0.05) {
-        // A solid mesh passes right through the center of this flat band (e.g. a wall base flange).
-        occluded = true;
-        break;
-      }
-      if (mb.min.y >= c.y + 0.02) {
-        const gap = mb.min.y - c.y;
-        if (gap < headroom) headroom = gap;
-      }
+      if (mb.min.y < c.y + 0.02 && mb.max.y > c.y + 0.05) { occluded = true; break; }
+      if (mb.min.y >= c.y + 0.02) { const gap = mb.min.y - c.y; if (gap < headroom) headroom = gap; }
     }
     if (occluded || headroom < 0.2) continue;
     usedHeights.push(c.y);

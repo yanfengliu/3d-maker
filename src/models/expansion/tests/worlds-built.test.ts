@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Recipe } from '../../../data/recipe';
+import { fastWorldBounds } from '../../../matrix-utils';
 import type { ProceduralAssetDef } from '../../collection-types';
 import { extraAssets } from '../../collections';
 import { auditModelCraft } from '../../craft-invariants';
@@ -163,8 +164,7 @@ describe.each(allAssets)('$code $name ($id)', def => {
     for (const scene of [stdPainted, hdPainted]) {
       const colors = collectMeshes(scene).flatMap(m => [m.material].flat().map(mat => mat.color.getHexString()));
       expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']));
-      scene.updateMatrixWorld(true);
-      const bounds = new T.Box3().setFromObject(scene);
+      const bounds = fastWorldBounds(scene);
       const size = bounds.getSize(new T.Vector3()).toArray();
       expect(size.every(v => Number.isFinite(v) && v > 0.55 && v < 4.6), `Bad size ${JSON.stringify(size)}`).toBe(true);
       expect(bounds.min.y).toBeGreaterThanOrEqual(-0.025);

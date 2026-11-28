@@ -171,10 +171,15 @@ try {
   const resized = await pixels();
   assert.ok(resized.dark > 200 && resized.paint > 100, 'Resizing the workspace cleared the viewport');
   await page.setViewportSize({width:1440,height:1000});
+  const pauseIfPlaying = async (target) => {
+    if (!ciSmoke) return;
+    if (/Pause/.test(await target.locator('#play').innerText())) await target.click('#play');
+  };
   if (!ciSmoke) await verifyBrowsing(page, fixture, out);
   else {
     await page.getByRole('button', { name: 'Open Field Pilot', exact: true }).click();
     await page.waitForFunction(() => window.forgeStudio.getRecipe()?.template === 'field-pilot');
+    await pauseIfPlaying(page);
   }
   await page.locator('#assetName').fill('Game Pilot');
   await page.locator('#assetName').press('Tab');
@@ -259,6 +264,7 @@ try {
     () => !document.querySelector('dialog').open && window.forgeStudio.getRecipe() === null,
   );
   assert.deepEqual(await page.evaluate(() => window.forgeStudio.listClips().map(clip => clip.name)), originalClips);
+  await pauseIfPlaying(page);
   await page.click('#wire');
   const roundTrip=await page.evaluate(async()=>{
     const bytes=await window.forgeStudio.exportGLB(),length=new DataView(bytes).getUint32(12,true);
@@ -281,16 +287,19 @@ try {
   await showSaved(page);
   await page.getByRole('button', { name: 'Open Imported pilot final', exact: true }).click();
   await page.waitForFunction(() => window.forgeStudio.getImportEdits()?.name === 'Imported pilot final');
+  await pauseIfPlaying(page);
   await showSaved(page);
-  const stale=await page.context().newPage();await stale.goto(origin+site);await stale.waitForFunction((smoke)=>smoke?Boolean(window.forgeStudio):window.__shotReady, ciSmoke);
+  const stale=await page.context().newPage();await stale.goto(origin+site+(ciSmoke?'?shot=1':''));await stale.waitForFunction((smoke)=>smoke?Boolean(window.forgeStudio):window.__shotReady, ciSmoke);
   await showSaved(stale);
   await stale.getByRole('button', { name: 'Open Imported pilot final', exact: true }).click();
   await stale.waitForFunction(()=>window.forgeStudio.getImportEdits()?.name==='Imported pilot final');
+  await pauseIfPlaying(stale);
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete Imported pilot' }).click();
   await page.waitForFunction(async () => (await window.forgeStudio.listInventory()).length === 1);
   const staleError=await stale.evaluate(async()=>{try{await window.forgeStudio.save();return '';}catch(error){return error.message;}});
   assert.match(staleError,/removed|no longer|deleted/i);await stale.close();
+  if (ciSmoke) await page.close();
   if (!ciSmoke) {
     const playback = await context.newPage();
     await playback.goto(origin + site + '?asset=field-pilot');

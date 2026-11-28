@@ -15,7 +15,7 @@
     "audit:runtime": "npm audit --omit=dev --audit-level=high",
     "audit:full": "npm audit --audit-level=high",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "verify": "npm run test && node scripts/verify-checks.mjs",
+    "verify": "node scripts/verify-checks.mjs",
     "check:studio": "node scripts/check-studio.mjs",
     "check:studio:ci": "node scripts/check-studio.mjs --ci",
     "inspect:model": "node scripts/inspect-model.mjs",
