@@ -77,4 +77,3 @@ export function distantTraveller(data, rigs) {
   scene.updateMatrixWorld(true);
   return { scene, mesh, durations };
 }
-

@@ -1,6 +1,6 @@
 # Versioned site models and instanced GLB import
 
-Status: active
+Status: complete
 Owner: Codex integration owner
 Created: 2026-11-28
 Updated: 2026-11-28
@@ -37,3 +37,5 @@ The registered v1 is 273,100 bytes and contains 21,470 triangles. Its six meshes
 ## SFO arrivals additions
 
 The catalog gains two versioned exports from the airport scene. Check every retained character vertex against the reduced pose atlas and each staircase tread and landing against its authored elevation. Inspect both exports through the studio importer and retain the source blobs, credits and release digests in the catalog.
+
+Both v1 GLBs passed source correspondence and seven-view studio import. The T1 export contains 1,182 triangles. The Family Traveller export contains 299 triangles and 23 animated joints. The [integration review](reviews/4_integration.md) independently measured all thirteen character samples and confirmed all five source fingerprints. All 9,903 unit tests, strict TypeScript, zero-warning ESLint, app and SDK builds, bundle checks, and both studio browser gates passed.

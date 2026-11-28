@@ -25,7 +25,7 @@ it('imports the mapped forty-riser flight with two landings and a closed load-be
     const along = j / spans, point = new Vector3(0, 6.6 * along + 0.985, run * along);
     for (const side of [-1, 1]) {
       const ray = new Raycaster(point, new Vector3(side, 0, 0), 0, 0.91);
-      expect(ray.intersectObject(scene, true)[0]?.distance, 'post ' + j + ' side ' + side).toBeCloseTo(0.827, 3);
+      expect(ray.intersectObject(scene, true)[0]?.distance, `post ${String(j)} side ${String(side)}`).toBeCloseTo(0.827, 3);
     }
   }
   for (let step = 0; step < 40; step++) {
@@ -64,4 +64,3 @@ it('loads the distant Family Traveller as a single animated skin with its named 
     action.stop();
   }
 });
-

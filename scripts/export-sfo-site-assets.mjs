@@ -106,4 +106,3 @@ if (action === '--write') {
 console.log(JSON.stringify({ asset: id, bytes: bytes.length, sha256: checksum(bytes), dimensionsMetres: size.toArray(),
   triangles: copy.geometry.index.count / 3, vertices: copy.geometry.getAttribute('position').count,
   clips: gltf.animations.map(c => c.name) }));
-
