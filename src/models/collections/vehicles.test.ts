@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createAssetController } from '../../capabilities/runtime';
 import type { AssetCapabilities } from '../../capabilities/schema';
 import type { Recipe } from '../../data/recipe';
@@ -77,22 +77,34 @@ describe('vehicles collection metadata', () => {
 });
 
 describe.each(allVehicles)('$code $name ($id)', def => {
+  let cachedHdFull: T.Group | undefined;
+  let cachedHdSimple: T.Group | undefined;
+  let cachedStdFull: T.Group | undefined;
+  const getHdFull = () => (cachedHdFull ??= buildAsset(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true }));
+  const getHdSimple = () => (cachedHdSimple ??= buildAsset(def, { detail: false, quality: 'hd' }));
+  const getStdFull = () => (cachedStdFull ??= buildAsset(def, { quality: 'standard', detail: true }));
+  afterAll(() => {
+    cachedHdFull = undefined;
+    cachedHdSimple = undefined;
+    cachedStdFull = undefined;
+  });
+
   it('builds finite grounded geometry using both primary and accent colors', () => {
-    const scene = buildAsset(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true });
+    const scene = getHdFull();
     const builtMeshes = meshes(scene);
     expect(builtMeshes.length).toBeGreaterThan(5);
     const colors = builtMeshes.flatMap(item =>
       [item.material].flat().map(mat => mat.color.getHexString()),
     );
     expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']));
+    let nonFinite = 0;
     for (const item of builtMeshes) {
       const pos = item.geometry.getAttribute('position');
       for (let i = 0; i < pos.count; i++) {
-        expect(Number.isFinite(pos.getX(i))).toBe(true);
-        expect(Number.isFinite(pos.getY(i))).toBe(true);
-        expect(Number.isFinite(pos.getZ(i))).toBe(true);
+        if (!Number.isFinite(pos.getX(i)) || !Number.isFinite(pos.getY(i)) || !Number.isFinite(pos.getZ(i))) nonFinite++;
       }
     }
+    expect(nonFinite).toBe(0);
     const bounds = new T.Box3().setFromObject(scene);
     const size = bounds.getSize(new T.Vector3()).toArray();
     expect(size.every(v => Number.isFinite(v) && v > 0.5 && v < 5)).toBe(true);
@@ -101,8 +113,8 @@ describe.each(allVehicles)('$code $name ($id)', def => {
   });
 
   it('reduces vertices with detail: false while keeping all rigged, detachable, and animated nodes', () => {
-    const detailed = buildAsset(def, { detail: true, quality: 'hd' });
-    const simplified = buildAsset(def, { detail: false, quality: 'hd' });
+    const detailed = getHdFull();
+    const simplified = getHdSimple();
     expect(vertices(simplified)).toBeLessThan(vertices(detailed));
     for (const part of def.riggedParts) {
       expect(detailed.getObjectByName(part.name)).toBeDefined();
@@ -121,8 +133,8 @@ describe.each(allVehicles)('$code $name ($id)', def => {
   });
 
   it('produces > 2x triangles in HD with identical clip and track bindings', () => {
-    const standard = buildAsset(def, { quality: 'standard', detail: true });
-    const hd = buildAsset(def, { quality: 'hd', detail: true });
+    const standard = getStdFull();
+    const hd = getHdFull();
     expect(triangles(hd)).toBeGreaterThan(triangles(standard) * 2);
     const bindings = (model: T.Group) =>
       model.animations.map(clip => [clip.name, ...clip.tracks.map(track => track.name)]);
@@ -136,7 +148,7 @@ describe.each(allVehicles)('$code $name ($id)', def => {
   });
 
   it('plays every animation clip cleanly and moves targeted joints at t = 0.193 * duration', () => {
-    const scene = buildAsset(def, { quality: 'hd', detail: true });
+    const scene = getHdFull();
     expect(scene.animations.length).toBeGreaterThan(0);
     for (const clip of scene.animations) {
       const mixer = new T.AnimationMixer(scene);
@@ -154,11 +166,12 @@ describe.each(allVehicles)('$code $name ($id)', def => {
       scene.updateMatrixWorld(true);
       expect(tracks.some(({ node, original }) => !node.matrix.equals(original))).toBe(true);
       mixer.stopAllAction();
+      scene.updateMatrixWorld(true);
     }
   });
 
   it('drives every rigged part and toggles every detachable part via AssetController', () => {
-    const scene = buildAsset(def, { quality: 'hd', detail: true });
+    const scene = getHdFull();
     const caps: AssetCapabilities = {
       version: 1,
       name: def.name,

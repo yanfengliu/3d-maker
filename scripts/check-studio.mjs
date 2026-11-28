@@ -106,22 +106,24 @@ try {
   assert.ok(before.dark > 200 && before.paint > 100, JSON.stringify(before));
   assert.equal(await page.evaluate(() => window.forgeStudio.getProjection()), 'perspective');
   assert.equal(await page.locator('#projection').inputValue(), 'perspective');
-  await page.screenshot({ path: join(out, 'desktop.png'), fullPage: true });
-  await page.screenshot({ path: join(out, 'projection-perspective.png') });
+  if (!ciSmoke) {
+    await page.screenshot({ path: join(out, 'desktop.png'), fullPage: true });
+    await page.screenshot({ path: join(out, 'projection-perspective.png') });
+  }
   // Switch to Orthographic and verify both visual projection change and persistence across a second localhost port!
   await page.selectOption('#projection', 'orthographic');
-  await page.waitForTimeout(160);
+  await waitFrames(page, ciSmoke ? 2 : 3);
   assert.equal(await page.evaluate(() => window.forgeStudio.getProjection()), 'orthographic');
   const orthoPixels = await pixels();
   assert.notEqual(orthoPixels.signature, before.signature, 'Switching to Orthographic did not change viewport rendering');
-  await page.screenshot({ path: join(out, 'projection-orthographic.png') });
+  if (!ciSmoke) await page.screenshot({ path: join(out, 'projection-orthographic.png') });
   const secondServer = createServer(server.listeners('request')[0]);
   await new Promise((ok, fail) => { secondServer.once('error', fail); secondServer.listen(0, '127.0.0.1', ok); });
   const secondOrigin = 'http://127.0.0.1:' + secondServer.address().port;
   try {
     const otherPortPage = await context.newPage();
     await otherPortPage.goto(secondOrigin + site + '?shot=1');
-    await otherPortPage.waitForFunction(() => window.__shotReady);
+    await otherPortPage.waitForFunction((smoke) => (smoke ? Boolean(window.forgeStudio) : window.__shotReady), ciSmoke);
     assert.equal(await otherPortPage.evaluate(() => window.forgeStudio.getProjection()), 'orthographic');
     assert.equal(await otherPortPage.locator('#projection').inputValue(), 'orthographic');
     await otherPortPage.selectOption('#projection', 'perspective');
@@ -129,29 +131,35 @@ try {
   } finally {
     await new Promise((ok) => secondServer.close(ok));
   }
-  await page.reload();
-  await page.waitForFunction(() => window.__shotReady);
+  if (ciSmoke) {
+    // Switch the live page back to Perspective for orbit/view checks; the single post-save reload below verifies persisted Perspective too.
+    await page.selectOption('#projection', 'perspective');
+    await waitFrames(page, 1);
+  } else {
+    await page.reload();
+    await page.waitForFunction(() => window.__shotReady);
+  }
   assert.equal(await page.evaluate(() => window.forgeStudio.getProjection()), 'perspective');
   assert.equal(await page.locator('#projection').inputValue(), 'perspective');
   const rect = await page.locator('#viewport').boundingBox();
   await page.mouse.move(rect.x + rect.width * 0.5, rect.y + rect.height * 0.5);
   await page.mouse.down();
-  await page.mouse.move(rect.x + rect.width * 0.64, rect.y + rect.height * 0.59, { steps: 9 });
+  await page.mouse.move(rect.x + rect.width * 0.64, rect.y + rect.height * 0.59, { steps: ciSmoke ? 3 : 9 });
   await page.mouse.up();
   await page.mouse.wheel(0, -100);
-  await page.waitForTimeout(200);
+  await waitFrames(page, 2);
   assert.notEqual((await pixels()).signature, before.signature);
-  await page.screenshot({ path: join(out, 'orbit.png') });
+  if (!ciSmoke) await page.screenshot({ path: join(out, 'orbit.png') });
   await page.selectOption('#view', 'Top');
-  await waitFrames(page, 3);
+  await waitFrames(page, ciSmoke ? 1 : 3);
   const topSig = (await pixels()).signature;
   assert.notEqual(topSig, before.signature);
   await page.selectOption('#view', 'Bottom');
-  await waitFrames(page, 3);
+  await waitFrames(page, ciSmoke ? 1 : 3);
   const bottomSig = (await pixels()).signature;
   assert.notEqual(bottomSig, topSig, 'Switching to Bottom view did not change viewport rendering');
   await page.selectOption('#view', 'Back');
-  await waitFrames(page, 3);
+  await waitFrames(page, ciSmoke ? 1 : 3);
   assert.notEqual((await pixels()).signature, bottomSig, 'Switching to Back view did not change viewport rendering');
   assert.match(await page.locator('#play').innerText(), /Play clip/);
   assert.equal(await page.locator('#timeline').inputValue(), '0');
@@ -159,7 +167,7 @@ try {
     assert.ok(await page.getByRole('region', {name:area, exact:true}).isVisible());
   }
   await page.setViewportSize({width:1408,height:960});
-  await waitFrames(page, 2);
+  await waitFrames(page, ciSmoke ? 1 : 2);
   const resized = await pixels();
   assert.ok(resized.dark > 200 && resized.paint > 100, 'Resizing the workspace cleared the viewport');
   await page.setViewportSize({width:1440,height:1000});
@@ -177,6 +185,8 @@ try {
   await page.getByRole('button', { name: 'Open Game Pilot', exact: true }).waitFor();
   await page.reload();
   await page.waitForFunction(() => window.__shotReady);
+  assert.equal(await page.evaluate(() => window.forgeStudio.getProjection()), 'perspective');
+  assert.equal(await page.locator('#projection').inputValue(), 'perspective');
   await showSaved(page);
   await page.getByRole('button', { name: 'Open Game Pilot', exact: true }).click();
   const recipe = await page.evaluate(() => window.forgeStudio.getRecipe());
@@ -272,7 +282,7 @@ try {
   await page.getByRole('button', { name: 'Open Imported pilot final', exact: true }).click();
   await page.waitForFunction(() => window.forgeStudio.getImportEdits()?.name === 'Imported pilot final');
   await showSaved(page);
-  const stale=await page.context().newPage();await stale.goto(origin+site);await stale.waitForFunction(()=>window.__shotReady);
+  const stale=await page.context().newPage();await stale.goto(origin+site);await stale.waitForFunction((smoke)=>smoke?Boolean(window.forgeStudio):window.__shotReady, ciSmoke);
   await showSaved(stale);
   await stale.getByRole('button', { name: 'Open Imported pilot final', exact: true }).click();
   await stale.waitForFunction(()=>window.forgeStudio.getImportEdits()?.name==='Imported pilot final');

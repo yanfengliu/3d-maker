@@ -3,6 +3,7 @@ import type { Recipe } from '../data/recipe';
 import { deriveIkMetadata } from '../capabilities/ik-derive';
 import { writeCapabilities, type AssetCapabilities, type RiggedPartSpec } from '../capabilities/schema';
 import { deriveSpatialMetadata, type DerivedSpatialMetadata } from '../capabilities/spatial-derive';
+import { fastWorldBounds } from '../matrix-utils';
 import { extraMetaById } from './collections/meta';
 import { expansionMetaById } from './expansion/meta';
 import { getExpansionAsset } from './expansion/registry';
@@ -91,8 +92,7 @@ function getDerivedSpatial(
 
 /** Attach self-describing Form Foundry capabilities to a built procedural original Group. */
 export function attachOriginalCapabilities(root: T.Group, recipe: Recipe): AssetCapabilities {
-  root.updateMatrixWorld(true);
-  const box = new T.Box3().setFromObject(root);
+  const box = fastWorldBounds(root);
   const size = box.isEmpty() ? new T.Vector3(1, 1, 1) : box.getSize(new T.Vector3());
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const extra = getExpansionAsset(recipe.template);

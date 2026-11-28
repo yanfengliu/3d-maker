@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createAssetController } from '../../capabilities/runtime';
 import type { AssetCapabilities } from '../../capabilities/schema';
 import type { Recipe } from '../../data/recipe';
@@ -77,8 +77,20 @@ describe('character collection metadata', () => {
 });
 
 describe.each(allCharacters)('$code $name ($id)', def => {
+  let cachedHdFull: T.Group | undefined;
+  let cachedHdSimple: T.Group | undefined;
+  let cachedStdFull: T.Group | undefined;
+  const getHdFull = () => (cachedHdFull ??= buildCharacter(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true }));
+  const getHdSimple = () => (cachedHdSimple ??= buildCharacter(def, { quality: 'hd', detail: false }));
+  const getStdFull = () => (cachedStdFull ??= buildCharacter(def, { quality: 'standard', detail: true }));
+  afterAll(() => {
+    cachedHdFull = undefined;
+    cachedHdSimple = undefined;
+    cachedStdFull = undefined;
+  });
+
   it('builds finite skinned humanoid geometry using both primary and accent colors within bounds', () => {
-    const scene = buildCharacter(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true });
+    const scene = getHdFull();
     const colors = meshes(scene).flatMap(item => [item.material].flat().map(mat => mat.color.getHexString()));
     expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']));
 
@@ -90,7 +102,7 @@ describe.each(allCharacters)('$code $name ($id)', def => {
   });
 
   it('keeps the 19-joint Suit SkinnedMesh with LeftArm deforming vertices and costume attached to bones', () => {
-    const scene = buildCharacter(def, { quality: 'hd', detail: true });
+    const scene = getHdFull();
     const skin = scene.getObjectByName('Suit');
     if (!(skin instanceof T.SkinnedMesh)) throw new Error('Missing Suit SkinnedMesh');
     const boneNames = skin.skeleton.bones.map(b => b.name);
@@ -109,9 +121,15 @@ describe.each(allCharacters)('$code $name ($id)', def => {
     const rest = skin.getVertexPosition(vertex, new T.Vector3());
     const armBone = skin.skeleton.bones[armIndex];
     if (!armBone) throw new Error('Missing LeftArm bone');
-    armBone.rotation.z = 0.6;
-    scene.updateMatrixWorld(true);
-    expect(rest.distanceTo(skin.getVertexPosition(vertex, new T.Vector3()))).toBeGreaterThan(0.01);
+    const prevZ = armBone.rotation.z;
+    try {
+      armBone.rotation.z = 0.6;
+      scene.updateMatrixWorld(true);
+      expect(rest.distanceTo(skin.getVertexPosition(vertex, new T.Vector3()))).toBeGreaterThan(0.01);
+    } finally {
+      armBone.rotation.z = prevZ;
+      scene.updateMatrixWorld(true);
+    }
 
     // Every detachable and rigged part must be mounted under a skeleton bone so it follows animations.
     for (const part of [...def.detachableParts, ...def.riggedParts]) {
@@ -131,8 +149,8 @@ describe.each(allCharacters)('$code $name ($id)', def => {
   });
 
   it('reduces vertices when detail is false while preserving all clips, rigged parts, and detachable parts', () => {
-    const detailed = buildCharacter(def, { quality: 'hd', detail: true });
-    const simple = buildCharacter(def, { quality: 'hd', detail: false });
+    const detailed = getHdFull();
+    const simple = getHdSimple();
     expect(vertices(simple)).toBeLessThan(vertices(detailed));
     for (const clip of detailed.animations) {
       for (const track of clip.tracks) {
@@ -145,8 +163,8 @@ describe.each(allCharacters)('$code $name ($id)', def => {
   });
 
   it('doubles triangle density in HD mode with identical animation clip and track bindings', () => {
-    const standard = buildCharacter(def, { quality: 'standard', detail: true });
-    const hd = buildCharacter(def, { quality: 'hd', detail: true });
+    const standard = getStdFull();
+    const hd = getHdFull();
     expect(triangles(hd)).toBeGreaterThan(triangles(standard) * 2);
     const bindings = (model: T.Group) => model.animations.map(clip => [clip.name, ...clip.tracks.map(track => track.name)]);
     expect(bindings(hd)).toEqual(bindings(standard));
@@ -158,7 +176,7 @@ describe.each(allCharacters)('$code $name ($id)', def => {
   });
 
   it('plays animations via AnimationMixer and supports interactive detachable and rigged controls', () => {
-    const scene = buildCharacter(def, { quality: 'hd', detail: true });
+    const scene = getHdFull();
     expect(scene.animations.length).toBeGreaterThanOrEqual(2);
     for (const clip of scene.animations) {
       const mixer = new T.AnimationMixer(scene);

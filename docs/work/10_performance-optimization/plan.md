@@ -36,7 +36,7 @@ Deliver in four independent milestones, each implemented in an isolated worktree
 - [x] Milestone 1: Studio responsiveness, startup transfer, lazy variations/dialogs, and idle GPU hygiene.
 - [x] Milestone 2: Indexed `mergeStaticParts()`, `optimizeForGame()` draw-call batcher + character accessory skinning, and fast cached `deriveSpatialMetadata()`.
 - [x] Milestone 3: Binary humanoid motion pack with lazy clip hydration and tree-shakeable modular `dist/sdk/` entrypoints.
-- [ ] Milestone 4: Test suite, build, and CI gate acceleration (`verify` + `craft-*` + `models.test.ts` + `check:studio:ci`).
+- [x] Milestone 4: Test suite, build, and CI gate acceleration (`verify` + `craft-*` + `models.test.ts` + `check:studio:ci`).
 
 ## Outcome
 

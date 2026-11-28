@@ -16,26 +16,62 @@ function meshes(root: T.Object3D) {
   return result
 }
 
+function triangles(model: T.Group) {
+  return meshes(model).reduce((sum, mesh) => {
+    const count = mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count
+    return sum + count / 3
+  }, 0)
+}
+
 const allModelVariants = listVariations()
+
+describe('legacy omitted-quality recipe compatibility', () => {
+  it('treats omitted quality identically to standard across core starters and every catalog category', () => {
+    const seenCategories = new Set<string>()
+    const sample = allModelVariants.filter((entry, idx) => {
+      if (idx < 6) return true
+      if (!seenCategories.has(entry.category)) {
+        seenCategories.add(entry.category)
+        return true
+      }
+      return false
+    })
+    expect(sample.length).toBeGreaterThanOrEqual(8)
+    for (const { recipe } of sample) {
+      const legacy = { ...recipe }
+      delete legacy.quality
+      expect(triangles(buildModel(legacy))).toBe(triangles(buildModel({ ...recipe, quality: 'standard' })))
+    }
+  })
+})
 
 describe.each(allModelVariants)('$key ($recipe.name)', ({ recipe, category, id }) => {
   let cachedNormal: T.Group | undefined
   let cachedSimple: T.Group | undefined
+  let cachedStandard: T.Group | undefined
   let cachedHd: T.Group | undefined
   const getNormal = () => (cachedNormal ??= buildModel(recipe))
   const getSimple = () => (cachedSimple ??= buildModel({ ...recipe, scale: 1.25, proportion: 1.4, detail: false }))
+  const getStandard = () => (cachedStandard ??= buildModel({ ...recipe, quality: 'standard', primary: '#ed5a19', accent: '#b6e623' }))
   const getHd = () => (recipe.quality === 'hd' ? getNormal() : (cachedHd ??= buildModel({ ...recipe, quality: 'hd' })))
   afterAll(() => {
     cachedNormal = undefined
     cachedSimple = undefined
+    cachedStandard = undefined
     cachedHd = undefined
   })
 
   it('builds finite geometry that uses both requested paint colors', () => {
-    const scene = buildModel({ ...recipe, primary: '#ed5a19', accent: '#b6e623' })
-    const colors = meshes(scene).flatMap(mesh => [mesh.material].flat().map(material => material.color.getHexString()))
+    const painted = getStandard()
+    const colors = meshes(painted).flatMap(mesh => [mesh.material].flat().map(material => material.color.getHexString()))
     expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']))
-    const bounds = new T.Box3().setFromObject(scene)
+    const hd = getNormal()
+    const hdColors = meshes(hd).flatMap(mesh => [mesh.material].flat().map(material => material.color.getHexString()))
+    expect(hdColors).toEqual(expect.arrayContaining([
+      new T.Color(recipe.primary).getHexString(),
+      new T.Color(recipe.accent).getHexString(),
+    ]))
+    const bounds = new T.Box3().setFromObject(hd)
     const size = bounds.getSize(new T.Vector3()).toArray()
     expect(size.every(v => Number.isFinite(v) && v > 0.5 && v < 5)).toBe(true)
     expect(bounds.min.y).toBeGreaterThan(-0.025)
@@ -55,15 +91,8 @@ describe.each(allModelVariants)('$key ($recipe.name)', ({ recipe, category, id }
     }
   })
   it('preserves the standard recipe format and all clip bindings across HD rebuilds', () => {
-    const legacy = { ...recipe }
-    delete legacy.quality
-    const standard = buildModel({ ...recipe, quality: 'standard' })
+    const standard = getStandard()
     const hd = getHd()
-    const triangles = (model: T.Group) => meshes(model).reduce((sum, mesh) => {
-      const count = mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count
-      return sum + count / 3
-    }, 0)
-    expect(triangles(buildModel(legacy))).toBe(triangles(standard))
     expect(triangles(hd)).toBeGreaterThan(triangles(standard) * 2)
     const bindings = (model: T.Group) => model.animations.map(clip => [clip.name, ...clip.tracks.map(track => track.name)])
     expect(bindings(hd)).toEqual(bindings(standard))

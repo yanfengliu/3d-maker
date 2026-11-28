@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import { finishes } from '../parts'
 import type { Recipe } from '../../data/recipe'
 import { createAssetController } from '../../capabilities/runtime'
@@ -76,18 +76,30 @@ describe('animals & terrain collection manifest', () => {
 })
 
 describe.each(allModels)('$code $name ($id)', def => {
+  let cachedHdFull: T.Group | undefined
+  let cachedHdSimple: T.Group | undefined
+  let cachedStdFull: T.Group | undefined
+  const getHdFull = () => (cachedHdFull ??= build(def, { primary: '#ed5a19', accent: '#b6e623', detail: true, quality: 'hd' }))
+  const getHdSimple = () => (cachedHdSimple ??= build(def, { detail: false, quality: 'hd' }))
+  const getStdFull = () => (cachedStdFull ??= build(def, { detail: true, quality: 'standard' }))
+  afterAll(() => {
+    cachedHdFull = undefined
+    cachedHdSimple = undefined
+    cachedStdFull = undefined
+  })
+
   it('builds finite grounded geometry using both primary and accent colors', () => {
-    const scene = build(def, { primary: '#ed5a19', accent: '#b6e623', detail: true, quality: 'hd' })
+    const scene = getHdFull()
     const allMeshes = meshes(scene)
     expect(allMeshes.length).toBeGreaterThan(5)
+    let nonFinite = 0
     for (const m of allMeshes) {
       const pos = m.geometry.getAttribute('position')
       for (let i = 0; i < pos.count; i++) {
-        expect(Number.isFinite(pos.getX(i))).toBe(true)
-        expect(Number.isFinite(pos.getY(i))).toBe(true)
-        expect(Number.isFinite(pos.getZ(i))).toBe(true)
+        if (!Number.isFinite(pos.getX(i)) || !Number.isFinite(pos.getY(i)) || !Number.isFinite(pos.getZ(i))) nonFinite++
       }
     }
+    expect(nonFinite).toBe(0)
     const colors = allMeshes.flatMap(m => [m.material].flat().map(mat => mat.color.getHexString()))
     expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']))
     const bounds = new T.Box3().setFromObject(scene)
@@ -98,8 +110,8 @@ describe.each(allModels)('$code $name ($id)', def => {
   })
 
   it('reduces vertices when detail is false while preserving every target node', () => {
-    const detailed = build(def, { detail: true, quality: 'hd' })
-    const simple = build(def, { detail: false, quality: 'hd' })
+    const detailed = getHdFull()
+    const simple = getHdSimple()
     expect(vertices(simple)).toBeLessThan(vertices(detailed))
     const simpleColors = meshes(simple).flatMap(m => [m.material].flat().map(mat => mat.color.getHexString()))
     expect(simpleColors).toEqual(expect.arrayContaining([def.primary.slice(1).toLowerCase(), def.accent.slice(1).toLowerCase()]))
@@ -113,8 +125,8 @@ describe.each(allModels)('$code $name ($id)', def => {
   })
 
   it('exceeds 2x triangles in HD while preserving identical clip and track bindings', () => {
-    const standard = build(def, { detail: true, quality: 'standard' })
-    const hd = build(def, { detail: true, quality: 'hd' })
+    const standard = getStdFull()
+    const hd = getHdFull()
     expect(triangles(hd), `${def.id} hd=${String(triangles(hd))} std=${String(triangles(standard))}`).toBeGreaterThan(triangles(standard) * 2)
     const bindings = (model: T.Group) => model.animations.map(c => [c.name, ...c.tracks.map(t => t.name)])
     expect(bindings(hd)).toEqual(bindings(standard))
@@ -126,7 +138,7 @@ describe.each(allModels)('$code $name ($id)', def => {
   })
 
   it('animates exportable properties visibly at t = duration * 0.193', () => {
-    const scene = build(def, { detail: true, quality: 'hd' })
+    const scene = getHdFull()
     expect(scene.animations.length).toBeGreaterThan(0)
     for (const clip of scene.animations) {
       const mixer = new T.AnimationMixer(scene)
@@ -144,11 +156,12 @@ describe.each(allModels)('$code $name ($id)', def => {
       scene.updateMatrixWorld(true)
       expect(tracks.some(({ node, original }) => !node.matrix.equals(original))).toBe(true)
       mixer.stopAllAction()
+      scene.updateMatrixWorld(true)
     }
   })
 
   it('wires every rigged and detachable part into the runtime controller', () => {
-    const scene = build(def, { detail: true, quality: 'hd' })
+    const scene = getHdFull()
     const caps: AssetCapabilities = {
       version: 1,
       name: def.name,

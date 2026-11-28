@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as T from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createAssetController } from '../../../capabilities/runtime';
 import { writeCapabilities } from '../../../capabilities/schema';
 import type { Recipe } from '../../../data/recipe';
@@ -141,9 +141,23 @@ describe('props-culture metadata, conventions, and collision checks', () => {
 });
 
 describe.each(allAssets)('$code $name ($id)', asset => {
+  let cachedStdFull: T.Group | undefined;
+  let cachedStdSimple: T.Group | undefined;
+  let cachedHdFull: T.Group | undefined;
+  let cachedHdSimple: T.Group | undefined;
+  const getStdFull = () => (cachedStdFull ??= buildExpansionAsset(asset, { primary: '#ed5a19', accent: '#b6e623', quality: 'standard', detail: true }));
+  const getStdSimple = () => (cachedStdSimple ??= buildExpansionAsset(asset, { quality: 'standard', detail: false }));
+  const getHdFull = () => (cachedHdFull ??= buildExpansionAsset(asset, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true }));
+  const getHdSimple = () => (cachedHdSimple ??= buildExpansionAsset(asset, { quality: 'hd', detail: false }));
+  afterAll(() => {
+    cachedStdFull = undefined;
+    cachedStdSimple = undefined;
+    cachedHdFull = undefined;
+    cachedHdSimple = undefined;
+  });
+
   it('uses primary & accent colors inside strict bounds and grounded on y = 0', () => {
-    for (const quality of ['standard', 'hd'] as const) {
-      const scene = buildExpansionAsset(asset, { primary: '#ed5a19', accent: '#b6e623', quality, detail: true });
+    for (const scene of [getStdFull(), getHdFull()]) {
       const colors = meshes(scene).flatMap(part => [part.material].flat().map(m => m.color.getHexString()));
       expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']));
 
@@ -161,10 +175,10 @@ describe.each(allAssets)('$code $name ($id)', asset => {
   });
 
   it('reduces vertices when detail=false and exceeds 2x triangles in HD with identical clip bindings', () => {
-    const stdFull = buildExpansionAsset(asset, { quality: 'standard', detail: true });
-    const stdSimple = buildExpansionAsset(asset, { quality: 'standard', detail: false });
-    const hdFull = buildExpansionAsset(asset, { quality: 'hd', detail: true });
-    const hdSimple = buildExpansionAsset(asset, { quality: 'hd', detail: false });
+    const stdFull = getStdFull();
+    const stdSimple = getStdSimple();
+    const hdFull = getHdFull();
+    const hdSimple = getHdSimple();
 
     expect(countVertices(stdSimple)).toBeLessThan(countVertices(stdFull));
     expect(countVertices(hdSimple)).toBeLessThan(countVertices(hdFull));
@@ -187,7 +201,7 @@ describe.each(allAssets)('$code $name ($id)', asset => {
   });
 
   it('plays animation clips via mixer and drives rigged/detachable parts cleanly', () => {
-    const scene = buildExpansionAsset(asset, { quality: 'standard', detail: true });
+    const scene = getStdFull();
     expect(scene.animations.length).toBeGreaterThanOrEqual(1);
     for (const clip of scene.animations) {
       const mixer = new T.AnimationMixer(scene);
@@ -232,8 +246,7 @@ describe.each(allAssets)('$code $name ($id)', asset => {
   });
 
   it('passes auditModelCraft watertight, grounding, connectivity, and Z-fighting invariants', () => {
-    for (const detail of [true, false] as const) {
-      const model = buildExpansionAsset(asset, { quality: 'standard', detail });
+    for (const [detail, model] of [[true, getStdFull()], [false, getStdSimple()]] as const) {
       const audit = auditModelCraft(model);
       expect(audit.meshCount).toBeGreaterThan(0);
       expect(audit.nonFiniteVertices).toBe(0);

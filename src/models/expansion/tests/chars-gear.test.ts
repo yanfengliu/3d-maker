@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as T from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { characterRig } from '../../../animation/rig';
 import { createAssetController } from '../../../capabilities/runtime';
 import { writeCapabilities } from '../../../capabilities/schema';
@@ -163,9 +163,23 @@ describe('chars-gear expansion metadata and repo conventions', () => {
 });
 
 describe.each(allPacks)('$code $name ($id)', def => {
+  let cachedStdFull: T.Group | undefined;
+  let cachedStdSimple: T.Group | undefined;
+  let cachedHdFull: T.Group | undefined;
+  let cachedHdSimple: T.Group | undefined;
+  const getStdFull = () => (cachedStdFull ??= buildAsset(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'standard', detail: true }));
+  const getStdSimple = () => (cachedStdSimple ??= buildAsset(def, { quality: 'standard', detail: false }));
+  const getHdFull = () => (cachedHdFull ??= buildAsset(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true }));
+  const getHdSimple = () => (cachedHdSimple ??= buildAsset(def, { quality: 'hd', detail: false }));
+  afterAll(() => {
+    cachedStdFull = undefined;
+    cachedStdSimple = undefined;
+    cachedHdFull = undefined;
+    cachedHdSimple = undefined;
+  });
+
   it('builds finite geometry with both paint colors and valid bounds at standard and hd', () => {
-    for (const quality of ['standard', 'hd'] as const) {
-      const scene = buildAsset(def, { primary: '#ed5a19', accent: '#b6e623', quality, detail: true });
+    for (const scene of [getStdFull(), getHdFull()]) {
       const colors = meshes(scene).flatMap(item => [item.material].flat().map(m => m.color.getHexString()));
       expect(colors).toEqual(expect.arrayContaining(['ed5a19', 'b6e623']));
 
@@ -183,10 +197,10 @@ describe.each(allPacks)('$code $name ($id)', def => {
   });
 
   it('reduces vertices when detail=false and doubles triangles in HD with identical clip bindings', () => {
-    const stdFull = buildAsset(def, { quality: 'standard', detail: true });
-    const stdSimple = buildAsset(def, { quality: 'standard', detail: false });
-    const hdFull = buildAsset(def, { quality: 'hd', detail: true });
-    const hdSimple = buildAsset(def, { quality: 'hd', detail: false });
+    const stdFull = getStdFull();
+    const stdSimple = getStdSimple();
+    const hdFull = getHdFull();
+    const hdSimple = getHdSimple();
 
     expect(vertices(stdSimple)).toBeLessThan(vertices(stdFull));
     expect(vertices(hdSimple)).toBeLessThan(vertices(hdFull));
@@ -211,7 +225,7 @@ describe.each(allPacks)('$code $name ($id)', def => {
   });
 
   it('plays animation clips via AnimationMixer and supports interactive controls', () => {
-    const scene = buildAsset(def, { quality: 'hd', detail: true });
+    const scene = getHdFull();
     expect(scene.animations.length).toBeGreaterThanOrEqual(1);
     for (const clip of scene.animations) {
       const mixer = new T.AnimationMixer(scene);
@@ -229,6 +243,7 @@ describe.each(allPacks)('$code $name ($id)', def => {
       scene.updateMatrixWorld(true);
       expect(tracked.some(({ node, original }) => !node.matrix.equals(original))).toBe(true);
       mixer.stopAllAction();
+      scene.updateMatrixWorld(true);
     }
 
     expect(def.riggedParts.length).toBeGreaterThanOrEqual(1);
@@ -256,12 +271,7 @@ describe.each(allPacks)('$code $name ($id)', def => {
   });
 
   it('passes auditModelCraft invariants on standard quality including contrast colors, detail=false, and detachable hiding', () => {
-    for (const opts of [
-      { quality: 'standard' as const, detail: true },
-      { quality: 'standard' as const, detail: true, primary: '#ed5a19', accent: '#b6e623' },
-      { quality: 'standard' as const, detail: false },
-    ]) {
-      const model = buildAsset(def, opts);
+    for (const model of [getStdFull(), getStdSimple()]) {
       const audit = auditModelCraft(model);
       expect(audit.meshCount).toBeGreaterThan(0);
       expect(audit.nonFiniteVertices).toBe(0);
@@ -276,7 +286,7 @@ describe.each(allPacks)('$code $name ($id)', def => {
       expect(audit.exposedZFightPairs).toEqual([]);
     }
 
-    const model = buildAsset(def, { quality: 'standard', detail: true });
+    const model = getStdFull();
     for (const part of def.detachableParts ?? []) {
       const node = model.getObjectByName(part.name);
       expect(node).toBeDefined();
@@ -292,7 +302,7 @@ describe.each(allPacks)('$code $name ($id)', def => {
 
   if (def.category === 'Character') {
     it('keeps 19-bone Suit SkinnedMesh deformation and bone-mounted accessories', () => {
-      const scene = buildAsset(def, { quality: 'hd', detail: true });
+      const scene = getHdFull();
       expect(characterRig(scene)).not.toBeNull();
       const skin = scene.getObjectByName('Suit');
       if (!(skin instanceof T.SkinnedMesh)) throw new Error('Missing Suit SkinnedMesh');
@@ -312,9 +322,15 @@ describe.each(allPacks)('$code $name ($id)', def => {
       const rest = skin.getVertexPosition(vertex, new T.Vector3());
       const bone = skin.skeleton.bones[armIndex];
       if (!bone) throw new Error('Missing LeftArm bone');
-      bone.rotation.z = 0.6;
-      scene.updateMatrixWorld(true);
-      expect(rest.distanceTo(skin.getVertexPosition(vertex, new T.Vector3()))).toBeGreaterThan(0.01);
+      const prevZ = bone.rotation.z;
+      try {
+        bone.rotation.z = 0.6;
+        scene.updateMatrixWorld(true);
+        expect(rest.distanceTo(skin.getVertexPosition(vertex, new T.Vector3()))).toBeGreaterThan(0.01);
+      } finally {
+        bone.rotation.z = prevZ;
+        scene.updateMatrixWorld(true);
+      }
 
       expect((def.detachableParts ?? []).length).toBeGreaterThanOrEqual(1);
       for (const part of [...def.riggedParts, ...(def.detachableParts ?? [])]) {

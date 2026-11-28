@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as T from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createAssetController } from '../../../capabilities/runtime';
 import type { AssetCapabilities } from '../../../capabilities/schema';
 import type { Recipe } from '../../../data/recipe';
@@ -162,14 +162,22 @@ describe('vehicles-life expansion catalog contracts', () => {
 
 describe.each(ALL_ASSETS)('$code $name ($id)', def => {
   let cachedStandard: T.Group | undefined;
+  let cachedStdSimple: T.Group | undefined;
   let cachedHd: T.Group | undefined;
   let cachedSimple: T.Group | undefined;
-  const getStandard = () => (cachedStandard ??= buildDef(def, { quality: 'standard', detail: true }));
-  const getHd = () => (cachedHd ??= buildDef(def, { quality: 'hd', detail: true }));
+  const getStandard = () => (cachedStandard ??= buildDef(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'standard', detail: true }));
+  const getStdSimple = () => (cachedStdSimple ??= buildDef(def, { quality: 'standard', detail: false }));
+  const getHd = () => (cachedHd ??= buildDef(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true }));
   const getSimple = () => (cachedSimple ??= buildDef(def, { quality: 'hd', detail: false }));
+  afterAll(() => {
+    cachedStandard = undefined;
+    cachedStdSimple = undefined;
+    cachedHd = undefined;
+    cachedSimple = undefined;
+  });
 
   it('honors primary/accent paint colors and valid grounded world dimensions', () => {
-    const painted = buildDef(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'hd', detail: true });
+    const painted = getHd();
     const builtMeshes = collectMeshes(painted);
     expect(builtMeshes.length).toBeGreaterThan(4);
     const colors = builtMeshes.flatMap(m => [m.material].flat().map(mat => mat.color.getHexString()));
@@ -260,8 +268,7 @@ describe.each(ALL_ASSETS)('$code $name ($id)', def => {
   it('passes auditModelCraft watertight, grounding, matte, zero-floating, and zero-Z-fighting gates', () => {
     const variants = [
       getStandard(),
-      buildDef(def, { quality: 'standard', detail: false }),
-      buildDef(def, { primary: '#ed5a19', accent: '#b6e623', quality: 'standard', detail: true }),
+      getStdSimple(),
     ];
     for (const model of variants) {
       const audit = auditModelCraft(model);
