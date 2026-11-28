@@ -1,6 +1,9 @@
 import * as T from 'three';
 import { expandInstancedBounds } from '../instanced-bounds';
+import { isAxisAlignedMatrix } from '../matrix-utils';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+export { isAxisAlignedMatrix };
 
 export function disposeModel(root: T.Object3D) {
   const resources = new Set<T.BufferGeometry | T.Material | T.Texture | T.Skeleton>();
@@ -45,21 +48,6 @@ export function buildRoomEnvironment(renderer: T.WebGLRenderer): T.Texture {
   generator.dispose();
   room.dispose();
   return texture;
-}
-
-/** Return true when the upper-3x3 rotation/scale submatrix has at most one non-zero entry per column. */
-export function isAxisAlignedMatrix(matrix: T.Matrix4): boolean {
-  const e = matrix.elements;
-  const eps = 1e-6;
-  for (let col = 0; col < 3; col++) {
-    const o = col * 4;
-    let nonZero = 0;
-    if (Math.abs(e[o] ?? 0) > eps) nonZero++;
-    if (Math.abs(e[o + 1] ?? 0) > eps) nonZero++;
-    if (Math.abs(e[o + 2] ?? 0) > eps) nonZero++;
-    if (nonZero > 1) return false;
-  }
-  return true;
 }
 
 export function measureModelBounds(model: T.Group): T.Box3 {

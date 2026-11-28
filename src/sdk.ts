@@ -2,6 +2,7 @@ import { addCharacterAnimations } from './animation/library';
 import { composeAsset as composeAssetRaw, type ComposeAssetOptions } from './capabilities/compose';
 import { parseRecipe } from './data/recipe';
 import { buildModel } from './models';
+import { optimizeForGame, type OptimizeForGameOptions } from './models/optimize-game';
 export { catalog, getModelParamSpecs, listVariations, parseRecipe, resolveVariationRecipe } from './data/recipe';
 export type { CatalogEntry, ModelVariationEntry, Recipe, TemplateId, VariationSummary } from './data/recipe';
 export { createAssetController, inspectAsset, synthesizeRigClips } from './capabilities/runtime';
@@ -36,6 +37,8 @@ export { deriveIkMetadata } from './capabilities/ik-derive';
 export { resolveModelParams } from './capabilities/param-schema';
 export { applyVertexColorTone, mergeStaticParts } from './models/merge-static';
 export type { MergeStaticOptions, MergeStaticReport, VertexColorShader } from './models/merge-static';
+export { optimizeForGame } from './models/optimize-game';
+export type { OptimizeForGameOptions, OptimizeForGameReport } from './models/optimize-game';
 export {
   KitFrame,
   bboxFrame,
@@ -89,8 +92,12 @@ export type {
   ToggleParamSpec,
 } from './capabilities/schema';
 /** Build an independent animated Group from validated JSON for a three.js scene. */
-export function createAsset(recipe: unknown) {
-  return addCharacterAnimations(buildModel(parseRecipe(recipe)));
+export function createAsset(recipe: unknown, options?: { optimize?: boolean | OptimizeForGameOptions }) {
+  const model = addCharacterAnimations(buildModel(parseRecipe(recipe)));
+  if (options?.optimize) {
+    optimizeForGame(model, typeof options.optimize === 'object' ? options.optimize : undefined);
+  }
+  return model;
 }
 /** Compose multiple assets or recipes into a scoped hierarchical Group with preserved knobs, animations, and physics coupling. */
 export function composeAsset(options: ComposeAssetOptions) {

@@ -2,7 +2,7 @@ import * as T from 'three';
 import type { Recipe } from '../data/recipe';
 import { deriveIkMetadata } from '../capabilities/ik-derive';
 import { writeCapabilities, type AssetCapabilities, type RiggedPartSpec } from '../capabilities/schema';
-import { deriveSpatialMetadata } from '../capabilities/spatial-derive';
+import { deriveSpatialMetadata, type DerivedSpatialMetadata } from '../capabilities/spatial-derive';
 import { extraMetaById } from './collections/meta';
 import { expansionMetaById } from './expansion/meta';
 import { getExpansionAsset } from './expansion/registry';
@@ -61,6 +61,34 @@ function uniqueByName<Item extends { name: string }>(items: readonly Item[]): It
   return out;
 }
 
+const SPATIAL_CACHE_LIMIT = 1024;
+const spatialCache = new Map<string, DerivedSpatialMetadata>();
+
+function spatialCacheKey(recipe: Recipe): string {
+  const paramPart = recipe.params
+    ? JSON.stringify(Object.entries(recipe.params).sort(([a], [b]) => a.localeCompare(b)))
+    : '';
+  return `${recipe.template}|${recipe.variation || DEFAULT_VARIATION_ID}|${recipe.detail ? '1' : '0'}|${recipe.quality ?? 'standard'}|${paramPart}`;
+}
+
+function getDerivedSpatial(
+  root: T.Group,
+  recipe: Recipe,
+  riggedParts: readonly RiggedPartSpec[],
+  detachableParts: readonly { name: string; label: string; describe?: string }[],
+): DerivedSpatialMetadata {
+  const key = spatialCacheKey(recipe);
+  const cached = spatialCache.get(key);
+  if (cached) return structuredClone(cached);
+  const derived = deriveSpatialMetadata(root, riggedParts, detachableParts);
+  if (spatialCache.size >= SPATIAL_CACHE_LIMIT) {
+    const oldest = spatialCache.keys().next().value;
+    if (oldest !== undefined) spatialCache.delete(oldest);
+  }
+  spatialCache.set(key, structuredClone(derived));
+  return derived;
+}
+
 /** Attach self-describing Form Foundry capabilities to a built procedural original Group. */
 export function attachOriginalCapabilities(root: T.Group, recipe: Recipe): AssetCapabilities {
   root.updateMatrixWorld(true);
@@ -88,7 +116,7 @@ export function attachOriginalCapabilities(root: T.Group, recipe: Recipe): Asset
   const authoredClearance = variation?.clearanceZones ?? extra?.clearanceZones;
   const authoredSurfaces = variation?.surfaces ?? extra?.surfaces;
   const derivedSpatial = (!authoredColliders || !authoredClearance || !authoredSurfaces)
-    ? deriveSpatialMetadata(root, riggedParts, detachableParts)
+    ? getDerivedSpatial(root, recipe, riggedParts, detachableParts)
     : null;
   const colliders = authoredColliders ? [...authoredColliders] : (derivedSpatial?.colliders ?? []);
   const clearanceZones = authoredClearance ? [...authoredClearance] : (derivedSpatial?.clearanceZones ?? []);

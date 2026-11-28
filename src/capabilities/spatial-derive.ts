@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { isAxisAlignedMatrix } from '../matrix-utils';
 import { axisTuple, buildSweepSampleValues, listMimicFollowers, propagateMimicValues, sanitizeMimicLinks, slideOffsetFactor } from './rig-math';
 import type {
   ClearanceZoneSpec,
@@ -87,6 +88,7 @@ function computeBoxInFrame(
   excludeRoots?: ReadonlySet<T.Object3D>,
 ): T.Box3 {
   const box = new T.Box3();
+  const meshBox = new T.Box3();
   const v = new T.Vector3();
   const rel = new T.Matrix4();
   root.traverse(child => {
@@ -96,6 +98,14 @@ function computeBoxInFrame(
     const pos = mesh.geometry.getAttribute('position') as T.BufferAttribute | undefined;
     if (!pos || pos.count === 0) return;
     rel.multiplyMatrices(invFrame, mesh.matrixWorld);
+    if (!(mesh instanceof T.SkinnedMesh)) {
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      if (mesh.geometry.boundingBox) {
+        meshBox.copy(mesh.geometry.boundingBox).applyMatrix4(rel);
+        if (!box.isEmpty() && box.containsBox(meshBox)) return;
+        if (isAxisAlignedMatrix(rel)) { box.union(meshBox); return; }
+      }
+    }
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(rel);
       if (Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)) box.expandByPoint(v);
@@ -117,75 +127,56 @@ const r6 = (n: number) => Math.round(n * 1e6) / 1e6 || 0;
 
 function isShearedMatrix(m: T.Matrix4): boolean {
   const e = m.elements;
-  const c0 = new T.Vector3(e[0], e[1], e[2]);
-  const c1 = new T.Vector3(e[4], e[5], e[6]);
-  const c2 = new T.Vector3(e[8], e[9], e[10]);
+  const c0 = new T.Vector3(e[0], e[1], e[2]), c1 = new T.Vector3(e[4], e[5], e[6]), c2 = new T.Vector3(e[8], e[9], e[10]);
   const l0 = c0.length(), l1 = c1.length(), l2 = c2.length();
   if (l0 < 1e-9 || l1 < 1e-9 || l2 < 1e-9) return false;
   c0.divideScalar(l0); c1.divideScalar(l1); c2.divideScalar(l2);
   return Math.abs(c0.dot(c1)) > 1e-4 || Math.abs(c1.dot(c2)) > 1e-4 || Math.abs(c2.dot(c0)) > 1e-4;
 }
 
-function computeRestPose(
-  node: T.Object3D,
-  localCenter: T.Vector3,
-  invRoot: T.Matrix4,
-): SpatialRestPose {
+function computeRestPose(node: T.Object3D, localCenter: T.Vector3, invRoot: T.Matrix4): SpatialRestPose {
   const rel = new T.Matrix4().multiplyMatrices(invRoot, node.matrixWorld);
   const worldCenter = localCenter.clone().applyMatrix4(rel);
-  const pos = new T.Vector3();
-  const quat = new T.Quaternion();
-  const scl = new T.Vector3();
+  const pos = new T.Vector3(), quat = new T.Quaternion(), scl = new T.Vector3();
   rel.decompose(pos, quat, scl);
   const euler = new T.Euler().setFromQuaternion(quat, 'XYZ');
   const hasRot = Math.abs(euler.x) > 1e-3 || Math.abs(euler.y) > 1e-3 || Math.abs(euler.z) > 1e-3;
   const ax = Math.abs(scl.x), ay = Math.abs(scl.y), az = Math.abs(scl.z);
   const hasScale = ax > 1e-9 && ay > 1e-9 && az > 1e-9
     && (Math.abs(ax - 1) > 1e-4 || Math.abs(ay - 1) > 1e-4 || Math.abs(az - 1) > 1e-4);
-  const sheared = isShearedMatrix(rel);
   return {
     at: roundVec3(worldCenter.x, worldCenter.y, worldCenter.z),
     ...(hasRot ? { rotation: roundVec3(euler.x, euler.y, euler.z) } : {}),
     ...(hasScale ? { scale: [p6(ax), p6(ay), p6(az)] } : {}),
-    ...(sheared ? { matrix: rel.elements.map(r6) } : {}),
+    ...(isShearedMatrix(rel) ? { matrix: rel.elements.map(r6) } : {}),
   };
 }
 
-interface SurfaceCandidate {
-  y: number;
-  minX: number;
-  maxX: number;
-  minZ: number;
-  maxZ: number;
-  area: number;
-}
+interface SurfaceCandidate { y: number; minX: number; maxX: number; minZ: number; maxZ: number; area: number }
 
-function detectFlatSurfaces(
-  root: T.Object3D,
-  invRoot: T.Matrix4,
-  excludeRoots: ReadonlySet<T.Object3D>,
-): SurfaceSpec[] {
+function detectFlatSurfaces(root: T.Object3D, invRoot: T.Matrix4, excludeRoots: ReadonlySet<T.Object3D>): SurfaceSpec[] {
   const byBand = new Map<number, SurfaceCandidate>();
   const meshBoxes: T.Box3[] = [];
   const rel = new T.Matrix4();
-  const v0 = new T.Vector3();
-  const v1 = new T.Vector3();
-  const v2 = new T.Vector3();
-  const e1 = new T.Vector3();
-  const e2 = new T.Vector3();
-  const cross = new T.Vector3();
+  const v0 = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3();
+  const e1 = new T.Vector3(), e2 = new T.Vector3(), cross = new T.Vector3();
 
   root.traverse(child => {
-    if (child.userData.studioOverlay || !(child instanceof T.Mesh)) return;
+    if (child.userData.studioOverlay || !(child instanceof T.Mesh) || child instanceof T.SkinnedMesh) return;
     if (isDescendantOfAny(child, excludeRoots)) return;
     const mesh = child as TypedMesh;
     const pos = mesh.geometry.getAttribute('position') as T.BufferAttribute | undefined;
     if (!pos || pos.count < 3) return;
     rel.multiplyMatrices(invRoot, mesh.matrixWorld);
     const mBox = new T.Box3();
-    for (let i = 0; i < pos.count; i++) {
-      v0.fromBufferAttribute(pos, i).applyMatrix4(rel);
-      mBox.expandByPoint(v0);
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    if (mesh.geometry.boundingBox && isAxisAlignedMatrix(rel)) {
+      mBox.copy(mesh.geometry.boundingBox).applyMatrix4(rel);
+    } else {
+      for (let i = 0; i < pos.count; i++) {
+        v0.fromBufferAttribute(pos, i).applyMatrix4(rel);
+        mBox.expandByPoint(v0);
+      }
     }
     if (!mBox.isEmpty()) meshBoxes.push(mBox);
 

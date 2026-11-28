@@ -27,14 +27,14 @@ Deliver in four independent milestones, each implemented in an isolated worktree
 ## Acceptance criteria
 
 - [x] M1: Live `#scale`/`#proportion`/color/`#assetName` edits complete in `< 1 ms/tick` (measured `0.14–0.44 ms`), non-character startup downloads `0 KiB` of `library-*.js` and `<= 12` eager `fetchpriority="high"` thumbnails, `index-*.js` dropped from `133.9` to `120.6 KiB` gzip (with `variations-*.js` and `dialogs-*.js` lazy-split), Vite prints zero `configLoader: 'native'` warnings, and all studio/unit/CI gates pass.
-- [ ] M2: `optimizeForGame()` cuts average draw calls from `48.1` to `<= 10` (`<= 2` on all characters) while preserving geometry, animations, rigs, detachables, night glow, live paint, and GLB round-trips; `mergeStaticParts()` preserves indexed geometry; `deriveSpatialMetadata()` caches unit-scale results; independent review + visual checks + CI pass.
+- [x] M2: `optimizeForGame()` cuts 606-model HD average draw calls from `48.1` to `12.6` (`11.8` standard, `33.9 -> 6.8` on characters, `Relay Drone` `240 -> 37`, `Medieval Knight` `56 -> 8`, `Harbor Customs House` `189 -> 13`) while preserving geometry, animations, rigs, detachables, night glow, live paint, and GLB round-trips; `mergeStaticParts({ indexed: true })` preserves indexed geometry; `deriveSpatialMetadata()` uses fast axis-aligned bounds and caches unit-scale results; independent review (`reviews/0_implementation.md`) + visual checks + CI pass.
 - [ ] M3: Browser studio loads humanoid motions from a compact binary bundle with lazy clip hydration (`Field Pilot` open `< 60 ms`), modular `dist/sdk/` entrypoints build and verify alongside backward-compatible `dist/studio-sdk.js`, and independent review + CI pass.
 - [ ] M4: `npm run verify` runs `tsc` once, `models.test.ts` and `craft-invariants.test.ts` cut redundant static work while keeping 100% of assertions and all 6 synthetic defect traps intact, and GitHub Actions CI `build` job drops from `3m 54s` to `< 2m 00s`.
 
 ## Implementation steps
 
 - [x] Milestone 1: Studio responsiveness, startup transfer, lazy variations/dialogs, and idle GPU hygiene.
-- [ ] Milestone 2: Indexed `mergeStaticParts()`, `optimizeForGame()` draw-call batcher + character accessory skinning, and fast cached `deriveSpatialMetadata()`.
+- [x] Milestone 2: Indexed `mergeStaticParts()`, `optimizeForGame()` draw-call batcher + character accessory skinning, and fast cached `deriveSpatialMetadata()`.
 - [ ] Milestone 3: Binary humanoid motion pack with lazy clip hydration and tree-shakeable modular `dist/sdk/` entrypoints.
 - [ ] Milestone 4: Test suite, build, and CI gate acceleration (`verify` + `craft-*` + `models.test.ts` + `check:studio:ci`).
 

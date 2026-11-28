@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { disposeUnusedGeometries } from './optimize-materials';
 
 /**
  * Pure procedural vertex-color shader evaluated per vertex at merge/bake time.
@@ -24,6 +25,8 @@ export interface MergeStaticOptions {
   namePrefix?: string;
   /** Optional root-space procedural vertex-color shader baked across non-tintZone merged meshes. */
   colorFn?: VertexColorShader;
+  /** Preserve indexed vertex buffers instead of expanding every triangle to 3 vertices. Default false. */
+  indexed?: boolean;
 }
 
 export interface MergeStaticReport {
@@ -274,13 +277,16 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
   const baseColor = new T.Color();
   const vertColor = new T.Color();
   const rootColorFn = options.colorFn;
+  const keepIndexed = Boolean(options.indexed);
   const vLocal = new T.Vector3();
   const nLocal = new T.Vector3();
   const shadedColor = new T.Color();
   const labelCounts = new Map<string, number>();
+  const candidateDisposed = new Set<T.BufferGeometry>();
 
   for (const bucket of buckets.values()) {
     let vertTotal = 0;
+    let indexTotal = 0;
     const prepared: {
       geo: T.BufferGeometry;
       relMatrix: T.Matrix4;
@@ -289,6 +295,7 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
       hasVertColor: boolean;
       localShader?: VertexColorShader;
       triCount: number;
+      vertCount: number;
       sourceMesh: T.Mesh;
     }[] = [];
 
@@ -329,9 +336,11 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
         hasVertColor,
         ...(meshFn && bucket.tintHex === undefined ? { localShader: meshFn } : {}),
         triCount,
+        vertCount: pos.count,
         sourceMesh: item.mesh,
       });
-      vertTotal += triCount * 3;
+      vertTotal += keepIndexed ? pos.count : triCount * 3;
+      indexTotal += triCount * 3;
       totalTriangles += triCount;
     }
 
@@ -340,7 +349,55 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
     const positions = new Float32Array(vertTotal * 3);
     const normals = new Float32Array(vertTotal * 3);
     const colors = new Float32Array(vertTotal * 3);
+    const indices = keepIndexed
+      ? (vertTotal > 65535 ? new Uint32Array(indexTotal) : new Uint16Array(indexTotal))
+      : null;
     let cursor = 0;
+    let vertBase = 0;
+    let idxCursor = 0;
+
+    const writeVertex = (
+      part: (typeof prepared)[number],
+      posAttr: T.BufferAttribute,
+      normAttr: T.BufferAttribute | undefined,
+      colAttr: T.BufferAttribute | undefined,
+      vi: number,
+    ) => {
+      vLocal.fromBufferAttribute(posAttr, vi);
+      v.copy(vLocal).applyMatrix4(part.relMatrix);
+      positions[cursor] = v.x;
+      positions[cursor + 1] = v.y;
+      positions[cursor + 2] = v.z;
+
+      if (normAttr) {
+        nLocal.fromBufferAttribute(normAttr, vi).normalize();
+        n.copy(nLocal).applyMatrix3(normalMat).normalize();
+        normals[cursor] = n.x;
+        normals[cursor + 1] = n.y;
+        normals[cursor + 2] = n.z;
+      } else {
+        nLocal.set(0, 1, 0);
+        n.set(0, 1, 0);
+        normals[cursor] = 0;
+        normals[cursor + 1] = 1;
+        normals[cursor + 2] = 0;
+      }
+
+      if (colAttr) vertColor.fromBufferAttribute(colAttr, vi).multiply(part.tint);
+      else vertColor.copy(part.tint);
+      if (part.localShader) {
+        evalShaderColor(part.localShader, vLocal.x, vLocal.y, vLocal.z, [nLocal.x, nLocal.y, nLocal.z], vertColor, shadedColor);
+        vertColor.copy(shadedColor);
+      }
+      if (rootColorFn && bucket.tintHex === undefined) {
+        evalShaderColor(rootColorFn, v.x, v.y, v.z, [n.x, n.y, n.z], vertColor, shadedColor);
+        vertColor.copy(shadedColor);
+      }
+      colors[cursor] = vertColor.r;
+      colors[cursor + 1] = vertColor.g;
+      colors[cursor + 2] = vertColor.b;
+      cursor += 3;
+    };
 
     for (const part of prepared) {
       const posAttr = part.geo.getAttribute('position') as T.BufferAttribute;
@@ -349,56 +406,30 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
       const idx = part.geo.getIndex();
       normalMat.getNormalMatrix(part.relMatrix);
 
-      for (let t = 0; t < part.triCount; t++) {
-        const i0 = idx ? idx.getX(t * 3) : t * 3;
-        const i1 = idx ? idx.getX(t * 3 + (part.flip ? 2 : 1)) : t * 3 + (part.flip ? 2 : 1);
-        const i2 = idx ? idx.getX(t * 3 + (part.flip ? 1 : 2)) : t * 3 + (part.flip ? 1 : 2);
-        const triIdx = [i0, i1, i2] as const;
-
-        for (let k = 0; k < 3; k++) {
-          const vi = triIdx[k] ?? 0;
-          vLocal.fromBufferAttribute(posAttr, vi);
-          v.copy(vLocal).applyMatrix4(part.relMatrix);
-          positions[cursor] = v.x;
-          positions[cursor + 1] = v.y;
-          positions[cursor + 2] = v.z;
-
-          if (normAttr) {
-            nLocal.fromBufferAttribute(normAttr, vi).normalize();
-            n.copy(nLocal).applyMatrix3(normalMat).normalize();
-            normals[cursor] = n.x;
-            normals[cursor + 1] = n.y;
-            normals[cursor + 2] = n.z;
-          } else {
-            nLocal.set(0, 1, 0);
-            n.set(0, 1, 0);
-            normals[cursor] = 0;
-            normals[cursor + 1] = 1;
-            normals[cursor + 2] = 0;
-          }
-
-          if (colAttr) {
-            vertColor.fromBufferAttribute(colAttr, vi).multiply(part.tint);
-          } else {
-            vertColor.copy(part.tint);
-          }
-          if (part.localShader) {
-            evalShaderColor(part.localShader, vLocal.x, vLocal.y, vLocal.z, [nLocal.x, nLocal.y, nLocal.z], vertColor, shadedColor);
-            vertColor.copy(shadedColor);
-          }
-          if (rootColorFn && bucket.tintHex === undefined) {
-            evalShaderColor(rootColorFn, v.x, v.y, v.z, [n.x, n.y, n.z], vertColor, shadedColor);
-            vertColor.copy(shadedColor);
-          }
-          colors[cursor] = vertColor.r;
-          colors[cursor + 1] = vertColor.g;
-          colors[cursor + 2] = vertColor.b;
-          cursor += 3;
+      if (indices) {
+        for (let vi = 0; vi < part.vertCount; vi++) writeVertex(part, posAttr, normAttr, colAttr, vi);
+        for (let t = 0; t < part.triCount; t++) {
+          const i0 = idx ? idx.getX(t * 3) : t * 3;
+          const i1 = idx ? idx.getX(t * 3 + (part.flip ? 2 : 1)) : t * 3 + (part.flip ? 2 : 1);
+          const i2 = idx ? idx.getX(t * 3 + (part.flip ? 1 : 2)) : t * 3 + (part.flip ? 1 : 2);
+          indices[idxCursor++] = vertBase + i0;
+          indices[idxCursor++] = vertBase + i1;
+          indices[idxCursor++] = vertBase + i2;
+        }
+        vertBase += part.vertCount;
+      } else {
+        for (let t = 0; t < part.triCount; t++) {
+          const i0 = idx ? idx.getX(t * 3) : t * 3;
+          const i1 = idx ? idx.getX(t * 3 + (part.flip ? 2 : 1)) : t * 3 + (part.flip ? 2 : 1);
+          const i2 = idx ? idx.getX(t * 3 + (part.flip ? 1 : 2)) : t * 3 + (part.flip ? 1 : 2);
+          writeVertex(part, posAttr, normAttr, colAttr, i0);
+          writeVertex(part, posAttr, normAttr, colAttr, i1);
+          writeVertex(part, posAttr, normAttr, colAttr, i2);
         }
       }
 
       part.sourceMesh.parent?.remove(part.sourceMesh);
-      part.geo.dispose();
+      candidateDisposed.add(part.geo);
       mergedMeshes++;
     }
 
@@ -406,6 +437,7 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
     mergedGeo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
     mergedGeo.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
     mergedGeo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    if (indices) mergedGeo.setIndex(new T.BufferAttribute(indices, 1));
     mergedGeo.computeBoundingBox();
     mergedGeo.computeBoundingSphere();
 
@@ -438,5 +470,6 @@ export function mergeStaticParts(root: T.Object3D, options: MergeStaticOptions =
   }
 
   pruneEmptyGroups(root, protectedNodes);
+  disposeUnusedGeometries(root, candidateDisposed);
   return { mergedMeshes, drawCalls, triangles: totalTriangles, preservedMeshes };
 }
