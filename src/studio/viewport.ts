@@ -1,18 +1,9 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { hydrateCharacterClip } from '../animation/lazy';
 import { clipFloorLift, projectedBoxSize, sampleClipBounds } from './framing';
-import {
-  DEFAULT_PROJECTION,
-  PERSPECTIVE_FOV,
-  orthoHalfHeight,
-  orthoZoomForPerspective,
-  perspectiveDistance,
-  perspectiveDistanceForOrtho,
-  type Projection,
-} from './projection';
-import {
-  applyNightLighting, buildRoomEnvironment, disposeModel, measureModelBounds, softShadow, updateStageProps,
-} from './stage-env';
+import { DEFAULT_PROJECTION, PERSPECTIVE_FOV, orthoHalfHeight, orthoZoomForPerspective, perspectiveDistance, perspectiveDistanceForOrtho, type Projection } from './projection';
+import { applyNightLighting, buildRoomEnvironment, disposeModel, measureModelBounds, softShadow, updateStageProps } from './stage-env';
 import { measureViewCoverage } from './view-coverage';
 
 export { disposeModel };
@@ -271,6 +262,7 @@ export class Viewport {
     this.restBounds.copy(this.atRest(() => measureModelBounds(model)));
   }
   private clipBox(clip: T.AnimationClip) {
+    hydrateCharacterClip(this.model, clip);
     const cached = this.clipBounds.get(clip);
     if (cached) return cached;
     if (!this.model) return this.restBounds;
@@ -391,6 +383,7 @@ export class Viewport {
     this.action = null;
     this.clipIndex = index;
     const clip = this.model?.animations[index];
+    if (clip) hydrateCharacterClip(this.model, clip);
     if (clip && this.mixer) this.action = this.mixer.clipAction(clip).reset().play();
     if (this.action) this.action.paused = !this.playing;
   }

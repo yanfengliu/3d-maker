@@ -23,6 +23,14 @@ In a three.js scene, `dist/studio-sdk.js` exports `inspectAsset(group, animation
     ctrl.setVisible('planter', false);                      // hide a detachable part
     ctrl.setNight(true);                                    // illuminate declared night zones
 
+For smaller game bundles, tree-shakeable modular ES entrypoints are also published under `dist/sdk/`: `dist/sdk/core.js` (runtime controller, composition, spatial/OBB validation, `optimizeForGame`, 6 core starters, and `registerPack(packId, assets)`), per-domain packs under `dist/sdk/packs/<pack>.js` (plus `packs/collections.js` exporting `collectionsPack` and side-effect `packs/variations.js`), and `dist/sdk/motions.js` (`loadCharacterMotions`, `attachCharacterMotions`, `hydrateCharacterClip`, `hydrateAllCharacterClips`) backed by the compact binary `dist/motions/humanoid-motions.bin` pack:
+
+    import { createAsset, registerPack } from './sdk/core.js';
+    import { vehiclesRoadPack } from './sdk/packs/vehicles-road.js';
+    import './sdk/packs/variations.js';
+    import { loadCharacterMotions, attachCharacterMotions, hydrateCharacterClip } from './sdk/motions.js';
+    registerPack('vehicles-road', vehiclesRoadPack);
+
 ## Browser API
 
 Open the studio and use window.forgeStudio.
@@ -41,7 +49,7 @@ Open the studio and use window.forgeStudio.
 - exportGLB(options?) returns a Promise<ArrayBuffer> containing the active asset as a binary glTF file with `extras.formFoundry`. Pass `{ includePartClips: true }` to also bake standard glTF AnimationClips for rigged parts (for example `Open door`).
 - listPaintSlots() enumerates the active GLB's editable colors as {id, label, color, originalColor, zoneName?}. Each color is an untinted six-digit sRGB value. Starter recipes have primary and accent colors instead.
 - getImportEdits() and setImportEdits({name, tint, scale, proportion, paint?, pose?, hiddenParts?, night?, decalText?}) read and replace the loaded GLB's edits. Retain the other edits when patching one field.
-- listClips() returns clip names and durations. playClip(index) previews a clip. Compatible humanoids include the packaged downloadable CC0 motion library. Original characters also retain their two studio cycles. exportGLB() includes all available clips even before listClips() is called.
+- listClips() returns clip names and durations. playClip(index) previews a clip. Compatible humanoids attach the packaged CC0 binary motion library asynchronously on first character open (original characters retain their two studio cycles immediately). exportGLB() always awaits and hydrates all available clips even before listClips() is called.
 - getProjection() and setProjection("perspective" | "orthographic") read and switch the viewport projection (persisted across reloads and localhost ports; defaults to real-life perspective).
 - measureViewCoverage() returns model coverage as a percentage, normalized screen bounds and the frame edges touched by the model. It measures with the current camera and excludes the stage grid and floor shadows.
 - setView("Perspective" | "Front" | "Back" | "Left" | "Right" | "Top" | "Bottom") moves the camera to a cardinal or 3/4 inspection preset.

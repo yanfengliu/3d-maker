@@ -1,27 +1,60 @@
 import { defineConfig } from 'vite';
+import { humanoidMotionPack } from './src/animation/pack-plugin.ts';
 import { starterCatalog } from './src/data/publish.ts';
+import { EXPANSION_PACK_IDS } from './src/models/expansion/types.ts';
 
-export default defineConfig(({ mode }) =>
-  mode === 'sdk'
-    ? {
-        build: {
-          emptyOutDir: false,
-          lib: { entry: 'src/sdk.ts', formats: ['es'], fileName: () => 'studio-sdk.js' },
-          rolldownOptions: { external: (id) => id === 'three' || id.startsWith('three/') },
-          copyPublicDir: false,
+const modularEntries: Record<string, string> = {
+  core: 'src/sdk-core.ts',
+  motions: 'src/sdk-motions.ts',
+  'packs/collections': 'src/models/collections/index.ts',
+  'packs/variations': 'src/models/variations.ts',
+  ...Object.fromEntries(EXPANSION_PACK_IDS.map(id => [`packs/${id}`, `src/models/expansion/packs/${id}.ts`])),
+};
+
+const isThreeExternal = (id: string) => id === 'three' || id.startsWith('three/');
+
+export default defineConfig(({ mode }) => {
+  if (mode === 'sdk') {
+    return {
+      plugins: [humanoidMotionPack({ emitAsset: false })],
+      build: {
+        emptyOutDir: false,
+        lib: { entry: 'src/sdk.ts', formats: ['es'], fileName: () => 'studio-sdk.js' },
+        rolldownOptions: { external: isThreeExternal },
+        copyPublicDir: false,
+      },
+    };
+  }
+  if (mode === 'sdk-modular') {
+    return {
+      build: {
+        outDir: 'dist/sdk',
+        emptyOutDir: true,
+        lib: { entry: modularEntries, formats: ['es'] },
+        rolldownOptions: {
+          external: isThreeExternal,
+          output: {
+            entryFileNames: '[name].js',
+            chunkFileNames: 'chunks/[name]-[hash].js',
+          },
         },
-      }
-    : {
-        base: './',
-        plugins: [starterCatalog()],
-        build: {
-          rolldownOptions: {
-            output: {
-              codeSplitting: {
-                groups: [{ name: 'three-vendor', test: /node_modules[\\/]three[\\/](?:build|src|examples[\\/]jsm[\\/](?:controls|environments))/ }],
-              },
-            },
+        copyPublicDir: false,
+      },
+    };
+  }
+  return {
+    base: './',
+    plugins: [starterCatalog(), humanoidMotionPack({ emitAsset: true })],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'three-vendor', test: /node_modules[\\/]three[\\/](?:build|src|examples[\\/]jsm[\\/](?:controls|environments))/ },
+            ],
           },
         },
       },
-);
+    },
+  };
+});

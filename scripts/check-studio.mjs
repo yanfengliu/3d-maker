@@ -21,6 +21,7 @@ const mime = {
   '.json': 'application/json',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.bin': 'application/octet-stream',
 };
 const server = createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -64,18 +65,21 @@ try {
   const page = await context.newPage();
   const failures = [];
   const initialScripts = [];
+  const initialMotions = [];
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('response', (response) => {
     if (response.url().startsWith(origin + site) && response.status() >= 400)
       failures.push(response.status() + ' ' + response.url());
     if (response.url().startsWith(origin + site + 'assets/') && response.url().endsWith('.js'))
       initialScripts.push(response.url().slice((origin + site + 'assets/').length));
+    if (response.url().includes('/motions/humanoid-motions.bin'))
+      initialMotions.push(response.url());
   });
   await page.goto(origin + site + '?shot=1');
   await page.waitForFunction(() => window.__shotReady);
   assert.ok(
-    !initialScripts.some((name) => name.startsWith('library-')),
-    'Non-character startup unexpectedly fetched character motion library: ' + initialScripts.join(', '),
+    !initialScripts.some((name) => name.startsWith('library-')) && initialMotions.length === 0,
+    'Non-character startup unexpectedly fetched character motions: ' + [...initialScripts, ...initialMotions].join(', '),
   );
   await verifyInitialInventory(page);
   // Compare actual rendered pixels and check that meaningful model features are on screen.
@@ -212,6 +216,12 @@ try {
   assert.equal(await page.locator('#motionName').innerText(), 'Swimming');
   await page.waitForFunction(at => Math.abs(Number(document.querySelector('#timeline').value) - at) < 0.02, pausedAt);
   assert.match(await page.locator('#play').innerText(), /Play clip/);
+  // Structural character rebuild (`swap(built, false)`) after 87 clips load must keep 87 clips and the active clip.
+  await page.selectOption('#quality', 'hd');
+  assert.equal(await page.evaluate(() => window.forgeStudio.listClips().length), 87);
+  assert.equal(await page.locator('#motionName').innerText(), 'Swimming');
+  await page.selectOption('#quality', 'standard');
+  assert.equal(await page.evaluate(() => window.forgeStudio.listClips().length), 87);
   await page.click('#export');
   const pending = page.waitForEvent('download');
   await page.click('#downloadGlb');
@@ -302,6 +312,11 @@ try {
     await playback.close();
   }
   const sdk = await browser.newPage();
+  sdk.on('pageerror', (error) => failures.push('sdk: ' + error.message));
+  sdk.on('response', (response) => {
+    if (response.url().startsWith(origin) && response.status() >= 400)
+      failures.push('sdk ' + response.status() + ' ' + response.url());
+  });
   await sdk.goto(origin + '/sdk-check');
   const result = await sdk.evaluate(async (smoke) => {
     const { createAsset, catalog, inspectAsset, createAssetController, listVariations, resolveVariationRecipe } = await import('/3d-maker/studio-sdk.js');
@@ -333,6 +348,54 @@ try {
   assert.equal(result.opened, -72);
   assert.equal(result.lifterVariation, 'cargo-lifter');
   assert.equal(result.bakeryVariations, 3);
+  const modularResult = await sdk.evaluate(async () => {
+    const core = await import('/3d-maker/sdk/core.js');
+    const { vehiclesRoadPack } = await import('/3d-maker/sdk/packs/vehicles-road.js');
+    const { collectionsPack } = await import('/3d-maker/sdk/packs/collections.js');
+    await import('/3d-maker/sdk/packs/variations.js');
+    const motions = await import('/3d-maker/sdk/motions.js');
+    const { AnimationMixer } = await import('three');
+    // Standalone replaceBase variation preserves static physics body even before collectionsPack is registered.
+    const harbor = core.createAsset(core.resolveVariationRecipe('market-pavilion', 'harbor-timber-kit'));
+    const harborBody = core.inspectAsset(harbor).physics?.body;
+    core.registerPack('vehicles-road', vehiclesRoadPack);
+    core.registerPack('collections', collectionsPack);
+    const bus = core.createAsset(core.catalog.find((r) => r.id === 'yellow-school-bus').recipe, { optimize: true });
+    const bakery = core.createAsset(core.catalog.find((r) => r.id === 'bakery-shopfront').recipe, { optimize: true });
+    const pilot = core.createAsset(core.catalog.find((r) => r.id === 'field-pilot').recipe, { optimize: true });
+    const pack = await motions.loadCharacterMotions();
+    motions.attachCharacterMotions(pilot, pack);
+    const lazyBefore = motions.isLazyClipUnhydrated(pilot.animations[2]);
+    motions.hydrateCharacterClip(pilot, pilot.animations[2]);
+    const lazyAfter = motions.isLazyClipUnhydrated(pilot.animations[2]);
+    const mixer = new AnimationMixer(pilot);
+    mixer.clipAction(pilot.animations[2]).play();
+    mixer.update(0.15);
+    motions.hydrateAllCharacterClips(pilot);
+    const allHydrated = pilot.animations.every((c) => !motions.isLazyClipUnhydrated(c) && c.tracks.length > 0);
+    const lifter = core.createAsset(core.resolveVariationRecipe('relay-drone', 'cargo-lifter'));
+    return {
+      harborBody,
+      busLoaded: core.isPackLoaded('vehicles-road'),
+      busChildren: bus.children.length,
+      bakeryChildren: bakery.children.length,
+      pilotClips: pilot.animations.length,
+      lazyBefore,
+      lazyAfter,
+      hydratedTracks: pilot.animations[2].tracks.length,
+      allHydrated,
+      lifterVar: core.inspectAsset(lifter).source?.variation,
+    };
+  });
+  assert.equal(modularResult.harborBody, 'static');
+  assert.equal(modularResult.busLoaded, true);
+  assert.ok(modularResult.busChildren > 0 && modularResult.bakeryChildren > 0);
+  assert.equal(modularResult.pilotClips, 87);
+  assert.equal(modularResult.lazyBefore, true);
+  assert.equal(modularResult.lazyAfter, false);
+  assert.ok(modularResult.hydratedTracks > 10);
+  assert.equal(modularResult.allHydrated, true);
+  assert.equal(modularResult.lifterVar, 'cargo-lifter');
   assert.deepEqual(failures, []);
   if (!ciSmoke) {
     await Promise.all([

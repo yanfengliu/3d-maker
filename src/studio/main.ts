@@ -91,7 +91,7 @@ function availableClips() {
   if (!model) return [];
   if (document.body.classList.contains('shot-only')) {
     const hadClips = model.animations.length > 0;
-    attachCharacterAnimations(model, () => { onMotionsReady(model, hadClips); });
+    attachCharacterAnimations(model, () => { onMotionsReady(model, hadClips); }, report);
   }
   return model.animations;
 }
@@ -120,16 +120,11 @@ function swap(model: T.Group, refit: boolean) {
   const previous = stage.model;
   const clip = refit ? undefined : previous?.animations[stage.clipIndex];
   const playing = stage.playing, fraction = stage.clipFraction;
-  if (refit) {
-    ui.setPickMode(false);
-    stage.playAll = false;
-    if (!document.body.classList.contains('shot-only')) {
-      const hadClips = model.animations.length > 0;
-      attachCharacterAnimations(model, () => { onMotionsReady(model, hadClips); });
-    }
-  } else if (previous) {
-    model.animations.push(...previous.animations.slice(model.animations.length));
-  }
+  if (refit) { ui.setPickMode(false); stage.playAll = false; }
+  const hadClips = model.animations.length > 0;
+  const needChars = !document.body.classList.contains('shot-only') || (!refit && (previous?.animations.length ?? 0) > model.animations.length);
+  const isChar = needChars && attachCharacterAnimations(model, () => { onMotionsReady(model, hadClips); }, report);
+  if (!refit && previous && !isChar) model.animations.push(...previous.animations.slice(model.animations.length));
   const firstClipSynthesized = Boolean(readCapabilities(model)?.clips?.[0]?.synthesized);
   stage.setModel(model, refit, !firstClipSynthesized);
   if (refit) stage.play(autoplay && !firstClipSynthesized);

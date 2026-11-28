@@ -1,36 +1,98 @@
-import type { Object3D } from 'three';
+import type { AnimationClip, Object3D } from 'three';
+import type * as HydrateModule from './hydrate';
+import type { MotionPack } from './pack-format';
 import { characterRig } from './rig';
 
-type AttachFn = <T extends Object3D>(model: T) => T;
-let loaded: AttachFn | null = null;
-let pending: Promise<AttachFn> | null = null;
-
-/** Load the 85-clip humanoid motion bundle on demand (separate chunk so initial studio load stays small). */
-export function loadCharacterAnimations(): Promise<AttachFn> {
-  pending ??= import('./library').then(mod => {
-    loaded = mod.addCharacterAnimations;
-    return mod.addCharacterAnimations;
-  });
-  return pending;
+export interface LoadedMotionRuntime {
+  readonly pack: MotionPack;
+  readonly hydrate: typeof HydrateModule;
 }
 
-/** Attach character clips synchronously if already loaded, or asynchronously for humanoid rigs. */
-export function attachCharacterAnimations(model: Object3D, onLoaded?: () => void): void {
-  if (!characterRig(model)) return;
-  if (loaded) {
-    loaded(model);
-    return;
+let loadedHydrate: typeof HydrateModule | null = null;
+let loadedRuntime: LoadedMotionRuntime | null = null;
+let pendingRuntime: Promise<LoadedMotionRuntime> | null = null;
+
+function defaultPackUrl(): string {
+  if (typeof document !== 'undefined' && document.baseURI) {
+    return new URL('./motions/humanoid-motions.bin', document.baseURI).href;
+  }
+  return './motions/humanoid-motions.bin';
+}
+
+/**
+ * Load the compact binary humanoid motion pack and decoder chunk on demand.
+ * Keeps `fflate` and binary parsing out of the initial non-character studio bundle.
+ */
+export function loadCharacterAnimations(packUrl?: string): Promise<LoadedMotionRuntime> {
+  const customUrl = packUrl?.trim() || undefined;
+  if (!customUrl) {
+    if (loadedRuntime) return Promise.resolve(loadedRuntime);
+    if (pendingRuntime) return pendingRuntime;
+  }
+  const url = customUrl ?? defaultPackUrl();
+  const task = Promise.all([
+    import('./hydrate'),
+    import('./pack-format'),
+    fetch(url).then(response => {
+      if (!response.ok) throw new Error(`Failed to load character motions (${String(response.status)}): ${url}`);
+      return response.arrayBuffer();
+    }),
+  ])
+    .then(([hydrate, packFormat, buffer]) => {
+      loadedHydrate = hydrate;
+      const runtime: LoadedMotionRuntime = { pack: packFormat.parseMotionPack(buffer), hydrate };
+      if (!customUrl) loadedRuntime = runtime;
+      return runtime;
+    })
+    .catch((error: unknown) => {
+      if (!customUrl) pendingRuntime = null;
+      throw error;
+    });
+  if (!customUrl) pendingRuntime = task;
+  return task;
+}
+
+/** Synchronously hydrate one lazy character clip if the hydrate runtime is loaded (works for both default and custom pack URLs). */
+export function hydrateCharacterClip(
+  model: Object3D | null | undefined,
+  clip: AnimationClip | null | undefined,
+): AnimationClip | null {
+  if (!clip || !loadedHydrate) return clip ?? null;
+  return loadedHydrate.hydrateCharacterClip(model, clip);
+}
+
+/**
+ * Attach character clips lazily if the binary pack is cached, or fetch and attach asynchronously.
+ * Returns true if `model` has a compatible humanoid rig, false otherwise.
+ */
+export function attachCharacterAnimations(
+  model: Object3D,
+  onLoaded?: () => void,
+  onError?: (error: unknown) => void,
+): boolean {
+  if (!characterRig(model)) return false;
+  if (loadedRuntime) {
+    const before = model.animations.length;
+    loadedRuntime.hydrate.attachLazyMotionPack(model, loadedRuntime.pack);
+    if (model.animations.length !== before) onLoaded?.();
+    return true;
   }
   const before = model.animations.length;
-  void loadCharacterAnimations().then(attach => {
-    attach(model);
-    if (model.animations.length !== before) onLoaded?.();
-  });
+  void loadCharacterAnimations()
+    .then(runtime => {
+      runtime.hydrate.attachLazyMotionPack(model, runtime.pack);
+      if (model.animations.length !== before) onLoaded?.();
+    })
+    .catch((error: unknown) => {
+      onError?.(error);
+    });
+  return true;
 }
 
-/** Ensure all character clips are attached before export or API inspection of a humanoid rig. */
+/** Ensure all character clips are attached and fully hydrated before GLB export or inspection. */
 export async function ensureCharacterAnimations<T extends Object3D>(model: T): Promise<T> {
   if (!characterRig(model)) return model;
-  const attach = loaded ?? (await loadCharacterAnimations());
-  return attach(model);
+  const runtime = loadedRuntime ?? (await loadCharacterAnimations());
+  runtime.hydrate.attachLazyMotionPack(model, runtime.pack);
+  return runtime.hydrate.hydrateAllCharacterClips(model);
 }

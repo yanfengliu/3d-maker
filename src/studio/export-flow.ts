@@ -20,6 +20,7 @@ export async function exportStudioGlb(target: ExportTarget, options?: ExportOpti
     import('./export'),
   ]);
   const source = target.imported?.group;
+  if (source) await ensureCharacterAnimations(source);
   const snapshot = source ? target.stage.restClone(() => cloneForExport(source, options, target.imported?.controller)) : null;
   if (target.recipe) await ensureStudioTemplateLoaded(target.recipe.template, target.recipe.variation);
   const builtOriginal = target.recipe ? buildStudioModel(target.recipe) : null;
@@ -41,7 +42,6 @@ export async function exportStudioGlb(target: ExportTarget, options?: ExportOpti
   const model = originalSnap?.root ?? snapshot?.root;
   if (!model) throw new Error('Choose an asset to export.');
   try {
-    if (!builtOriginal) await ensureCharacterAnimations(model);
     return (await new GLTFExporter().parseAsync(model, {
       binary: true,
       animations: model.animations,

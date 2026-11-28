@@ -153,7 +153,7 @@ export function attachOriginalCapabilities(root: T.Group, recipe: Recipe): Asset
       origin: 'ground level (minY = 0): the model sits on y=0 as-is',
     },
     physics: {
-      body: extra?.physicsBody ?? (recipe.template === 'signal-tower' ? 'static' : 'dynamic'),
+      body: variation?.physicsBody ?? extra?.physicsBody ?? (recipe.template === 'signal-tower' ? 'static' : 'dynamic'),
     },
     ...(ik ? { ik } : {}),
     ...(colliders.length ? { colliders } : {}),

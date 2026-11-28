@@ -103,6 +103,8 @@ export interface ModelVariationMeta extends VariationSummary {
   hasModifier?: boolean;
   /** When true, modify() builds the entire geometry instead of calling the base template builder first. */
   replaceBase?: boolean;
+  /** Optional physics body override for standalone `replaceBase` variations built without the base pack. */
+  physicsBody?: 'static' | 'dynamic';
   riggedParts?: readonly RiggedPartSpec[];
   detachableParts?: readonly DetachablePartSpec[];
   nightZones?: readonly NightZoneSpec[];
@@ -195,6 +197,7 @@ export const modelVariationMeta: readonly ModelVariationMeta[] = [
     },
     hasModifier: true,
     replaceBase: true,
+    physicsBody: 'static',
     riggedParts: [
       { name: 'HangingSign', label: 'Hanging sign', type: 'rotate', axis: 'z', range: [-22, 22], describe: 'Swings the brass-bracketed timber market signboard in the breeze' },
     ],

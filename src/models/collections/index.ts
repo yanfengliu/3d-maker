@@ -26,3 +26,5 @@ export const extraAssets: readonly ProceduralAssetDef[] = [
   ...propsPack,
   ...gearPack,
 ];
+
+export { extraAssets as collectionsPack };

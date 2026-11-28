@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build && vite build --mode sdk",
+    "build": "tsc -p tsconfig.json --noEmit && vite build && vite build --mode sdk && vite build --mode sdk-modular",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src --max-warnings 0",
     "test": "vitest run",
