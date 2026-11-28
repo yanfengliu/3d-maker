@@ -32,6 +32,43 @@
           "description": "The upper ticket hall as drawn in the airport simulation, including the cantilevered three-span roof, four skylights, instanced steelwork, curtain wall and curbside panels. The mapped podium, surrounding terminal wings and interior are separate in the simulation."
         }
       ]
+    },
+    {
+      "id": "sfo-family-traveller-distant",
+      "name": "Family Traveller for distant SFO crowds",
+      "category": "characters",
+      "versions": [
+        {
+          "version": 1,
+          "file": "sfo-family-traveller-distant/v1.glb",
+          "sha256": "cf63be6d91ea4766c9893eda4a68df1bf6a1325e320612daf1c48b8432401e55",
+          "bytes": 144404,
+          "dimensionsMetres": {
+            "width": 0.7826,
+            "height": 1.6786,
+            "depth": 0.8195
+          },
+          "origin": "The airport character's floor origin in metres. +Y is up and +Z faces forward. Dimensions are measured in the first idle pose.",
+          "source": {
+            "repository": "https://github.com/yanfengliu/airport",
+            "builder": "tools/models/distant-traveller.mjs",
+            "builderGitBlob": "d94ab8637b3fd336196dac42a51b43df2d63b3c1",
+            "geometry": "src/render/dynamic/distant-traveller-v1.json",
+            "geometryGitBlob": "32d5bfa691e119d5fc99bd357858bcfc325bf043",
+            "rig": "src/render/models/claim-motion-v1.json",
+            "rigGitBlob": "b398836b354396ea45f13257a918e4aebc005fc8",
+            "extractorRepository": "https://github.com/yanfengliu/3d-maker",
+            "extractor": "scripts/export-sfo-site-assets.mjs"
+          },
+          "credits": {
+            "model": "Family Traveller by Polyfork. CC BY 4.0.",
+            "source": "https://polyfork.dev/asset/family-traveller-9af47e",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "changes": "The airport simplified the mesh and sampled poses. This export reconstructs its named skin, vertex colors and native idle, walk and seated frames for portable playback."
+          },
+          "description": "Lower-detail version of Family Traveller for distant airport crowds. Its 299 triangles, 212 vertices and 23 joints reproduce the airport's three sampled animations. The standalone mesh wears the source palette."
+        }
+      ]
     }
   ]
 }

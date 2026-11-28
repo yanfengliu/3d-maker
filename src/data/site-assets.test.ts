@@ -56,6 +56,7 @@ describe('versioned site assets', () => {
     }
     expect(records).toEqual({
       'sfo-international-roof/1': 'aa283770dec730727f2da3907097185477cceb76753ac7297b019290a5796f55',
+      'sfo-family-traveller-distant/1': '08193f5525149ee185782252a25650bc56faac7c998154991166cc442549622f',
     });
   });
 
