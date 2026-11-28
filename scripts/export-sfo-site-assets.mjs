@@ -49,6 +49,7 @@ async function staircase() {
 const data = id === character ? json('src/render/dynamic/distant-traveller-v1.json') : undefined;
 const asset = data ? distantTraveller(data, json('src/render/models/claim-motion-v1.json')) : await staircase();
 
+let bytes;
 if (action === '--write') {
   // The binary Three.js exporter reads a Blob using the browser FileReader contract.
   globalThis.FileReader ??= class {
@@ -57,10 +58,10 @@ if (action === '--write') {
   const exporter = new GLTFExporter();
   exporter.register(writer => ({ afterParse() { writer.json.asset.copyright = asset.scene.userData.credit; } }));
   const result = await exporter.parseAsync(asset.scene, { binary: true, animations: asset.scene.animations });
-  mkdirSync(dirname(output), { recursive: true });
-  writeFileSync(output, Buffer.from(result), { flag: 'wx' });
+  bytes = Buffer.from(result);
+} else {
+  bytes = readFileSync(output);
 }
-const bytes = readFileSync(output);
 const gltf = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
 let copy;
 gltf.scene.traverse(o => { if (o.isMesh) { if (copy) throw Error('Unexpected second mesh'); copy = o; } });
@@ -97,6 +98,10 @@ if (data) {
     }
     play.stop();
   }
+}
+if (action === '--write') {
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, bytes, { flag: 'wx' });
 }
 console.log(JSON.stringify({ asset: id, bytes: bytes.length, sha256: checksum(bytes), dimensionsMetres: size.toArray(),
   triangles: copy.geometry.index.count / 3, vertices: copy.geometry.getAttribute('position').count,

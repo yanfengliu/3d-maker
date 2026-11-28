@@ -69,6 +69,42 @@
           "description": "Lower-detail version of Family Traveller for distant airport crowds. Its 299 triangles, 212 vertices and 23 joints reproduce the airport's three sampled animations. The standalone mesh wears the source palette."
         }
       ]
+    },
+    {
+      "id": "sfo-terminal-stair",
+      "name": "SFO Harvey Milk Terminal 1 inter-storey stair",
+      "category": "buildings",
+      "versions": [
+        {
+          "version": 1,
+          "file": "sfo-terminal-stair/v1.glb",
+          "sha256": "8be95ac0aacfc50b76e90e045086810cb5b0260e1ce6088990394eff6bc13942",
+          "bytes": 110012,
+          "dimensionsMetres": {
+            "width": 1.8001,
+            "height": 8.095,
+            "depth": 13.2681
+          },
+          "origin": "Lower flight threshold at finished floor level. +Y is up, +Z follows the ascent. Both landing slabs and 0.41 m of structure below the threshold are included.",
+          "source": {
+            "repository": "https://github.com/yanfengliu/airport",
+            "builder": "src/render/static/terminal-stairs.ts",
+            "builderGitBlob": "4278d57f64109d55fb0243adc9e0fc4f22056348",
+            "placement": "src/shared/terminal-stairs.ts",
+            "placementGitBlob": "7226f150a17d234a8d9ad4e62525ef92efe5c01e",
+            "osmWay": 1102874608,
+            "extractorRepository": "https://github.com/yanfengliu/3d-maker",
+            "extractor": "scripts/export-sfo-site-assets.mjs"
+          },
+          "credits": {
+            "model": "Yanfeng Liu, 2026. MIT.",
+            "footprint": "© OpenStreetMap contributors, ODbL.",
+            "footprintLicense": "https://www.openstreetmap.org/copyright",
+            "mappedWay": "https://www.openstreetmap.org/way/1102874608"
+          },
+          "description": "The fixed staircase used in the airport simulation for the mapped Terminal 1 indoor stair. Forty risers span the 6.6 m simulated storey change along the 9.268 m mapped run. Treads, rails, stringers, landing columns, 1.8 m width and two 2 m landings reconstruct the simulation's walking surface."
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Versioned site models and instanced GLB import
 
-Status: complete
+Status: active
 Owner: Codex integration owner
 Created: 2026-11-28
 Updated: 2026-11-28
@@ -33,3 +33,7 @@ The catalog records each immutable version’s path, digest, dimensions, source 
 ## Outcome
 
 The registered v1 is 273,100 bytes and contains 21,470 triangles. Its six meshes include 604 steel member placements. Seven full-resolution studio views passed silhouette and framing checks. The asset round-tripped at 262.1302 × 22.1800 × 65.3167 m and seated at the support surface in an SDK composition. All 9,884 tests, strict TypeScript, ESLint, both production builds, the bundle check, the CI browser smoke test and the full studio browser check passed. The [last review](reviews/3_implementation.md) confirmed the SDK and legacy import repairs. The local dataset is usable independently of a public Pages release.
+
+## SFO arrivals additions
+
+The catalog gains two versioned exports from the airport scene. Check every retained character vertex against the reduced pose atlas and each staircase tread and landing against its authored elevation. Inspect both exports through the studio importer and retain the source blobs, credits and release digests in the catalog.
