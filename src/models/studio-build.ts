@@ -10,33 +10,56 @@ import { ensureExpansionPackLoaded } from './expansion/lazy';
 import { expansionPackOf } from './expansion/meta';
 import { getExpansionAsset, isExpansionPackLoaded } from './expansion/registry';
 import { finishes } from './parts';
-import { findVariation } from './variations';
+import {
+  areVariationModifiersLoaded,
+  findVariationMeta,
+  getVariationModifier,
+} from './variations-meta';
 
 function studioPackOf(templateId: string): string | undefined {
   return extraMetaById.has(templateId) ? COLLECTIONS_PACK_ID : expansionPackOf(templateId);
 }
 
-/** Report whether `templateId` belongs to a lazy pack that has not yet been loaded in the studio. */
-export function needsExpansionLoad(templateId: string): boolean {
-  const packId = studioPackOf(templateId);
-  return packId !== undefined && !isExpansionPackLoaded(packId);
+let pendingVariations: Promise<void> | null = null;
+function ensureVariationModifiersLoaded(): Promise<void> {
+  if (areVariationModifiersLoaded()) return Promise.resolve();
+  pendingVariations ??= import('./variations')
+    .then(() => undefined)
+    .finally(() => { pendingVariations = null; });
+  return pendingVariations;
 }
 
-/** Dynamically load the pack owning `templateId` if needed (no-op for core starters or already-loaded packs). */
-export async function ensureStudioTemplateLoaded(templateId: string): Promise<void> {
-  if (!needsExpansionLoad(templateId)) return;
-  await ensureExpansionPackLoaded(templateId);
+/** Report whether `templateId` (or its variation modifier) belongs to a lazy chunk not yet loaded. */
+export function needsExpansionLoad(templateId: string, variation?: string): boolean {
+  const packId = studioPackOf(templateId);
+  if (packId !== undefined && !isExpansionPackLoaded(packId)) return true;
+  const varMeta = findVariationMeta(templateId, variation);
+  return Boolean(varMeta?.hasModifier && !areVariationModifiersLoaded());
+}
+
+/** Dynamically load the pack and/or variation modifiers owning `templateId` if needed. */
+export async function ensureStudioTemplateLoaded(templateId: string, variation?: string): Promise<void> {
+  const tasks: Promise<void>[] = [];
+  const packId = studioPackOf(templateId);
+  if (packId !== undefined && !isExpansionPackLoaded(packId)) {
+    tasks.push(ensureExpansionPackLoaded(templateId));
+  }
+  const varMeta = findVariationMeta(templateId, variation);
+  if (varMeta?.hasModifier && !areVariationModifiersLoaded()) {
+    tasks.push(ensureVariationModifiersLoaded());
+  }
+  if (tasks.length) await Promise.all(tasks);
 }
 
 /**
  * Browser-studio synchronous model builder for the 6 core starters and any already-loaded
- * collection or expansion pack assets. Never statically imports lazy collection or expansion packs.
+ * collection, expansion pack, or variation modifiers. Never statically imports lazy packs.
  */
 export function buildStudioModel(recipe: Recipe): T.Group {
   const root = new T.Group();
   root.name = 'Asset';
   const palette = finishes(recipe);
-  const variation = findVariation(recipe.template, recipe.variation);
+  const variation = findVariationMeta(recipe.template, recipe.variation);
   const paramSpecs = getModelParamSpecs(recipe.template, recipe.variation);
   const resolvedParams = paramSpecs ? resolveModelParams(paramSpecs, recipe.params) : undefined;
   if (!variation?.replaceBase) {
@@ -50,7 +73,7 @@ export function buildStudioModel(recipe: Recipe): T.Group {
       default: {
         const build = getExpansionAsset(recipe.template)?.build;
         if (!build) {
-          if (needsExpansionLoad(recipe.template)) {
+          if (needsExpansionLoad(recipe.template, recipe.variation)) {
             throw new Error('Expansion pack not loaded for template: ' + recipe.template);
           }
           throw new Error('Unknown template: ' + recipe.template);
@@ -60,7 +83,13 @@ export function buildStudioModel(recipe: Recipe): T.Group {
       }
     }
   }
-  variation?.modify?.(root, palette, recipe.detail, resolvedParams);
+  if (variation?.hasModifier) {
+    const modify = getVariationModifier(recipe.template, recipe.variation);
+    if (!modify) {
+      throw new Error('Variation modifiers not loaded for: ' + recipe.template + '@' + variation.id);
+    }
+    modify(root, palette, recipe.detail, resolvedParams);
+  }
   root.userData.recipe = { ...recipe, ...(recipe.params ? { params: { ...recipe.params } } : {}) };
   root.scale.set(recipe.scale * recipe.proportion, recipe.scale, recipe.scale);
   attachOriginalCapabilities(root, recipe);

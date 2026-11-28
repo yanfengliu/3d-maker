@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { expandInstancedBounds } from '../instanced-bounds';
+import { isAxisAlignedMatrix } from './stage-env';
 
 const sampleCount = 7;
 const maxSkinSamples = 400;
@@ -7,6 +8,7 @@ const maxSkinSamples = 400;
 export function fastBounds(root: T.Object3D): T.Box3 {
   root.updateWorldMatrix(true, true);
   const box = new T.Box3();
+  const meshBox = new T.Box3();
   const vertex = new T.Vector3();
   root.traverse((node) => {
     if (node.userData.studioOverlay || !(node instanceof T.Mesh)) return;
@@ -18,7 +20,19 @@ export function fastBounds(root: T.Object3D): T.Box3 {
       return;
     }
     const skinned = node instanceof T.SkinnedMesh;
-    if (skinned) node.skeleton.update();
+    if (!skinned) {
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      if (geometry.boundingBox) {
+        meshBox.copy(geometry.boundingBox).applyMatrix4(node.matrixWorld);
+        if (!box.isEmpty() && box.containsBox(meshBox)) return;
+        if (isAxisAlignedMatrix(node.matrixWorld)) {
+          box.union(meshBox);
+          return;
+        }
+      }
+    } else {
+      node.skeleton.update();
+    }
     const step = skinned ? Math.max(1, Math.floor(position.count / maxSkinSamples)) : 1;
     for (let i = 0; i < position.count; i += step) {
       vertex.fromBufferAttribute(position, i);

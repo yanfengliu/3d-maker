@@ -47,9 +47,25 @@ export function buildRoomEnvironment(renderer: T.WebGLRenderer): T.Texture {
   return texture;
 }
 
+/** Return true when the upper-3x3 rotation/scale submatrix has at most one non-zero entry per column. */
+export function isAxisAlignedMatrix(matrix: T.Matrix4): boolean {
+  const e = matrix.elements;
+  const eps = 1e-6;
+  for (let col = 0; col < 3; col++) {
+    const o = col * 4;
+    let nonZero = 0;
+    if (Math.abs(e[o] ?? 0) > eps) nonZero++;
+    if (Math.abs(e[o + 1] ?? 0) > eps) nonZero++;
+    if (Math.abs(e[o + 2] ?? 0) > eps) nonZero++;
+    if (nonZero > 1) return false;
+  }
+  return true;
+}
+
 export function measureModelBounds(model: T.Group): T.Box3 {
   model.updateMatrixWorld(true);
   const measured = new T.Box3();
+  const meshBox = new T.Box3();
   const vertex = new T.Vector3();
   model.traverse((node) => {
     if (node.userData.studioOverlay || !(node instanceof T.Mesh)) return;
@@ -61,7 +77,19 @@ export function measureModelBounds(model: T.Group): T.Box3 {
       return;
     }
     const skinned = node instanceof T.SkinnedMesh;
-    if (skinned) node.skeleton.update();
+    if (!skinned) {
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      if (geometry.boundingBox) {
+        meshBox.copy(geometry.boundingBox).applyMatrix4(node.matrixWorld);
+        if (!measured.isEmpty() && measured.containsBox(meshBox)) return;
+        if (isAxisAlignedMatrix(node.matrixWorld)) {
+          measured.union(meshBox);
+          return;
+        }
+      }
+    } else {
+      node.skeleton.update();
+    }
     for (let i = 0; i < pos.count; i++) {
       vertex.fromBufferAttribute(pos, i);
       if (skinned) node.applyBoneTransform(i, vertex);

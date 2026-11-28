@@ -1,63 +1,26 @@
 import * as T from 'three';
-import type {
-  AssetIkSpec,
-  ClearanceZoneSpec,
-  ColliderSpec,
-  DecalSlotSpec,
-  DetachablePartSpec,
-  ModelParamSpec,
-  ModelParamValues,
-  NightZoneSpec,
-  RiggedPartSpec,
-  SurfaceSpec,
-  VariationSummary,
-} from '../capabilities/schema';
 import { box, group, ring, rotationTrack, shell, strut, tube, type Finish } from './parts';
-import { buildHarborTimberPavilion, HARBOR_PAVILION_PARAM_SPECS } from './kits/harbor-pavilion';
+import { buildHarborTimberPavilion } from './kits/harbor-pavilion';
+import {
+  DEFAULT_VARIATION_ID,
+  findVariationMeta,
+  modelVariationMeta,
+  registerVariationModifiers,
+  variationKey,
+  variationsMetaForTemplate,
+  type ModelVariationMeta,
+  type VariationInitialState,
+  type VariationModifier,
+  type VariationRecipeOverrides,
+  type VariationSummary,
+} from './variations-meta';
 
-export type { VariationSummary };
+export { DEFAULT_VARIATION_ID, variationKey };
+export type { VariationInitialState, VariationModifier, VariationRecipeOverrides, VariationSummary };
 
-export interface VariationRecipeOverrides {
-  name?: string;
-  primary?: string;
-  accent?: string;
-  scale?: number;
-  proportion?: number;
-  detail?: boolean;
-  quality?: 'standard' | 'hd';
-  params?: ModelParamValues;
-}
-
-export interface VariationInitialState {
-  pose?: Record<string, number>;
-  hiddenParts?: readonly string[];
-  night?: boolean;
-  decalText?: Record<string, string>;
-}
-
-export interface ModelVariationDef extends VariationSummary {
-  /** Base template ID in the catalog (for example 'bakery-shopfront'). */
-  template: string;
-  /** Optional kit grammar identifier shared across a cohesive model collection. */
-  kit?: string;
-  /** Optional model-specific semantic structural knobs exposed in studio UI and recipes. */
-  paramSpecs?: readonly ModelParamSpec[];
-  /** Optional recipe overrides merged onto the base catalog entry. */
-  recipe?: VariationRecipeOverrides;
-  /** Optional initial interactive state applied when opening this variation in the studio. */
-  state?: VariationInitialState;
+export interface ModelVariationDef extends ModelVariationMeta {
   /** Optional geometry modifier layered on top of the base model (or replacement if replaceBase is true). */
-  modify?: (root: T.Group, p: Finish, detail: boolean, params?: ModelParamValues) => void;
-  /** When true, modify() builds the entire geometry instead of calling the base template builder first. */
-  replaceBase?: boolean;
-  riggedParts?: readonly RiggedPartSpec[];
-  detachableParts?: readonly DetachablePartSpec[];
-  nightZones?: readonly NightZoneSpec[];
-  decals?: readonly DecalSlotSpec[];
-  ik?: AssetIkSpec;
-  colliders?: readonly ColliderSpec[];
-  clearanceZones?: readonly ClearanceZoneSpec[];
-  surfaces?: readonly SurfaceSpec[];
+  modify?: VariationModifier;
 }
 
 function snowMaterial() {
@@ -202,106 +165,38 @@ function addDroneCargoWinch(root: T.Group, p: Finish, detail: boolean) {
   );
 }
 
+const variationModifiers: Readonly<Record<string, VariationModifier>> = {
+  'bakery-shopfront@winter-frost': addBakeryWinterSnow,
+  'bakery-shopfront@evening-bistro': addBakeryPatioLantern,
+  'nordic-timber-cabin@snowbound': addCabinSnowbound,
+  'relay-drone@cargo-lifter': addDroneCargoWinch,
+  'market-pavilion@harbor-timber-kit': buildHarborTimberPavilion,
+};
+
+registerVariationModifiers(variationModifiers);
+
 /**
- * Append-only catalog of named model variations.
+ * Append-only catalog of named model variations with geometry modifiers attached.
  *
  * Never delete, rename, or silently overwrite an existing variation here:
  * every registered (template, id) pair is protected by src/models/variations.lock.json
  * and enforced by src/models/variations-guard.test.ts. Add a new variation ID instead.
  */
-export const modelVariations: readonly ModelVariationDef[] = [
-  {
-    template: 'bakery-shopfront',
-    id: 'winter-frost',
-    label: 'Winter Frost',
-    situation: 'Cold-weather snowy street scene with snow drifts on roof, chimney, and awning.',
-    recipe: { name: 'Bakery Shopfront (Winter)', primary: '#d8cfc4', accent: '#3d6b7d' },
-    modify: addBakeryWinterSnow,
-    detachableParts: [
-      { name: 'RoofSnow', label: 'Snow drifts', describe: 'Accumulated winter snow along the roof, ridge, and chimney' },
-    ],
-  },
-  {
-    template: 'bakery-shopfront',
-    id: 'evening-bistro',
-    label: 'Evening Bistro',
-    situation: 'Dusk and night street dining scene with slate facade, brass awning, and hanging corner lantern.',
-    recipe: { name: 'Bakery Shopfront (Evening)', primary: '#475569', accent: '#d97706' },
-    modify: addBakeryPatioLantern,
-    riggedParts: [
-      { name: 'PatioLantern', label: 'Patio lantern', type: 'rotate', axis: 'z', range: [-24, 24], describe: 'Swings the hanging corner bistro lantern in the breeze' },
-    ],
-    detachableParts: [
-      { name: 'LanternMount', label: 'Bistro lantern', describe: 'Removable wrought-iron corner lantern bracket and glowing lamp' },
-    ],
-  },
-  {
-    template: 'nordic-timber-cabin',
-    id: 'snowbound',
-    label: 'Snowbound',
-    situation: 'Deep-winter mountain clearing with weathered spruce logs and snow-blanketed pitched roof.',
-    recipe: { name: 'Nordic Timber Cabin (Snowbound)', primary: '#7c6552', accent: '#4a7c8c' },
-    modify: addCabinSnowbound,
-    detachableParts: [
-      { name: 'CabinSnow', label: 'Snow blanket', describe: 'Winter snow layer on the cabin roof, chimney, and woodpile' },
-    ],
-  },
-  {
-    template: 'relay-drone',
-    id: 'cargo-lifter',
-    label: 'Cargo Lifter',
-    situation: 'Industrial supply drop configuration with high-visibility livery and under-slung cargo winch hook.',
-    recipe: { name: 'Relay Drone (Cargo Lifter)', primary: '#e06d2b', accent: '#2c353d' },
-    modify: addDroneCargoWinch,
-    riggedParts: [
-      { name: 'CargoHook', label: 'Cargo hook', type: 'rotate', axis: 'z', range: [-35, 35], describe: 'Swings the under-slung heavy supply hook' },
-    ],
-    detachableParts: [
-      { name: 'CargoWinch', label: 'Cargo winch', describe: 'Removable belly-mounted cargo winch drum and hook rig' },
-    ],
-  },
-  {
-    template: 'medieval-knight',
-    id: 'obsidian-paladin',
-    label: 'Obsidian Paladin',
-    situation: 'Dark fantasy night-watch or boss encounter variant with gunmetal plate and crimson trim.',
-    recipe: { name: 'Medieval Knight (Obsidian)', primary: '#383d47', accent: '#c0392b' },
-  },
-  {
-    template: 'market-pavilion',
-    id: 'harbor-timber-kit',
-    label: 'Harbor Timber Kit',
-    kit: 'harbor-timber',
-    situation: 'Parametric waterfront timber market pavilion with adjustable bays, pitched shingled roof, toggleable ribbed awning, matte colorways, and tonal vertex-color variation.',
-    paramSpecs: HARBOR_PAVILION_PARAM_SPECS,
-    recipe: {
-      name: 'Harbor Timber Pavilion',
-      primary: '#8b6a4e',
-      accent: '#a64533',
-      params: { bays: 3, roofPitch: 34, awning: true, colorway: 'harbor-oak', tone: 0.4 },
-    },
-    replaceBase: true,
-    modify: buildHarborTimberPavilion,
-    riggedParts: [
-      { name: 'HangingSign', label: 'Hanging sign', type: 'rotate', axis: 'z', range: [-22, 22], describe: 'Swings the brass-bracketed timber market signboard in the breeze' },
-    ],
-    detachableParts: [
-      { name: 'ProduceStall', label: 'Produce stall', describe: 'Central timber counter stacked with tilted produce crates' },
-    ],
-  },
-];
-
-export const DEFAULT_VARIATION_ID = 'default';
-
-export function variationKey(template: string, variation?: string): string {
-  return `${template}@${variation && variation !== DEFAULT_VARIATION_ID ? variation : DEFAULT_VARIATION_ID}`;
-}
+export const modelVariations: readonly ModelVariationDef[] = modelVariationMeta.map(meta => {
+  const modify = variationModifiers[variationKey(meta.template, meta.id)];
+  return modify ? { ...meta, modify } : { ...meta };
+});
 
 export function variationsForTemplate(template: string): readonly ModelVariationDef[] {
-  return modelVariations.filter(entry => entry.template === template);
+  return variationsMetaForTemplate(template).map(meta => {
+    const modify = variationModifiers[variationKey(meta.template, meta.id)];
+    return modify ? { ...meta, modify } : { ...meta };
+  });
 }
 
 export function findVariation(template: string, variation?: string): ModelVariationDef | undefined {
-  if (!variation || variation === DEFAULT_VARIATION_ID) return undefined;
-  return modelVariations.find(entry => entry.template === template && entry.id === variation);
+  const meta = findVariationMeta(template, variation);
+  if (!meta) return undefined;
+  const modify = variationModifiers[variationKey(meta.template, meta.id)];
+  return modify ? { ...meta, modify } : { ...meta };
 }

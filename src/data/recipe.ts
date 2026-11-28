@@ -7,11 +7,11 @@ import { extraAssetsMeta } from '../models/collections/meta.ts';
 import { expansionMeta } from '../models/expansion/meta.ts';
 import {
   DEFAULT_VARIATION_ID,
-  findVariation,
+  findVariationMeta as findVariation,
   variationKey,
-  variationsForTemplate,
+  variationsMetaForTemplate as variationsForTemplate,
   type VariationSummary,
-} from '../models/variations.ts';
+} from '../models/variations-meta.ts';
 
 export type TemplateId = string;
 export type { VariationSummary };

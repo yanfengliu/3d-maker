@@ -6,7 +6,11 @@ import { deriveSpatialMetadata } from '../capabilities/spatial-derive';
 import { extraMetaById } from './collections/meta';
 import { expansionMetaById } from './expansion/meta';
 import { getExpansionAsset } from './expansion/registry';
-import { DEFAULT_VARIATION_ID, findVariation, variationsForTemplate } from './variations';
+import {
+  DEFAULT_VARIATION_ID,
+  findVariationMeta as findVariation,
+  variationsMetaForTemplate as variationsForTemplate,
+} from './variations-meta';
 
 const starterDescriptions: Record<string, string> = {
   'relay-drone': 'Quad-rotor autonomous survey drone with articulated rotors and dual-axis camera gimbal.',

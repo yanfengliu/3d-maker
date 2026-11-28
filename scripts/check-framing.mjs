@@ -111,7 +111,7 @@ export async function verifyClipFraming(browser, origin, site, out) {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(origin + site + '?asset=field-pilot');
-    await page.waitForFunction(() => window.__shotReady);
+    await page.waitForFunction(() => window.__shotReady && window.forgeStudio.listClips().length === 87);
 
     // Check Swimming and two other low poses (Treading water and Slide) through real controls.
     await selectClip(page, 'Swimming', 'Swimming');

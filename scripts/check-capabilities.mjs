@@ -210,6 +210,7 @@ export async function verifyCapabilities(browser, originUrl, site, out) {
     // 4. Test AI tools stops running Test preview + natural-language command + capability reference disclosure.
     await page.click('#assistant');
     assert.equal(await page.locator('[data-part-play="door"]').getAttribute('aria-pressed'), 'false');
+    await page.locator('dialog[open]').waitFor();
     const summaryText = await page.locator('dialog').innerText();
     assert.ok(summaryText.includes('Interactive parts and model capabilities'));
     await page.locator('#promptText').fill('close door, show planter');

@@ -63,13 +63,20 @@ try {
   const fixture = await inventoryFixture(context, project);
   const page = await context.newPage();
   const failures = [];
+  const initialScripts = [];
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('response', (response) => {
     if (response.url().startsWith(origin + site) && response.status() >= 400)
       failures.push(response.status() + ' ' + response.url());
+    if (response.url().startsWith(origin + site + 'assets/') && response.url().endsWith('.js'))
+      initialScripts.push(response.url().slice((origin + site + 'assets/').length));
   });
   await page.goto(origin + site + '?shot=1');
   await page.waitForFunction(() => window.__shotReady);
+  assert.ok(
+    !initialScripts.some((name) => name.startsWith('library-')),
+    'Non-character startup unexpectedly fetched character motion library: ' + initialScripts.join(', '),
+  );
   await verifyInitialInventory(page);
   // Compare actual rendered pixels and check that meaningful model features are on screen.
   const pixels = () =>
@@ -173,6 +180,7 @@ try {
   assert.equal(recipe.quality, 'standard');
   assert.equal(recipe.primary, '#cb714d');
   assert.ok(await page.locator('#assetName').isVisible());
+  await page.waitForFunction(() => window.forgeStudio.listClips().length === 87);
   assert.ok(await page.locator('#motionSearch').isVisible());
   const originalClips = await page.evaluate(() => window.forgeStudio.listClips().map(clip => clip.name));
   assert.equal(originalClips.length, 87);
@@ -266,6 +274,7 @@ try {
   if (!ciSmoke) {
     const playback = await context.newPage();
     await playback.goto(origin + site + '?asset=field-pilot');
+    await playback.waitForFunction(() => window.forgeStudio.listClips().length === 87);
     assert.match(await playback.locator('#play').innerText(), /Pause/);
     await playback.waitForFunction(() => Number(document.querySelector('#timeline')?.value) > .03);
     await playback.keyboard.press('Space');

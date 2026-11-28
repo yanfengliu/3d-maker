@@ -8,6 +8,7 @@ import { readInventory, removeAsset } from '../data/inventory';
 import { listImports, deleteImport } from '../imports';
 import { el, escapeHtml, report, notify } from '../ui/dom';
 import { icon, type Icon } from '../ui/icons';
+import { loadCharacterAnimations } from '../animation/lazy';
 import { buildActiveFilterChips, formatListingTitle, formatSourceBadge } from './filter-state';
 import { ensureStudioTemplateLoaded, needsExpansionLoad } from '../models/studio-build';
 import { thumbnail } from './thumbnails';
@@ -75,10 +76,10 @@ export function setupShelf(actions: Actions) {
     if (item.source === 'saved' && 'recipe' in item.entry) {
       const cached = previews.get(item.key);
       if (cached?.revision === item.entry.updatedAt) image = cached.image;
-      else if (needsExpansionLoad(item.entry.recipe.template)) {
+      else if (needsExpansionLoad(item.entry.recipe.template, item.entry.recipe.variation)) {
         const entry = item.entry;
         const itemKey = item.key;
-        void ensureStudioTemplateLoaded(entry.recipe.template).then(() => {
+        void ensureStudioTemplateLoaded(entry.recipe.template, entry.recipe.variation).then(() => {
           const rendered = thumbnail(entry.recipe);
           previews.set(itemKey, { revision: entry.updatedAt, image: rendered });
           const img = grid.querySelector<HTMLImageElement>(`.inv-card[data-key="${CSS.escape(itemKey)}"] img`);
@@ -92,7 +93,7 @@ export function setupShelf(actions: Actions) {
     const title = escapeHtml(item.title);
     const key = escapeHtml(item.key);
     const swatch = item.source === 'original' ? item.recipe.template : item.category;
-    const imgAttr = item.source === 'original' || index < 12 ? 'loading="eager" fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
+    const imgAttr = index < 12 ? 'loading="eager" fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"';
     const visual = `<div class="inv-picture" data-kind="${swatch}">
       <span class="no-picture">${icon(categoryIcons[item.category],36)}</span>
       ${image ? `<img src="${escapeHtml(image)}" alt="" ${imgAttr}/>` : ''}
@@ -270,6 +271,13 @@ export function setupShelf(actions: Actions) {
     catch (error) { if (!controller.signal.aborted) report(error); }
     finally { if (opening === controller) { pendingKey=''; markSelection(); } }
   }
+  const prefetchCharacter = (event: Event) => {
+    if (!(event.target instanceof Element)) return;
+    const key = event.target.closest<HTMLButtonElement>('.inv-card')?.dataset.key;
+    if (key && visible.get(key)?.category === 'character') void loadCharacterAnimations();
+  };
+  grid.addEventListener('pointerover', prefetchCharacter);
+  grid.addEventListener('focusin', prefetchCharacter);
   grid.onclick = event => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLButtonElement>('button');
@@ -309,6 +317,7 @@ export function setupShelf(actions: Actions) {
     const id = event.target instanceof Element ? event.target.closest('button')?.dataset.category : undefined;
     const category = id === 'all' ? 'all' : categories.find(c=>c.id===id)?.id;
     if (!category) return;
+    if (category === 'character') void loadCharacterAnimations();
     filters.category=category; filters.page=1; reload(true);
   };
   query.oninput = ()=>{ filters.query=query.value; filters.page=1; reload(true,true); };

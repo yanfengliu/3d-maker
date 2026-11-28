@@ -3,11 +3,11 @@ import '../ui/workspace.css';
 import type * as T from 'three';
 import type { ExportOptions } from './export';
 import { downloadStudioGlb, exportStudioGlb } from './export-flow';
-import { attachCharacterAnimations, loadCharacterAnimations } from '../animation/lazy';
+import { attachCharacterAnimations } from '../animation/lazy';
 import { createAssetController, type AssetController } from '../capabilities/runtime';
 import { readCapabilities } from '../capabilities/schema';
 import { catalog, parseRecipe, resolveVariationRecipe, type Recipe } from '../data/recipe';
-import { findVariation } from '../models/variations';
+import { findVariationMeta } from '../models/variations-meta';
 import { saveAsset } from '../data/inventory';
 import {
   applyImportEdits, listPaintSlots, openLocalGlb, openPolyforkGlb, openSavedImport,
@@ -19,9 +19,10 @@ import { icon } from '../ui/icons';
 import { layout } from '../ui/layout';
 import { showPlayback } from '../ui/inspector';
 import { stopPartPreviewAnimation } from '../ui/model-parts';
-import { setupDialogs } from '../ui/dialogs';
+import type { setupDialogs } from '../ui/dialogs';
 import { createAgentApi, type ForgeStudioApi } from './agent-api';
 import { createInspectorBridge } from './inspector-bridge';
+import { applyOriginalState, tryApplyOriginalEditInPlace } from './live-edit';
 import { parseProjection, readProjectionPreference, saveProjectionPreference, type Projection } from './projection';
 import { setupShelf } from './shelf';
 import { Viewport, disposeModel, parseView, type View } from './viewport';
@@ -143,29 +144,11 @@ function swap(model: T.Group, refit: boolean) {
   if (refit) el<HTMLSelectElement>('view').value = 'Perspective';
 }
 
-function applyOriginalState(ctrl: AssetController, state?: ReturnType<AssetController['getState']>) {
-  if (!state) return;
-  if (state.pose && Object.keys(state.pose).length) {
-    if (!stage.playing) stage.syncExternalPose();
-    const names = new Set(ctrl.capabilities.riggedParts.map(p => p.name));
-    const coupled = new Set(ctrl.capabilities.riggedParts.filter(p => p.mimic && names.has(p.mimic.part)).map(p => p.name));
-    for (const [part, value] of Object.entries(state.pose)) {
-      if (names.has(part) && !coupled.has(part)) ctrl.setPart(part, value);
-    }
-  }
-  for (const part of state.hiddenParts ?? []) {
-    if (ctrl.capabilities.detachableParts.some(p => p.name === part)) ctrl.setVisible(part, false);
-  }
-  if (state.night && ctrl.capabilities.nightZones.length) ctrl.setNight(true);
-  if (state.decalText && ctrl.capabilities.decals.length) ctrl.setDecalsVisible(true, state.decalText);
-  stage.invalidate();
-}
-
-function runForTemplate(template: string, commit: () => void, signal?: AbortSignal): Promise<void> | void {
+function runForTemplate(template: string, variation: string | undefined, commit: () => void, signal?: AbortSignal): Promise<void> | void {
   const seq = ++openSequence;
   const apply = () => { if (seq === openSequence && !signal?.aborted) commit(); };
-  if (!needsExpansionLoad(template)) { apply(); return; }
-  return ensureStudioTemplateLoaded(template).then(apply);
+  if (!needsExpansionLoad(template, variation)) { apply(); return; }
+  return ensureStudioTemplateLoaded(template, variation).then(apply);
 }
 
 function replaceOriginal(next: Recipe, prevState?: ReturnType<AssetController['getState']>) {
@@ -174,16 +157,16 @@ function replaceOriginal(next: Recipe, prevState?: ReturnType<AssetController['g
   originalController = createAssetController(built);
   recipe = next;
   swap(built, false);
-  applyOriginalState(originalController, prevState);
+  applyOriginalState(originalController, stage, prevState);
 }
 
 function selectVariation(variation: string, template?: string): Promise<void> | void {
   const id = template ?? recipe?.template;
   if (!id) throw new Error('Open a studio original to switch variations.');
   const applyInit = () => {
-    const init = findVariation(id, variation)?.state;
+    const init = findVariationMeta(id, variation)?.state;
     if (!init || !originalController || recipe?.template !== id) return;
-    applyOriginalState(originalController, {
+    applyOriginalState(originalController, stage, {
       ...(init.pose ? { pose: { ...init.pose } } : {}),
       ...(init.hiddenParts ? { hiddenParts: [...init.hiddenParts] } : {}),
       ...(init.night !== undefined ? { night: init.night } : {}),
@@ -201,7 +184,16 @@ function edit(patch: Partial<Recipe & ImportEdits>) {
   try {
     if (recipe) {
       const next = parseRecipe({ ...recipe, ...patch });
-      const pending = runForTemplate(next.template, () => {
+      const live = tryApplyOriginalEditInPlace(stage.model, recipe, next);
+      if (live.applied) {
+        recipe = next;
+        if (live.scaleRatios) stage.rescale(...live.scaleRatios);
+        else if (live.boundsChanged) stage.place(false);
+        else if (live.visualChanged) stage.invalidate(false);
+        toolbar();
+        return;
+      }
+      const pending = runForTemplate(next.template, next.variation, () => {
         replaceOriginal(next, originalController?.getState());
         ui.refreshRig();
         toolbar();
@@ -212,7 +204,7 @@ function edit(patch: Partial<Recipe & ImportEdits>) {
     if (imported) {
       applyImportEdits(imported, { ...imported.edits, ...patch });
       if (patch.scale !== undefined || patch.proportion !== undefined) stage.place(false);
-      else stage.invalidate();
+      else stage.invalidate(false);
       ui.refreshRig();
     }
     toolbar();
@@ -221,7 +213,7 @@ function edit(patch: Partial<Recipe & ImportEdits>) {
 
 function choose(next: Recipe, id?: string, signal?: AbortSignal): Promise<void> | void {
   const valid = parseRecipe(next);
-  return runForTemplate(valid.template, () => {
+  return runForTemplate(valid.template, valid.variation, () => {
     const model = buildStudioModel(valid);
     imported?.controller.dispose();
     originalController?.dispose();
@@ -332,7 +324,7 @@ const shelf = setupShelf({
 function applyRecipe(input: unknown, carryPose = true): Promise<void> | void {
   const next = parseRecipe(input);
   if (!recipe || next.template !== recipe.template) return choose(next);
-  return runForTemplate(next.template, () => {
+  return runForTemplate(next.template, next.variation, () => {
     replaceOriginal(next, carryPose ? originalController?.getState() : undefined);
     toolbar();
     ui.renderControls();
@@ -354,28 +346,44 @@ function setImportEdits(edits: ImportEdits) {
   }
   applyImportEdits(imported, edits);
   if (previous.scale !== edits.scale || previous.proportion !== edits.proportion) stage.place(false);
-  else stage.invalidate();
+  else stage.invalidate(false);
   toolbar();
   ui.renderProperties(true);
   ui.refreshRig();
 }
 
-const dialogs = setupDialogs({
-  recipe: () => (recipe ? { ...recipe } : null),
-  apply: applyRecipe,
-  importEdits: getImportEdits,
-  applyImportEdits: setImportEdits,
-  paintSlots,
-  capabilities: () => activeController()?.syncManifest() ?? null,
-  hasClips: () => availableClips().length > 0,
-  selectionKey: () => selection,
-  openLocal: (file, signal) => openImport(() => openLocalGlb(file), undefined, signal),
-  exportGlb: downloadGlb,
-});
+type DialogController = ReturnType<typeof setupDialogs>;
+let dialogsPromise: Promise<DialogController> | null = null;
+function loadDialogs(): Promise<DialogController> {
+  dialogsPromise ??= import('../ui/dialogs').then(({ setupDialogs }) => setupDialogs({
+    recipe: () => (recipe ? { ...recipe } : null),
+    apply: applyRecipe,
+    importEdits: getImportEdits,
+    applyImportEdits: setImportEdits,
+    paintSlots,
+    capabilities: () => activeController()?.syncManifest() ?? null,
+    hasClips: () => availableClips().length > 0,
+    selectionKey: () => selection,
+    openLocal: (file, signal) => openImport(() => openLocalGlb(file), undefined, signal),
+    exportGlb: downloadGlb,
+  }));
+  return dialogsPromise;
+}
 
-el('import').onclick = dialogs.imports;
-el('assistant').onclick = dialogs.assistant;
-el('export').onclick = dialogs.exports;
+const prefetchDialogs = () => { void loadDialogs(); };
+for (const [id, openDialog] of [
+  ['import', (d: DialogController) => { d.imports(); }],
+  ['assistant', (d: DialogController) => { d.assistant(); }],
+  ['export', (d: DialogController) => { d.exports(); }],
+] as const) {
+  const btn = el(id);
+  btn.addEventListener('pointerenter', prefetchDialogs, { once: true });
+  btn.addEventListener('focus', prefetchDialogs, { once: true });
+  btn.onclick = () => {
+    stopPartPreviewAnimation();
+    void loadDialogs().then(openDialog).catch(report);
+  };
+}
 el('remix').onclick = () => {
   remix();
   const input = el<HTMLInputElement>('assetName');
@@ -453,10 +461,7 @@ stage.onTick = frac => {
   const slider = document.querySelector<HTMLInputElement>('#timeline');
   if (slider) { slider.value = String(frac); slider.style.setProperty('--pct', String(frac * 100) + '%'); }
 };
-stage.onReady = () => {
-  window.__shotReady = true;
-  if (!document.body.classList.contains('shot-only')) void loadCharacterAnimations();
-};
+stage.onReady = () => { window.__shotReady = true; };
 
 const api = createAgentApi({
   stage, getRecipe: () => (recipe ? { ...recipe } : null), getImported: () => imported, getController: activeController,

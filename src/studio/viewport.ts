@@ -52,6 +52,8 @@ export class Viewport {
   private pointerDownPos: { x: number; y: number } | null = null;
   private nightMode = false;
   private host: HTMLElement;
+  private resizeObserver: ResizeObserver | null = null;
+  private envTexture: T.Texture;
   private renderSize = new T.Vector2();
   private radius = 1;
   private frameHeight = 4;
@@ -95,7 +97,7 @@ export class Viewport {
     controls.minDistance = reachRadius * 0.45;
     controls.maxDistance = reachRadius * 24;
     if (target) controls.target.copy(target);
-    controls.addEventListener('change', () => { this.invalidate(); });
+    controls.addEventListener('change', () => { this.invalidate(false); });
     return controls;
   }
   constructor(host: HTMLElement, thumbnail = false, initialProjection: Projection = DEFAULT_PROJECTION) {
@@ -107,12 +109,15 @@ export class Viewport {
     this.renderer.setClearColor(0xe7e8e1, thumbnail ? 0 : 1);
     this.renderer.shadowMap.enabled = !thumbnail;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = !thumbnail;
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.9;
     host.append(this.renderer.domElement);
     this.renderer.domElement.setAttribute('aria-label', 'Interactive 3D model. Drag to orbit and scroll to zoom.');
     this.controls = this.createControls();
-    this.scene.environment = buildRoomEnvironment(this.renderer);
+    this.envTexture = buildRoomEnvironment(this.renderer);
+    this.scene.environment = this.envTexture;
     this.scene.environmentIntensity = 0.62;
     this.scene.add(this.hemi);
     this.key.position.set(-4, 8, 5);
@@ -125,7 +130,8 @@ export class Viewport {
     if (!thumbnail) {
       this.scene.fog = new T.FogExp2(0xe7e8e1, 0.039);
       this.scene.add(this.grid, this.ground);
-      new ResizeObserver(() => { this.resize(); }).observe(host);
+      this.resizeObserver = new ResizeObserver(() => { this.resize(); });
+      this.resizeObserver.observe(host);
       this.renderer.domElement.addEventListener('pointerdown', e => { this.pointerDownPos = { x: e.clientX, y: e.clientY }; });
       this.renderer.domElement.addEventListener('pointerup', event => {
         if (!this.pickHandler || !this.model || !this.pointerDownPos) return;
@@ -163,7 +169,7 @@ export class Viewport {
     // ResizeObserver runs after the frame callbacks. Resizing clears WebGL's buffer;
     // draw the new projection before this frame is presented when an inspector tab changes.
     if (changed && this.model) this.renderer.render(this.scene, this.camera);
-    this.invalidate();
+    this.invalidate(false);
   }
   getProjection(): Projection {
     return this.projection;
@@ -314,6 +320,16 @@ export class Viewport {
     this.applyClipLift(!this.thumbnailMode ? this.framedClip : null);
     this.invalidate();
   }
+  rescale(sx: number, sy: number, sz: number) {
+    if (!this.model || this.restBounds.isEmpty()) { this.place(false); return; }
+    const scaleBox = (b: T.Box3) => { b.min.set(b.min.x * sx, b.min.y * sy, b.min.z * sz); b.max.set(b.max.x * sx, b.max.y * sy, b.max.z * sz); };
+    scaleBox(this.restBounds);
+    scaleBox(this.bounds);
+    for (const box of this.clipBounds.values()) scaleBox(box);
+    this.stageProps(this.restBounds);
+    this.applyClipLift(!this.thumbnailMode ? this.framedClip : null);
+    this.invalidate();
+  }
   view(view: View) {
     this.orthoCamera.zoom = 1;
     this.perspectiveCamera.zoom = 1;
@@ -414,8 +430,10 @@ export class Viewport {
     this.mixer.update(0);
     this.invalidate();
   }
-  invalidate() {
-    this.pendingFrames = 6;
+  invalidate(shadowDirty = true) {
+    if (shadowDirty && !this.thumbnailMode) this.renderer.shadowMap.needsUpdate = true;
+    const minFrames = this.settled < 5 ? Math.max(1, 5 - this.settled) : 1;
+    this.pendingFrames = Math.max(this.pendingFrames, minFrames);
     if (!this.frame && !this.thumbnailMode) this.frame = requestAnimationFrame(this.draw);
   }
   private draw = (now: number) => {
@@ -431,6 +449,7 @@ export class Viewport {
         this.mixer.update(0);
         this.onAdvance?.(this.clipIndex);
       }
+      if (!this.thumbnailMode) this.renderer.shadowMap.needsUpdate = true;
     }
     this.lastTime = now;
     this.renderer.render(this.scene, this.camera);
@@ -452,5 +471,27 @@ export class Viewport {
   snapshot() {
     this.renderer.render(this.scene, this.camera);
     return this.renderer.domElement.toDataURL('image/webp', 0.86);
+  }
+  dispose() {
+    if (this.frame) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    this.controls.dispose();
+    this.mixer?.stopAllAction();
+    if (this.model) {
+      this.mixer?.uncacheRoot(this.model);
+      this.modelStage.remove(this.model);
+      disposeModel(this.model);
+      this.model = null;
+    }
+    this.envTexture.dispose();
+    disposeModel(this.shadow);
+    disposeModel(this.ground);
+    this.grid.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
   }
 }

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import type { ModelParamSpec, ModelParamValues } from '../../capabilities/param-schema';
+import type { ModelParamValues } from '../../capabilities/param-schema';
 import {
   addShingledPitchedRoof,
   addSlopedAwning,
@@ -12,62 +12,12 @@ import {
 } from '../kit-grammar';
 import { mergeStaticParts } from '../merge-static';
 import { box, group, mesh, rotationTrack, strut, tube, type Finish } from '../parts';
+import { HARBOR_PAVILION_PARAM_SPECS } from '../variations-meta';
+
+export { HARBOR_PAVILION_PARAM_SPECS };
 
 const DEFAULT_PRIMARY = '#8b6a4e';
 const DEFAULT_ACCENT = '#a64533';
-
-export const HARBOR_PAVILION_PARAM_SPECS: readonly ModelParamSpec[] = [
-  {
-    name: 'bays',
-    label: 'Structural bays',
-    type: 'range',
-    default: 3,
-    min: 2,
-    max: 4,
-    step: 1,
-    describe: 'Number of timber bays controlling overall pavilion width, posts, roof tiles, and display crates',
-  },
-  {
-    name: 'roofPitch',
-    label: 'Roof pitch',
-    type: 'range',
-    default: 34,
-    min: 24,
-    max: 40,
-    step: 2,
-    unit: '°',
-    describe: 'Pitched gable roof angle in degrees',
-  },
-  {
-    name: 'awning',
-    label: 'Front awning',
-    type: 'toggle',
-    default: true,
-    describe: 'Toggle the cantilevered ribbed storefront awning and wrought-iron brackets',
-  },
-  {
-    name: 'colorway',
-    label: 'Kit colorway',
-    type: 'choice',
-    default: 'harbor-oak',
-    options: [
-      { value: 'harbor-oak', label: 'Harbor Oak' },
-      { value: 'cedar-slate', label: 'Cedar & Slate' },
-      { value: 'coastal-chalk', label: 'Coastal Chalk' },
-    ],
-    describe: 'Cohesive matte architectural palette from the Harbor Timber kit',
-  },
-  {
-    name: 'tone',
-    label: 'Surface tonal jitter',
-    type: 'range',
-    default: 0.4,
-    min: 0,
-    max: 1,
-    step: 0.05,
-    describe: 'Per-element vertex-color shade variation across roof shingles, plinth stones, and boards',
-  },
-];
 
 function addRearWainscotBay(
   parent: T.Object3D,

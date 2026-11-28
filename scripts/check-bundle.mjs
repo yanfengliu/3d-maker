@@ -8,13 +8,15 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(repoRoot, 'dist');
 const assetsDir = join(distDir, 'assets');
 
-// Budgets in gzipped KiB: enforce code-splitting so the 585 KiB motion library and GLTF addons never fold back into startup JS.
-const MAX_ENTRY_GZIP_KIB = 175;
-const MAX_INITIAL_JS_GZIP_KIB = 360;
+// Budgets in gzipped KiB: enforce code-splitting so the motion library, variation builders, dialogs, and GLTF addons never fold back into startup JS.
+const MAX_ENTRY_GZIP_KIB = 140;
+const MAX_INITIAL_JS_GZIP_KIB = 310;
 const REQUIRED_LAZY_CHUNKS = [
   { prefix: 'library-', label: 'humanoid motion library' },
   { prefix: 'GLTFLoader-', label: 'GLTFLoader' },
   { prefix: 'GLTFExporter-', label: 'GLTFExporter' },
+  { prefix: 'variations-', label: 'variation geometry builders' },
+  { prefix: 'dialogs-', label: 'import/export/AI dialogs' },
 ];
 
 function gzipKiB(filePath) {

@@ -21,7 +21,7 @@ export async function exportStudioGlb(target: ExportTarget, options?: ExportOpti
   ]);
   const source = target.imported?.group;
   const snapshot = source ? target.stage.restClone(() => cloneForExport(source, options, target.imported?.controller)) : null;
-  if (target.recipe) await ensureStudioTemplateLoaded(target.recipe.template);
+  if (target.recipe) await ensureStudioTemplateLoaded(target.recipe.template, target.recipe.variation);
   const builtOriginal = target.recipe ? buildStudioModel(target.recipe) : null;
   let exportCtrl: AssetController | null = null;
   if (builtOriginal) {

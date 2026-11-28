@@ -51,6 +51,18 @@ export function showModelParams(
 
   for (const input of host.querySelectorAll<HTMLInputElement>('[data-param-range]')) {
     paintSlider(input);
+    let rafId = 0;
+    let pending: { name: string; val: number } | null = null;
+    const flush = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (!pending) return;
+      const next = pending;
+      pending = null;
+      emit(next.name, next.val);
+    };
     input.oninput = () => {
       const name = input.dataset.paramRange;
       if (!name) return;
@@ -60,8 +72,21 @@ export function showModelParams(
       const out = document.getElementById(`param-${name}Value`);
       if (out) out.textContent = formatRangeValue(val, spec.step, spec.unit);
       paintSlider(input);
-      emit(name, val);
+      if (!rafId) {
+        emit(name, val);
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (pending) {
+            const next = pending;
+            pending = null;
+            emit(next.name, next.val);
+          }
+        });
+      } else {
+        pending = { name, val };
+      }
     };
+    input.onchange = flush;
   }
 
   for (const input of host.querySelectorAll<HTMLInputElement>('[data-param-toggle]')) {
