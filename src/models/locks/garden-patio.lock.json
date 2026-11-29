@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "entries": {
+    "canopy-garden-swing-bench@default": {
+      "template": "canopy-garden-swing-bench",
+      "variation": "default",
+      "label": "Default",
+      "situation": "A-frame cedar and wrought-iron swing suspending a slatted 2-seat bench beneath a tilting fabric canopy with detachable cushions.",
+      "recipeHash": "sha256:2f66cdc88eaa64f1266e593dc8a56a29ae3bdf9d11682eb8cf99a762223ee073",
+      "standardHash": "sha256:b4875eac97e95f842a2cbadc4516f0ec60afaa226f9f3738141c0e18e3ad8c1e",
+      "hdHash": "sha256:971390d7c82af4198bd4d92fdfd56ad1bdd8b3dfa4f4180aa5017f17524ef09b",
+      "clips": [
+        "Gentle Swing",
+        "Canopy Tilt"
+      ],
+      "riggedParts": [
+        "SwingBench",
+        "CanopyTilt"
+      ],
+      "detachableParts": [
+        "ThrowCushions"
+      ]
+    },
+    "cantilever-patio-parasol@default": {
+      "template": "cantilever-patio-parasol",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Weighted slate-block cross base supporting an offset mast, pivoting tilt arm, rotating octagon canopy, and detachable sandbags.",
+      "recipeHash": "sha256:4033e33c6ed791adc60336b8cbe5df9173f7c4ff38fc370aa555b28397b33f63",
+      "standardHash": "sha256:c1fbe2be82731278c7a45bcf7eb33b2890f87b87e292919a5d830e9068497a32",
+      "hdHash": "sha256:88da4a300ede1e98933e513d1cebe8280966d4e237ffb7a6fe04259bc90ae045",
+      "clips": [
+        "Parasol Shade Swing"
+      ],
+      "riggedParts": [
+        "TiltArm",
+        "ParasolCanopy"
+      ],
+      "detachableParts": [
+        "BallastWeights"
+      ]
+    },
+    "cast-iron-garden-side-table@default": {
+      "template": "cast-iron-garden-side-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tri-leg scrolled cast-iron garden drinks table with pierced motif rim, rotating lazy-susan center tray, and detachable pitcher.",
+      "recipeHash": "sha256:b9b84d1f72e55edb10d25073173b369fe2b983e40e6a90cacb1f3ec4d0193b42",
+      "standardHash": "sha256:7a04845ef6588d864281d82d14d48cb08a7a8da9e309bbbcb42810056f5ae7f7",
+      "hdHash": "sha256:f188b083e13c5b29c0f2ebb5338dd1cb1c5c3e165aba4606720ad8bf4d764593",
+      "clips": [
+        "Spin Lazy Susan"
+      ],
+      "riggedParts": [
+        "LazySusanTray"
+      ],
+      "detachableParts": [
+        "CeramicPitcher"
+      ]
+    },
+    "cedar-adirondack-chair@default": {
+      "template": "cedar-adirondack-chair",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fanned-back sloped cedar lawn chair with wide paddle armrests, pivoting fold-out cup tray, and detachable headrest pillow.",
+      "recipeHash": "sha256:66d77521a1ea41f9be6c05b5ce319424da3809bfc65b8111db8607a2a2a5c126",
+      "standardHash": "sha256:dfa3edda0ef2316045fffa3ec62af7da78c2e666f964f2a2cea61b8051495f4b",
+      "hdHash": "sha256:94f3caf48ea9b2b9bff148b4393fd6d7e1d305948e04ec04fef3b7517cf1c68e",
+      "clips": [
+        "Swing Cup Tray"
+      ],
+      "riggedParts": [
+        "CupTray"
+      ],
+      "detachableParts": [
+        "HeadrestPillow"
+      ]
+    },
+    "cedar-outdoor-storage-deck-box@default": {
+      "template": "cedar-outdoor-storage-deck-box",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Weatherproof tongue-and-groove cedar cushion chest on corner feet with hinged plank lid on stay struts and detachable padlock.",
+      "recipeHash": "sha256:d581b2cea214601684c017c3804353a958b89cd9d7bac1ba8c41b623c735f286",
+      "standardHash": "sha256:1c217b937b19ba57143b8f4fffb1570f6b949999efe3490b02c4cf35c1b4eb13",
+      "hdHash": "sha256:ac62ff2becb193f36c7f37b3158a93949d3f1139c9b89165d180a20b7d5138e6",
+      "clips": [
+        "Open Deck Box"
+      ],
+      "riggedParts": [
+        "DeckLid"
+      ],
+      "detachableParts": [
+        "PadlockClasp"
+      ]
+    },
+    "curved-arc-hammock-stand@default": {
+      "template": "curved-arc-hammock-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Sculpted laminated-larch sweeping arc stand supporting a suspended woven cotton hammock with rocking sway and detachable bolster.",
+      "recipeHash": "sha256:07e937d801fbec647ada199ce555c3b9b7950900f4688400b628c970b959e226",
+      "standardHash": "sha256:9378e16cf82bf149d35ed0ee32760b996f537b3098dc1581068acad7d439bd0d",
+      "hdHash": "sha256:dd59b991de0674d1ce55deeb45b8631013e11954ba79e67f979d7716d70480a1",
+      "clips": [
+        "Hammock Sway"
+      ],
+      "riggedParts": [
+        "HammockSling"
+      ],
+      "detachableParts": [
+        "BolsterPillow"
+      ]
+    },
+    "curved-stone-garden-bench@default": {
+      "template": "curved-stone-garden-bench",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Semicircular limestone bench on fluted scroll pedestals with rotating bronze sundial medallion inlay and detachable wool throw.",
+      "recipeHash": "sha256:40795472ab4d6099d59873970359fb4fb61b291929bbce008d1f69712b57a44c",
+      "standardHash": "sha256:309dbcc5b42edc6696083c913da121180be98688a91cd9ee24500cd5b534e757",
+      "hdHash": "sha256:33924b645ffe187d42924146b546688895f32a94ec78b09d35dc3099f2e06d50",
+      "clips": [
+        "Sundial Turn"
+      ],
+      "riggedParts": [
+        "SundialMedallion"
+      ],
+      "detachableParts": [
+        "WoolThrowBlanket"
+      ]
+    },
+    "folding-teak-bistro-chair@default": {
+      "template": "folding-teak-bistro-chair",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slatted X-frame folding teak patio chair with brass hinge pins, articulated backrest, and detachable tied linen seat cushion.",
+      "recipeHash": "sha256:3931f0067756d3611b83d787b8a22a95ac257530aa4ca9e053b7defaf3dac6ab",
+      "standardHash": "sha256:2c75e6c4306dc9af0d3cb67b338b79ea27a65bd3c84b336b1716df0bd6081b50",
+      "hdHash": "sha256:0a311828fd1f6226264bb16460c3b1238db554192f68d3cf328240ebe5eba4bd",
+      "clips": [
+        "Fold Backrest"
+      ],
+      "riggedParts": [
+        "FoldingBack"
+      ],
+      "detachableParts": [
+        "SeatCushion"
+      ]
+    },
+    "outdoor-cushioned-daybed@default": {
+      "template": "outdoor-cushioned-daybed",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Low square timber platform daybed with corner pergola posts, hinged bolster backrest, fluttering drapes, and detachable pillows.",
+      "recipeHash": "sha256:3473e9dcb75cfcd22258ff77f23eb58ba8291c3dd4e78697e652226ee5ab924f",
+      "standardHash": "sha256:50ef4c3fc13821c5b347d2917de509b4d821cb92887aa5e244f48c7facc07ad6",
+      "hdHash": "sha256:cacea1b02acd869ef2ee9d9e4e208618d53187143b039ad4a1d99a927f057952",
+      "clips": [
+        "Breeze & Lounge"
+      ],
+      "riggedParts": [
+        "BackrestBolster",
+        "LeftDrape",
+        "RightDrape"
+      ],
+      "detachableParts": [
+        "AccentPillows"
+      ]
+    },
+    "outdoor-serving-bar-trolley@default": {
+      "template": "outdoor-serving-bar-trolley",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Two-tier slatted teak rolling serving cart with spoked hardwood wheels, hinged drop-leaf, bottle rack, and detachable ice bucket.",
+      "recipeHash": "sha256:0aac0bff5dcc40de7c949ee39e866275878989deee3fc358f1e70560c10f882f",
+      "standardHash": "sha256:a1930323a2ba3223e9b0b6442fe4bc53fad07128d044ad67dfc12b17d4906356",
+      "hdHash": "sha256:0512bfd13d53bbef858fb783c20a6c0466152e92f932d6072c6bffcb8c6e4349",
+      "clips": [
+        "Roll & Fold Leaf"
+      ],
+      "riggedParts": [
+        "DropLeaf",
+        "LeftWheel",
+        "RightWheel"
+      ],
+      "detachableParts": [
+        "IceBucket"
+      ]
+    },
+    "patio-radiant-heater-lamp@default": {
+      "template": "patio-radiant-heater-lamp",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Domed steel patio heater with tapering column, hinged service door, glazed flame chamber, copper reflector hood, and wheel kit.",
+      "recipeHash": "sha256:ae6ac1aac22fedcee6c408b752e9c19d8e57b36fd9c0df6442e48f645e785ae6",
+      "standardHash": "sha256:a762aead8f8dc81007e1930c89b0633af69d280760fea85df5607b6190bcbd1c",
+      "hdHash": "sha256:739ef006a4a75c7f7229882d26e5866e5e2b4bf91eb43906069b3115c34f0f76",
+      "clips": [
+        "Open Service Door"
+      ],
+      "riggedParts": [
+        "ServiceDoor"
+      ],
+      "detachableParts": [
+        "WheelKit"
+      ]
+    },
+    "patio-string-light-pole@default": {
+      "template": "patio-string-light-pole",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Weighted cedar planter holding a tall iron festoon pole with cantilevered cross-arm, swaying glass bulb pendants, and pebbles.",
+      "recipeHash": "sha256:2851f594bea855fd4166b5ade36920a5cd7609302bfe5f3e14a61fd064aebfc8",
+      "standardHash": "sha256:38a28fc325641821a4f2fd05641f109bcdc5b0c5b01c996eb9f9b36c93a49d46",
+      "hdHash": "sha256:20fb2d790a2f6c44694375a8e4dd14e8bc819323612ebce504d90f5b2174e559",
+      "clips": [
+        "Evening Breeze Sway"
+      ],
+      "riggedParts": [
+        "BulbPendants"
+      ],
+      "detachableParts": [
+        "BasePebbles"
+      ]
+    },
+    "picnic-table-umbrella-set@default": {
+      "template": "picnic-table-umbrella-set",
+      "variation": "default",
+      "label": "Default",
+      "situation": "A-frame plank cedar dining table with attached side benches, rotating center sun umbrella, and detachable wicker picnic basket.",
+      "recipeHash": "sha256:f14bd6cf9a7334548e3fb921230403c37879f3377105ba490a4d797e21e9fd08",
+      "standardHash": "sha256:7c668d3851a6b17534f1df0b286c6872c8d93e83c540190e53f6e6c5d9f0e906",
+      "hdHash": "sha256:99e60e37f1c33a9ce35270fbc430ff8bb09ae2368c935b31efcfedc90b986c78",
+      "clips": [
+        "Umbrella Spin"
+      ],
+      "riggedParts": [
+        "UmbrellaCanopy"
+      ],
+      "detachableParts": [
+        "PicnicBasket"
+      ]
+    },
+    "slatted-teak-garden-bench@default": {
+      "template": "slatted-teak-garden-bench",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved-crest English Lutyens teak bench with rolled armrests, hinged under-seat cushion box, and detachable linen seat pad.",
+      "recipeHash": "sha256:b71ac7553daf7f5f7ae143606f2621a24d8adb827baeae02373e9f347f9dd8de",
+      "standardHash": "sha256:d4c617825940f50286c540ee86c99c6ad6171de318c9d8e0b859247370c35850",
+      "hdHash": "sha256:cc81b63ee77f56b5bce269d6376abc268fb576d0aba6b71c2d38ad38eb7729db",
+      "clips": [
+        "Open Cushion Box"
+      ],
+      "riggedParts": [
+        "CushionBoxLid"
+      ],
+      "detachableParts": [
+        "LinenSeatPad"
+      ]
+    },
+    "solar-garden-path-lantern@default": {
+      "template": "solar-garden-path-lantern",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Staked patinated-copper bollard lantern with louvered glass head, hinged top solar cap, and detachable ground flange collar.",
+      "recipeHash": "sha256:291f913b9933442097fb90ef64532ed8705ccdceb63207a742037af95f1a90eb",
+      "standardHash": "sha256:05498de1aaa14d05a5f4a58358638d52c9ee5dfe992de5bd0bcf08449a1be1e9",
+      "hdHash": "sha256:d26a7d73d2d188f18126fd98e17e79c3905af71955f4401aa025f041644e3960",
+      "clips": [
+        "Inspect Solar Cap"
+      ],
+      "riggedParts": [
+        "SolarCap"
+      ],
+      "detachableParts": [
+        "GroundCollar"
+      ]
+    },
+    "stone-garden-fire-pit@default": {
+      "template": "stone-garden-fire-pit",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Stepped fieldstone surround housing a hammered copper fire bowl with glowing logs, pivoting grill grate arm, and detachable dome.",
+      "recipeHash": "sha256:5a147351040a4ef9156c792d7deda217dd9a807107cceef25bdd44d88e1936be",
+      "standardHash": "sha256:9ee3e4045890a70e1871add444412fbe17eef90314ae4bd906b142737d376b1f",
+      "hdHash": "sha256:1c987734ff8c0c5e1bbc42c3850c487baadf41809a90ee369d1b3e159ba5da89",
+      "clips": [
+        "Swing Grill Grate"
+      ],
+      "riggedParts": [
+        "GrillGrateArm"
+      ],
+      "detachableParts": [
+        "SparkScreenDome"
+      ]
+    },
+    "teak-poolside-chaise-lounger@default": {
+      "template": "teak-poolside-chaise-lounger",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rolling slatted teak sun lounger with rear hardwood wheels, hinged reclining backrest, sliding drink tray, and detachable towel.",
+      "recipeHash": "sha256:aa3d968eb8f7dac8d7322587cc16ab4a4fa577e60af69cf4bd1ffd99e897cc0f",
+      "standardHash": "sha256:f2c425fae01ddf9c142bba2249388dacf24889f5c7e4c482e7102cab655cef85",
+      "hdHash": "sha256:fd42a039be813429ced706aa41efe49124c05bf22775b6bf62dc4cfec953f908",
+      "clips": [
+        "Lounger Adjust"
+      ],
+      "riggedParts": [
+        "ReclineBack",
+        "DrinkTray",
+        "RearLeftWheel",
+        "RearRightWheel"
+      ],
+      "detachableParts": [
+        "RolledTowel"
+      ]
+    },
+    "terracotta-garden-chiminea@default": {
+      "template": "terracotta-garden-chiminea",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Pot-bellied terracotta chiminea on a wrought-iron tripod with hinged spark-guard door, glowing ember hearth, and detachable rain lid.",
+      "recipeHash": "sha256:c93c135b1a8027f5201112ae4e9f275e0fd58eb50ed2399f546921b0b6110cb2",
+      "standardHash": "sha256:bce4f8db38c53a69914f2346457267c6d38b9bc41758c95f75d58cfdc720780c",
+      "hdHash": "sha256:d93110a277111a671933b87989ac041afd0d623cdd6f3541bcf12630a6e165ef",
+      "clips": [
+        "Open Hearth Door"
+      ],
+      "riggedParts": [
+        "SparkDoor"
+      ],
+      "detachableParts": [
+        "ClayRainLid"
+      ]
+    },
+    "wicker-egg-hanging-chair@default": {
+      "template": "wicker-egg-hanging-chair",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved wrought-iron C-stand suspending a ribbed teardrop rattan basket chair with gentle swing motion and detachable cushions.",
+      "recipeHash": "sha256:5efe624efa10e60a4a6cdda96c2cf62d8afc8a068e965b97c9cce4bd70bc54f9",
+      "standardHash": "sha256:ff66d63ca0e25e6492d076c329d2adb2329a52d4ec1a5908649caec8e7bc92e5",
+      "hdHash": "sha256:b94626dc936fc2982fd81daaacd0bc730d325e06b356ea356f8d29197af48b2d",
+      "clips": [
+        "Egg Chair Swing"
+      ],
+      "riggedParts": [
+        "EggBasket"
+      ],
+      "detachableParts": [
+        "TuftedCushions"
+      ]
+    },
+    "wrought-iron-bistro-table@default": {
+      "template": "wrought-iron-bistro-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Scrolled round wrought-iron garden cafe table with twin tucked chairs, pivoting parasol tilt hub, and detachable ceramic tea set.",
+      "recipeHash": "sha256:cf4aa556606ef1bd64d851e69c59f132ae3eadc6e76fff7c2088c6ff5f425e45",
+      "standardHash": "sha256:27b76b2420e0d5b61ee01dca5753a28c97edb1777a17cd751bfbf135eceb0d9a",
+      "hdHash": "sha256:d65f439f382cc6e7d6917fbb22718573ea2cc4af3a91e3a41164b6c26b46deba",
+      "clips": [
+        "Parasol Hub Tilt"
+      ],
+      "riggedParts": [
+        "ParasolHub"
+      ],
+      "detachableParts": [
+        "CeramicTeaSet"
+      ]
+    }
+  },
+  "repairs": [
+    {
+      "key": "outdoor-serving-bar-trolley@default",
+      "date": "2026-11-29",
+      "reason": "Seat DropLeaf hinge rail and copper bottle rack rings solidly onto trolley frame",
+      "fromRecipeHash": "sha256:0aac0bff5dcc40de7c949ee39e866275878989deee3fc358f1e70560c10f882f",
+      "toRecipeHash": "sha256:0aac0bff5dcc40de7c949ee39e866275878989deee3fc358f1e70560c10f882f",
+      "fromStandardHash": "sha256:03df9d49bda90ddd317f7d2f6a77535c550323882700365f53560a9e72c5a38e",
+      "toStandardHash": "sha256:a1930323a2ba3223e9b0b6442fe4bc53fad07128d044ad67dfc12b17d4906356",
+      "fromHdHash": "sha256:4a31db65b79d14d9d49070c8be8e06826a5f63ca0c06e496ea564f5f2b458d2e",
+      "toHdHash": "sha256:0512bfd13d53bbef858fb783c20a6c0466152e92f932d6072c6bffcb8c6e4349"
+    }
+  ]
+}
