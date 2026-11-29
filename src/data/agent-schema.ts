@@ -1,4 +1,6 @@
-/** Build the Form Foundry JSON Schema for starter recipes dynamically from the live catalog. */
+import { variationReplacements } from './model-replacements.ts';
+
+/** Build the starter recipe schema including compatible historical template IDs. */
 export function buildAgentSchema(entries: readonly { readonly id: string }[]) {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -9,7 +11,7 @@ export function buildAgentSchema(entries: readonly { readonly id: string }[]) {
     properties: {
       version: { const: 1 },
       template: {
-        enum: entries.map(entry => entry.id),
+        enum: [...new Set([...entries.map(entry => entry.id), ...Object.keys(variationReplacements).map(key => key.slice(0, key.indexOf('@')))])],
       },
       name: {
         type: 'string',

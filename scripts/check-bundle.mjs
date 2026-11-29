@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import replacements from '../src/data/model-replacements.json' with { type: 'json' };
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -173,7 +174,7 @@ assert.ok(existsSync(agentSchemaPath), 'Missing generated dist/agent-schema.json
 const parsedSchema = JSON.parse(readFileSync(agentSchemaPath, 'utf8'));
 assert.deepEqual(
   parsedSchema.properties?.template?.enum,
-  parsedCatalog.map(row => row.id),
+  [...new Set([...parsedCatalog.map(row => row.id), ...Object.keys(replacements.variations).map(key => key.split('@')[0])])],
   'dist/agent-schema.json template enum drifted out of sync with dist/catalog.json.',
 );
 

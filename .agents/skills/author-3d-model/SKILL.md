@@ -1,11 +1,11 @@
 ---
 name: author-3d-model
-description: End-to-end procedure for authoring original procedural Three.js models and append-only variations in Form Foundry — from part brief and 2D concept reference through kit-grammar code, semantic structural knobs, static mesh merging with tonal vertex-color jitter, deterministic craft/spatial/IK gates, and fresh-session adversarial visual judging. Use whenever creating one or a batch of original 3D models or kit variations.
+description: End-to-end procedure for authoring original procedural Three.js models and versioned variations in Form Foundry — from part brief and 2D concept reference through kit-grammar code, semantic structural knobs, static mesh merging with tonal vertex-color jitter, deterministic craft/spatial/IK gates, and fresh-session adversarial visual judging. Use whenever creating one or a batch of original 3D models or kit variations.
 ---
 
 # Authoring Original 3D Models in Form Foundry
 
-Follow this five-stage procedure for every new original model or append-only variation. Keep raw concept art, briefs, and renders inside gitignored `output/` directories, never overwrite existing locked variations, and keep every `src/**/*.ts` file at or below 500 physical lines.
+Follow this five-stage procedure for every new original model or variation. Keep raw concept art, briefs, and renders inside gitignored `output/` directories, follow [the replacement rules](../../../docs/policies/local-rules.md) when a strictly better version can retire its predecessor without regression or side effects, and keep every `src/**/*.ts` file at or below 500 physical lines.
 
 ## Stage 1: Kit Grammar, Part Brief, and 2D Reference Art
 
@@ -17,7 +17,7 @@ Before writing Three.js geometry, lock the visual and physical spec on paper and
 
 ## Stage 2: Parametric Model-as-Code Authoring
 
-Build the model in a dedicated module (for example `src/models/kits/<kit-model>.ts`) and register it append-only in `src/models/variations.ts` (for variations) or a pack under `src/models/collections/` (for new catalog templates).
+Build the model in a dedicated module (for example `src/models/kits/<kit-model>.ts`) and register its new ID in `src/models/variations.ts` (for variations) or a pack under `src/models/collections/` (for new catalog templates).
 
 1. **Structure every multi-part model as Plan → Details → Parts (table of contents first)**:
    - Write the top-level builder as a short table of contents (`baseFrame(...)`, then `addRoof(...)`, `addTrim(...)`, `addDetails(...)`) so deleting any `add*` detail call removes only that detail and leaves the structural silhouette intact.

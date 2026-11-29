@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, statSync } from 'node:fs';
+import { siteAssetReplacements, variationReplacements } from '../data/model-replacements';
+import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { catalog, listVariations } from '../data/recipe';
@@ -19,7 +20,15 @@ import { DEFAULT_VARIATION_ID, modelVariations, variationKey } from './variation
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const baseLockAbsPath = resolve(repoRoot, BASE_LOCK_REL_PATH);
 
-describe('model variation dataset registry and append-only enforcement', () => {
+describe('model variation dataset registry and version history', () => {
+  it('keeps the comparison evidence for every retired model available in the repository', () => {
+    for (const item of [...Object.values(variationReplacements), ...Object.values(siteAssetReplacements)]) {
+      const path = resolve(repoRoot, item.evidence);
+      expect(path.startsWith(repoRoot + sep), item.evidence).toBe(true);
+      expect(statSync(path).isFile(), item.evidence).toBe(true);
+    }
+  });
+
   it('registers valid, unique, kebab-case variations for existing templates', () => {
     const templateIds = new Set(catalog.map(entry => entry.id));
     const seen = new Set<string>();
@@ -36,7 +45,7 @@ describe('model variation dataset registry and append-only enforcement', () => {
     expect(modelVariations.length).toBeGreaterThanOrEqual(5);
   });
 
-  it('preserves every locked variation across base and per-pack lock shards without deletion or silent overwrite', () => {
+  it('preserves every locked variation across base and per-pack lock shards and detects silent deletion or overwrite', () => {
     expect(existsSync(baseLockAbsPath), `Missing ${BASE_LOCK_REL_PATH}; run \`npm run variations:lock\`.`).toBe(true);
     const merged = loadWorkspaceLock(repoRoot);
     expect(merged.errors, merged.errors.join('\n')).toEqual([]);
@@ -45,6 +54,27 @@ describe('model variation dataset registry and append-only enforcement', () => {
     const errors = validateVariationLock(merged.lock, live, baselines);
     expect(errors, errors.join('\n')).toEqual([]);
   }, 240_000);
+
+  it('accepts a documented compatible replacement while rejecting capability loss, missing proof and cycles', () => {
+    const cargo = listVariations('relay-drone').find(v => v.id === 'cargo-lifter');
+    if (!cargo) throw new Error('Missing cargo lifter fixture');
+    const entry = computeVariationLockEntry(cargo);
+    const old = { ...entry, variation: 'earlier' };
+    const oldKey = variationKey(old.template, old.variation), key = variationKey(entry.template, entry.variation);
+    const lock: VariationLockfile = { version: 1, entries: { [oldKey]: old, [key]: entry }, repairs: [] };
+    const comparison = { successor: key, improvement: 'Closed holes in the cargo rig.', evidence: 'comparison.md' };
+    const records = { [oldKey]: comparison };
+    expect(validateVariationLock(lock, [entry], [], records)).toEqual([]);
+    expect(validateVariationLock(lock, [entry], [], {})).not.toEqual([]);
+    expect(validateVariationLock(lock, [entry], [], { [oldKey]: { ...comparison, evidence: '' } })).not.toEqual([]);
+    expect(validateVariationLock(lock, [entry], [], { [oldKey]: { ...comparison, successor: oldKey } })).not.toEqual([]);
+    const regression = validateVariationLock(lock, [{ ...entry, riggedParts: [] }], [], records);
+    expect(regression).toContain(`Replacement for "${oldKey}" lost riggedParts "CargoHook".`);
+    const weakened = { ...lock, entries: { ...lock.entries, [oldKey]: { ...old, riggedParts: [] } } };
+    expect(validateVariationLock(weakened, [entry], [{ ref: 'main', lock }], records)).toContain(
+      `Retired variation "${oldKey}" changed its locked riggedParts from main.`,
+    );
+  });
 
   it('supports conflict-free per-pack lock shards and rejects cross-shard duplicates or shard wipes', () => {
     const [droneDefault, droneCargo] = listVariations('relay-drone');
