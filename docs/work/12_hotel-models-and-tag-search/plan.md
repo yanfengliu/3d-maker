@@ -1,9 +1,9 @@
 # Versatile tag search and 100 reusable hospitality models
 
-Status: active
+Status: complete
 Owner: Antigravity
 Created: 2026-11-28
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 ## Problem and outcome
 
@@ -38,8 +38,8 @@ Keep tag metadata pure-data with zero Three.js imports so startup JS stays withi
 - [x] Milestone 0: Implement versatile tag indexing, SDK/agent/CLI APIs, and Studio UI tag search; verify, inspect visually in headless Chrome, and merge to `main`.
 - [x] Milestone 1: Author shared hospitality/interior kit grammar and `hotel-lobby` (18 models, hero `curved-reception-desk` Stages 1–4), verify, lock, capture posters, and merge to `main`.
 - [x] Milestone 2: Author `hotel-rooms` (20 models, hero `upholstered-king-bed`) and `hotel-bath-spa` (16 models, hero `freestanding-soaking-tub`), verify, lock, capture posters, and merge to `main`.
-- [ ] Milestone 3: Author `hotel-dining-events` (16 models), `hotel-people` (15 models), and `hotel-architecture-ops` (15 models) with hero proofing, verify, lock, capture posters, run full studio check and independent review, merge to `main`, push, and follow CI to green.
+- [x] Milestone 3: Author `hotel-dining-events` (16 models), `hotel-people` (15 models), and `hotel-architecture-ops` (15 models) with hero proofing, verify, lock, capture posters, run full studio check and independent review, merge to `main`, push, and follow CI to green.
 
 ## Outcome
 
-Pending.
+Delivered versatile multi-facet tag search across Studio UI, SDK, `window.forgeStudio`, `dist/catalog.json`, and CLI (`npm run catalog:search`) plus all 100 reusable hospitality models across six lazy expansion packs (`hotel-lobby` 18, `hotel-rooms` 20, `hotel-bath-spa` 16, `hotel-dining-events` 16, `hotel-people` 15, `hotel-architecture-ops` 15; 800 total catalog templates, 806 locked variations). Every pack has its sharded lockfile (`src/models/locks/hotel-*.lock.json`) and WebP preview posters (`public/previews/*.webp`), and all six hero models (`curved-reception-desk`, `upholstered-king-bed`, `freestanding-soaking-tub`, `room-service-trolley`, `hotel-bellhop-porter`, `grand-boutique-hotel`) passed fresh-session adversarial visual judging (`APPROVE`). Verified on `dce1f22` with `npm run verify` (66 Vitest suites, TypeScript strict, ESLint 0 warnings, production app + SDK + modular SDK builds, `check:bundle` at `314.6 KiB <= 315 KiB` startup JS and `150.2 KiB <= 165 KiB` modular SDK core), `npm run check:studio:ci`, and full `npm run check:studio` in headless Chrome. Independent review completed across [reviews/0_implementation.md](reviews/0_implementation.md) (`claude-opus-5-5` `opus[1m]` `--effort max`, `verdict: keep`; Codex abstained at account quota) and [reviews/1_implementation.md](reviews/1_implementation.md) (`claude-opus-5-5` `opus[1m]` `--effort xhigh` fallback, `verdict: keep`, zero blocking or material findings remaining).
