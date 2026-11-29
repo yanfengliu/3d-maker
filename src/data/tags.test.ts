@@ -102,4 +102,51 @@ describe('versatile catalog tagging and tag search', () => {
     expect(parsed.terms).toEqual(['brass']);
     expect(stripTagOperatorsForRemote('#hotel -character cat:prop brass', ['lobby'])).toBe('lobby hotel brass');
   });
+
+  it('discovers all 100 hotel models via #hotel/#hospitality and resolves synonym and domain #tag queries', () => {
+    const hotelPacks = new Set([
+      'hotel-lobby', 'hotel-rooms', 'hotel-bath-spa', 'hotel-dining-events', 'hotel-people', 'hotel-architecture-ops',
+    ]);
+    const hotelEntries = catalog.filter(entry => hotelPacks.has(entry.pack));
+    expect(hotelEntries).toHaveLength(100);
+
+    const byHotel = new Set(searchCatalog('#hotel').items.map(item => item.id));
+    const byHospitality = new Set(searchCatalog('#hospitality').items.map(item => item.id));
+    for (const entry of hotelEntries) {
+      expect(byHotel.has(entry.id), `Missing #hotel on ${entry.id}`).toBe(true);
+      expect(byHospitality.has(entry.id), `Missing #hospitality on ${entry.id}`).toBe(true);
+    }
+
+    const expectedHits: readonly [string, string][] = [
+      ['#trolley', 'room-service-trolley'],
+      ['#cocktail', 'fluted-cocktail-bar-counter'],
+      ['#bistro', 'curved-bistro-dining-booth'],
+      ['#boardroom', 'executive-boardroom-table'],
+      ['#ballroom', 'ballroom-speaker-lectern'],
+      ['#lectern', 'ballroom-speaker-lectern'],
+      ['#porter', 'hotel-bellhop-porter'],
+      ['#receptionist', 'front-desk-receptionist'],
+      ['#front-desk', 'front-desk-receptionist'],
+      ['#tailcoat', 'chief-concierge'],
+      ['#attendant', 'housekeeping-attendant'],
+      ['#apron', 'housekeeping-attendant'],
+      ['#greeter', 'grand-doorman-greeter'],
+      ['#greatcoat', 'grand-doorman-greeter'],
+      ['#waistcoat', 'valet-parking-attendant'],
+      ['#mansard', 'grand-boutique-hotel'],
+      ['#veranda', 'overwater-resort-bungalow'],
+      ['#timber', 'overwater-resort-bungalow'],
+      ['#travertine', 'cantilevered-arrival-canopy'],
+      ['#walnut', 'upholstered-king-bed'],
+      ['#jacuzzi', 'cedar-outdoor-hot-tub'],
+      ['#bathrobe', 'terry-bathrobe-lounger'],
+      ['#rollaway', 'folding-rollaway-bed'],
+      ['#sun-hat', 'resort-woven-sun-hat'],
+      ['#washer', 'commercial-front-load-washer'],
+    ];
+    for (const [query, expectedId] of expectedHits) {
+      const hit = searchCatalog(query);
+      expect(hit.items.some(item => item.id === expectedId), `Query "${query}" should match ${expectedId}`).toBe(true);
+    }
+  });
 });

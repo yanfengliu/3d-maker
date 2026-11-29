@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "entries": {
+    "bellhop-pillbox-cap@default": {
+      "template": "bellhop-pillbox-cap",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-scale burgundy velvet pillbox cap on walnut block with woven gold braid, brass chin strap, and detachable crest pin.",
+      "recipeHash": "sha256:c6ae490e4a248dd24b042d518fa49c358fbdc92c2325767d6255c8aa3af3e23e",
+      "standardHash": "sha256:ead2b5936cc158a895600446bf68e109197d035b53c2369e3dc6437b6f54a1ff",
+      "hdHash": "sha256:0a92061e55b8478097bb99263eadcbaf6de7d0a8e84039fc860cb58b9e92a7ad",
+      "clips": [
+        "Chin Strap Sway"
+      ],
+      "riggedParts": [
+        "ChinStrap"
+      ],
+      "detachableParts": [
+        "CrestPin"
+      ]
+    },
+    "brass-reception-call-bell@default": {
+      "template": "brass-reception-call-bell",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-scale walnut and turned satin-brass reception desk call bell with strike plunger and detachable brass coaster tray.",
+      "recipeHash": "sha256:2070c203352d9c94db6a7968d2fae37e3041d4733670d10c60937d686670de00",
+      "standardHash": "sha256:fe810169b027512a4407dd37e0bbf3a02b0f024940f850a35a905ee95e54fa6c",
+      "hdHash": "sha256:7800738f8e69fd1318d0a9cdc0fc5619d2e48efbf5e9747cb6fb75a22965a8f0",
+      "clips": [
+        "Service Ring"
+      ],
+      "riggedParts": [
+        "BellPlunger"
+      ],
+      "detachableParts": [
+        "CoasterTray"
+      ]
+    },
+    "canopy-electric-golf-cart@default": {
+      "template": "canopy-electric-golf-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Six-seat open-air electric shuttle buggy with windshield, cream benches, brass handles, rolling wheels, rack, and detachable canopy.",
+      "recipeHash": "sha256:5c9032f9bcdb8c8817b225b5b02e669c690bc66c4fe337e592b75d6144ae13e2",
+      "standardHash": "sha256:15fde40530dba0ba47956f4db56db9127060e7de915537a2f20e7656826fe030",
+      "hdHash": "sha256:ee1a64eff51e3d626b5d4a687acf5439480ba47c733b6109b4266052ea5c25c5",
+      "clips": [
+        "Resort Shuttle Cruise"
+      ],
+      "riggedParts": [
+        "SteeringWheel",
+        "FrontWheelL",
+        "FrontWheelR",
+        "RearWheelL",
+        "RearWheelR"
+      ],
+      "detachableParts": [
+        "RoofCanopy"
+      ]
+    },
+    "cantilevered-arrival-canopy@default": {
+      "template": "cantilevered-arrival-canopy",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Drive-through arrival portico with fluted travertine columns, cobblestone apron, bronze canopy fascia, barrier arm, and bollards.",
+      "recipeHash": "sha256:acd70da55b3ea4d2dcef8ddc79f78a26cd8be51aa46d0a2e84258c77629c889a",
+      "standardHash": "sha256:bb73db0719476dfba7f0a15d97d8053a3772cc109131eaa2d16a5bb9c4608154",
+      "hdHash": "sha256:1234b843273a951062ade62dceddd7f40e82deccfbf0f802e90d7d1112bb2543",
+      "clips": [
+        "Valet Arrival Gate"
+      ],
+      "riggedParts": [
+        "BarrierArm"
+      ],
+      "detachableParts": [
+        "CurbBollards"
+      ]
+    },
+    "commercial-front-load-washer@default": {
+      "template": "commercial-front-load-washer",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Brushed-steel and slate commercial front-load washer on plinth with glazed porthole door, spinning drum, and detergent caddy.",
+      "recipeHash": "sha256:9cde81669a6ee16c66d7daad4d6c9deec4333c4c0e9f7348c2345b7ce77a978f",
+      "standardHash": "sha256:be55aa1bf89181078a1270f1f416155893c84d66acd5b53108d8f84008ac0720",
+      "hdHash": "sha256:78a4ac0808e0534a2c3e81fceeef8f7b461096f29422e9e78b8d477c7573a2a7",
+      "clips": [
+        "Commercial Spin Cycle"
+      ],
+      "riggedParts": [
+        "WasherDoor",
+        "InnerDrum"
+      ],
+      "detachableParts": [
+        "DetergentCaddy"
+      ]
+    },
+    "executive-shuttle-minibus@default": {
+      "template": "executive-shuttle-minibus",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Matte-slate and champagne executive passenger shuttle van with tinted windows, rolling wheels, sliding door, and roof luggage rack.",
+      "recipeHash": "sha256:267d50142e4c1c171120659311f221270cf1c43b824cf80c42b4672c5bdc4f7f",
+      "standardHash": "sha256:a06db968902802a65b417ba9d65a24ebbac3659eca5bd1dd0ebc98407920947f",
+      "hdHash": "sha256:6fef266cfcbfa2cd22677b84bf56f95808dad26871ca11a7d1ee0d3cdc09e52d",
+      "clips": [
+        "Shuttle Curbside Arrival"
+      ],
+      "riggedParts": [
+        "SidePassengerDoor",
+        "FrontWheelL",
+        "FrontWheelR",
+        "RearWheelL",
+        "RearWheelR"
+      ],
+      "detachableParts": [
+        "RoofLuggageRack"
+      ]
+    },
+    "folding-rollaway-bed@default": {
+      "template": "folding-rollaway-bed",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Mobile rollaway guest bed on rolling swivel casters with quilted mattress, walnut headboard, hinged foot frame, and pillow.",
+      "recipeHash": "sha256:398e548f6e730311575135261fe9153e52176c5bb31dc74800738a8b16441f88",
+      "standardHash": "sha256:5385a71bb859b165ef52237bdb564c520a58df7648898e9e0e7d9df8debd212e",
+      "hdHash": "sha256:44122faae3d5fef56bfea15c1bce26e3fa51b6371dc6201dd1d189669876e13c",
+      "clips": [
+        "Rollaway Cot Fold"
+      ],
+      "riggedParts": [
+        "FoldFootSection",
+        "CasterL",
+        "CasterR"
+      ],
+      "detachableParts": [
+        "CotPillow"
+      ]
+    },
+    "grand-boutique-hotel@default": {
+      "template": "grand-boutique-hotel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Four-story limestone corner building with arched windows, Juliet balconies, slate mansard roof, brass doors, awning, and lanterns.",
+      "recipeHash": "sha256:06afbf8c2814cd17112293848ac4342ebd344b446a5b1082b2d69d35757bac59",
+      "standardHash": "sha256:b20c5f5efa8117cc4039a90a3c895def0874f38a406541c64aedd98dde98e969",
+      "hdHash": "sha256:bbd284df1e06ef88235e582b9293f8f636f505dad9c3d3d4ae88cb88a244aa4a",
+      "clips": [
+        "Grand Entrance",
+        "Lobby Doors"
+      ],
+      "riggedParts": [
+        "LobbyDoorL",
+        "LobbyDoorR",
+        "EntranceCanopy"
+      ],
+      "detachableParts": [
+        "CoachLanterns"
+      ]
+    },
+    "hotel-keycard-encoder@default": {
+      "template": "hotel-keycard-encoder",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-scale reception desk RFID keycard encoder on desk pad with tap dome, status bar, ejecting keycard, and card stack.",
+      "recipeHash": "sha256:66b75f7d777c6bc1343c3ff614a707184db9db9d390888e37341a4c77317e995",
+      "standardHash": "sha256:36c1dc3ebca534c7ac8a4e95e4a261565675614a351a6f982f5a5525998a78b1",
+      "hdHash": "sha256:a22482cbaeea345643fa27304bd56850956070433f5f73df58ac5b7bb15ee122",
+      "clips": [
+        "Encode Keycard"
+      ],
+      "riggedParts": [
+        "KeycardSlide"
+      ],
+      "detachableParts": [
+        "KeycardStack"
+      ]
+    },
+    "hotel-linen-trolley@default": {
+      "template": "hotel-linen-trolley",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Walnut-and-brass three-shelf housekeeping cart on swivel casters with folded linen stacks, hinged caddy lid, and canvas bags.",
+      "recipeHash": "sha256:a26f0368adf175e8dd29fa3a46b8aa5ebe69c8c1871b3164f63a11a272fbf8d2",
+      "standardHash": "sha256:1bd0e1fb0b35c7c7203a52d54dfa5f0fa59c069ea45b933046d010c84185ee7f",
+      "hdHash": "sha256:21600786705ecb6578b604229ed696588eddab49bad39094e9ccaff2b4f84358",
+      "clips": [
+        "Housekeeping Rounds"
+      ],
+      "riggedParts": [
+        "FrontLeftWheel",
+        "FrontRightWheel",
+        "TopCaddyLid"
+      ],
+      "detachableParts": [
+        "LaundryBags"
+      ]
+    },
+    "overwater-resort-bungalow@default": {
+      "template": "overwater-resort-bungalow",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Warm timber tropical villa on hardwood stilts over lagoon slab with hip roof, veranda, glass doors, ceiling fan, and lanterns.",
+      "recipeHash": "sha256:e09ae1afc7bc926b9b69ee710d2f508f85e9325c55d1033432662ebc70c3c0b2",
+      "standardHash": "sha256:08ad17e6c628a1e3f7aac5bb430c100381283b764bbee2ccc72faf9fea25b009",
+      "hdHash": "sha256:31810ec41bbb4d3d0fa687e326855ef54ff6469b6ca9db51c7431f10809cfba4",
+      "clips": [
+        "Island Breeze"
+      ],
+      "riggedParts": [
+        "PatioDoorL",
+        "PatioDoorR",
+        "CeilingFan"
+      ],
+      "detachableParts": [
+        "VerandaLanterns"
+      ]
+    },
+    "resort-woven-sun-hat@default": {
+      "template": "resort-woven-sun-hat",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-scale woven-straw resort sun hat with dipped wide brim, rounded crown, trailing ribbon tails, and pleated bow.",
+      "recipeHash": "sha256:41ee9b18e7d41e1ba5d0c0fa6749958e18eadd986c3d6e37da6401d6c8feaa01",
+      "standardHash": "sha256:864d4c86194889c71b21297ccf1a5cc8546cc63cbc01f219699d22b9a54a448a",
+      "hdHash": "sha256:45fae52615a1718b280d5544d41ae1f5a81d8173844e58c87e4f6552106597a7",
+      "clips": [
+        "Breeze Ribbon Flutter"
+      ],
+      "riggedParts": [
+        "RibbonTails"
+      ],
+      "detachableParts": [
+        "HatRibbonBow"
+      ]
+    },
+    "retro-roadside-motel@default": {
+      "template": "retro-roadside-motel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Two-story mid-century modern lodge with cantilevered walkway, exterior steel stairs, stone tower, doors, rooftop beacon, and planters.",
+      "recipeHash": "sha256:9f4bbd4fdb58f0b5f6c59c93c3dd3b638f8a0c94f8d6763af4a8effdbfa0c430",
+      "standardHash": "sha256:59df20ec8d4ee8df135220418435c5aecfa53f43fe280c91ef34160039fb1247",
+      "hdHash": "sha256:61c331d764f8041c22500ebdbe65cc6c5e5fd80a61056545c2ea12da8e11aed9",
+      "clips": [
+        "Motel Evening"
+      ],
+      "riggedParts": [
+        "RoomDoorL",
+        "RoomDoorR",
+        "NeonSignBeacon"
+      ],
+      "detachableParts": [
+        "BalconyPlanters"
+      ]
+    },
+    "rolling-laundry-hamper@default": {
+      "template": "rolling-laundry-hamper",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tubular brass and canvas open-top laundry truck on swivel casters with wood deck, drop-down flap, and towel mound.",
+      "recipeHash": "sha256:a4e7fe5c1878eeaedf14ab77566c9ddebcf1de90b2c6ab05106e962069ebb3ea",
+      "standardHash": "sha256:e619ed3783e3e91ee44aea52e27d3ff988cee7ab3a6abbcd8d063f6329f9823e",
+      "hdHash": "sha256:516e6c473122bea6df2e2bcd6d5fa455b940232485ff6cb1d6fe4d6b7975af6b",
+      "clips": [
+        "Laundry Unload"
+      ],
+      "riggedParts": [
+        "FrontLeftWheel",
+        "FrontRightWheel",
+        "HingedFlap"
+      ],
+      "detachableParts": [
+        "LinenBundle"
+      ]
+    },
+    "silver-room-service-cloche@default": {
+      "template": "silver-room-service-cloche",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-scale brushed-silver room-service charger platter with brass rim, lifting dome cover over plated dish, and garnish plate.",
+      "recipeHash": "sha256:25889c4da9c9c6417aae4e26eebbb4dddd4fae4054a6dce67a35d0735d7fcc6a",
+      "standardHash": "sha256:5e573f34c3446fe1ead57af75b0011777fcb5fa8b6d9e02ef776dea74784bfa0",
+      "hdHash": "sha256:cda2e39ddee3ff5c70d959affc0a4dd07e2714f7a1428f2e84036e3e3aaa1d0a",
+      "clips": [
+        "Cloche Reveal"
+      ],
+      "riggedParts": [
+        "ClocheDome"
+      ],
+      "detachableParts": [
+        "GarnishPlate"
+      ]
+    }
+  },
+  "repairs": []
+}

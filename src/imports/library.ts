@@ -11,11 +11,16 @@ let paintUiModule: ModelPaintUiModule | null = null;
 let assetPromise: Promise<ImportAssetModule> | null = null;
 
 function loadAssetModule(): Promise<ImportAssetModule> {
-  assetPromise ??= Promise.all([import('./asset'), import('../ui/model-paint')]).then(([mod, ui]) => {
-    assetModule = mod;
-    paintUiModule = ui;
-    return mod;
-  });
+  assetPromise ??= Promise.all([import('./asset'), import('../ui/model-paint')])
+    .then(([mod, ui]) => {
+      assetModule = mod;
+      paintUiModule = ui;
+      return mod;
+    })
+    .catch((error: unknown) => {
+      assetPromise = null;
+      throw error;
+    });
   return assetPromise;
 }
 
@@ -35,13 +40,15 @@ export function applyLoadedImportEdits(asset: ImportedAsset, next: ImportEdits):
 }
 
 export function listLoadedPaintSlots(asset: ImportedAsset): ReturnType<ImportAssetModule['listPaintSlots']> {
-  return assetModule ? assetModule.listPaintSlots(asset) : [];
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  return assetModule.listPaintSlots(asset);
 }
 
 export function pickLoadedPaintSlot(
   ...args: Parameters<ImportAssetModule['pickPaintSlot']>
 ): ReturnType<ImportAssetModule['pickPaintSlot']> {
-  return assetModule ? assetModule.pickPaintSlot(...args) : null;
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  return assetModule.pickPaintSlot(...args);
 }
 
 export function colorwayLoadedPaintPatch(
@@ -52,9 +59,9 @@ export function colorwayLoadedPaintPatch(
 }
 
 export function showLoadedModelPaint(...args: Parameters<ModelPaintUiModule['showModelPaint']>): void {
-  paintUiModule?.showModelPaint(...args);
+  if (!paintUiModule) throw new Error('Import paint UI module is not loaded.');
+  paintUiModule.showModelPaint(...args);
 }
-
 export interface ImportEntry {
   id: string;
   name: string;

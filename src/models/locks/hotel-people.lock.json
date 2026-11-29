@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "entries": {
+    "chief-concierge@default": {
+      "template": "chief-concierge",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Chief concierge in tailored tailcoat with crossed gold key lapels, pocket square, swaying pocket watch, and leather ledger.",
+      "recipeHash": "sha256:9d750ac5bc7185c624e2fb3372bfe3857fe30c92ce0d3c4cb7462de8aaff83c4",
+      "standardHash": "sha256:2d06a0ee5cf4e346511e3aacb1a904c77dcd4a719344994f672507e2d538b459",
+      "hdHash": "sha256:d44dc5735538ef8586f0c3a6cf1487c7ba46dc4ecbb1bc3944d8288b79472251",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "PocketWatch"
+      ],
+      "detachableParts": [
+        "ConciergeLedger"
+      ]
+    },
+    "executive-suit-manager@default": {
+      "template": "executive-suit-manager",
+      "variation": "default",
+      "label": "Default",
+      "situation": "General manager in charcoal business suit with silk tie, spectacles, lapel pin, operations tablet, and leather briefcase.",
+      "recipeHash": "sha256:fc1d4a9b6a4dd79b2bb9f343565534336490673be07a69df7bad8cab3498eeb6",
+      "standardHash": "sha256:068c7823612e4e25159129d96500567192799b9d32002eed5421004549e5f0dc",
+      "hdHash": "sha256:3a9d72ed25ab6c5ce2dd2bbcbcb0657884ec569319e957e4736d74f88f97fe84",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "TabletBinder"
+      ],
+      "detachableParts": [
+        "BriefcaseFolio"
+      ]
+    },
+    "facility-maintenance-tech@default": {
+      "template": "facility-maintenance-tech",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Facility maintenance technician in collared navy work shirt with leather tool belt, work gloves, steel wrench, and cap.",
+      "recipeHash": "sha256:c4efc56990c841a13bb2fcb8c7ec4162fae4e52206a741ab047fa696999c1044",
+      "standardHash": "sha256:54c9a20612a459ccb6323e626d3d5efd885dca7f64bf01a43b4bf6d835bb5217",
+      "hdHash": "sha256:7ef5eac9a7bec0bf73c22287db2dcd8b0bc28039390fec905359fe66c6189923",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "UtilityWrench"
+      ],
+      "detachableParts": [
+        "TechCap"
+      ]
+    },
+    "formal-dining-waiter@default": {
+      "template": "formal-dining-waiter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fine-dining waiter in ivory tuxedo jacket with bow tie, bistro apron, folded forearm towel, and balanced serving tray.",
+      "recipeHash": "sha256:e4615001ca07982c8dc7fdd27dfb0291abde69b9b6b921da451747c8cbc7b1b4",
+      "standardHash": "sha256:647bc045f041e22e5d166891ccc1cb0f5d3e4ffd662ca910befc7f52dace6838",
+      "hdHash": "sha256:423b35087fd791a7a980920fe2f310284fb375167af4b7fe77e99a6709977f5b",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "WineTowel"
+      ],
+      "detachableParts": [
+        "ServingTray"
+      ]
+    },
+    "formal-evening-gala-guest@default": {
+      "template": "formal-evening-gala-guest",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Ballroom gala guest in midnight-emerald formal attire with satin clasp, gold clutch, champagne flute, and draped shawl.",
+      "recipeHash": "sha256:4f4358e17a3bb43a10399884b8d133debbeffff0914fd3fcb7c8d38a4f615eb1",
+      "standardHash": "sha256:04dcd17f8807f9ad45310e8b5066ff0131bab34a9706ffe3f56adf577090b64b",
+      "hdHash": "sha256:a529746154270d4cbb3265890bcfc13fc02cecaad308bf0e6f4df10dbb41b825",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "ChampagneFlute"
+      ],
+      "detachableParts": [
+        "EveningStole"
+      ]
+    },
+    "front-desk-receptionist@default": {
+      "template": "front-desk-receptionist",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Front desk receptionist in tailored navy blazer with silk neck scarf, gold nametag, headset boom, and keycard folio.",
+      "recipeHash": "sha256:86054dcd4ad83f788e4e8e9f0218a215f6d563de282ae2b3c5987c93286a819b",
+      "standardHash": "sha256:32d33738241b159ca50693e2e04b98b5e949870b24971bbc5430bd5ee6629898",
+      "hdHash": "sha256:b38a089b51128e1c25c1494bb915f1aba824021d3d6da3a24606a7d3f89cde0c",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "DeskHeadset"
+      ],
+      "detachableParts": [
+        "RoomKeyFolio"
+      ]
+    },
+    "grand-doorman-greeter@default": {
+      "template": "grand-doorman-greeter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Grand doorman in long double-breasted emerald greatcoat with brass buttons, cape collar, gloves, umbrella, and peaked cap.",
+      "recipeHash": "sha256:f6f1202fbcbc546289aa6fde83b19349964b9adf3cf38bfc8432d664c67bf9b6",
+      "standardHash": "sha256:13ae0e59de50ad2a3819811f39893961df91f40dc47b5ee537d93e163e4af08f",
+      "hdHash": "sha256:32f34052b63a9769c0df6cb1590206bd06ee58b4617cd6fb223e2a0900134ff7",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "DoorUmbrella"
+      ],
+      "detachableParts": [
+        "DoormanCap"
+      ]
+    },
+    "hotel-bellhop-porter@default": {
+      "template": "hotel-bellhop-porter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Classic bellhop porter in burgundy double-breasted tunic with brass buttons, epaulettes, gloves, luggage tag, and pillbox cap.",
+      "recipeHash": "sha256:979dafdfc4d7a773a1f04bb40f7a24b5348a253b80539f7d1069f90062a8b0b6",
+      "standardHash": "sha256:6436eadce5fa99394d360fb32fc9ede6f900d6438578aa1767f0d8fe598b9d99",
+      "hdHash": "sha256:01a3be32199419be74ce0253a7531cacf21566815b35ef34eb4adf6a754cf130",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "LuggageTag"
+      ],
+      "detachableParts": [
+        "BellhopCap"
+      ]
+    },
+    "housekeeping-attendant@default": {
+      "template": "housekeeping-attendant",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Housekeeping attendant in collared tunic and linen apron with ID badge, cloth pouch, spray bottle, and pleated headband.",
+      "recipeHash": "sha256:17ed2a3637dc170389c573adbf29b4eb782de433ada4ba59576b1096f657bded",
+      "standardHash": "sha256:eed3138fc05d6c41efde83ae6d1e9bfeb75f6ebcc0b96a16ac90d7f663966e84",
+      "hdHash": "sha256:14161db4727af56b4ca0a0b7c751345aebf1866a53369972d4d9ca8c63e1a52d",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "SprayBottle"
+      ],
+      "detachableParts": [
+        "HairBand"
+      ]
+    },
+    "lounge-mixologist-bartender@default": {
+      "template": "lounge-mixologist-bartender",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Lounge mixologist in dark waistcoat with rolled cuffs, bow tie, leather bar apron, cocktail shaker, and hip strainer.",
+      "recipeHash": "sha256:aa6df9da8035b766fcdeda8869dfdfcd5dca3daf2a376abf1c7a2bb5e735ea54",
+      "standardHash": "sha256:39826b7ecf260dae8ad07a26f4a2e5d9b6d5af7e6a8eca7b54a0a98531049043",
+      "hdHash": "sha256:14151246c73586ae7667b94b767c1507e5686a04fce859bd5a6276ad58abadec",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "CocktailShaker"
+      ],
+      "detachableParts": [
+        "BarStrainer"
+      ]
+    },
+    "poolside-lifeguard-attendant@default": {
+      "template": "poolside-lifeguard-attendant",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Poolside lifeguard in coral rashguard with cross emblem, sunglasses, whistle lanyard, rescue float tube, and sun visor.",
+      "recipeHash": "sha256:7349bbae21adcd3a8bf7d8f1ef4198f2f7c08d3b425e1c19c72e890a335ce938",
+      "standardHash": "sha256:3880a7fe41039e0c7f41df18d806a1c8986196b6a68bde1ae9ac1e33e5b02b22",
+      "hdHash": "sha256:b3ca8f33fee948007463a8990770f70e7c93f0d78f044a89ecb21c73adc4f1b0",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "RescueFloat"
+      ],
+      "detachableParts": [
+        "SunVisor"
+      ]
+    },
+    "summer-resort-vacationer@default": {
+      "template": "summer-resort-vacationer",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Resort vacationer in coastal teal camp-collar shirt with sunglasses, woven hip tote, iced tumbler, and wide straw sun hat.",
+      "recipeHash": "sha256:d9e21c30fe433e847919e614c867d3d3648c5941b85bb238f247420269878d00",
+      "standardHash": "sha256:c167825ac431191b1b1c6ade893569256c234674fb4d738c05bc05bd5e5cacd0",
+      "hdHash": "sha256:74168e22943b9f3be126471dcdca55d9a047ec96236a021caa73db10526f9ed5",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "ColdDrinkCup"
+      ],
+      "detachableParts": [
+        "ResortSunHat"
+      ]
+    },
+    "terry-bathrobe-lounger@default": {
+      "template": "terry-bathrobe-lounger",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Relaxed spa guest in belted ivory terrycloth shawl-collar bathrobe with eucalyptus trim, ceramic teacup, and head towel.",
+      "recipeHash": "sha256:96a488a32aab29fd93c7a7e032796e1470b1ec3fad445b8703c06a89c0eee24b",
+      "standardHash": "sha256:bb132c2d915723ad25d1d341f303f8abb569b02e8e0b5d14dc03e6f44be3b24b",
+      "hdHash": "sha256:f0e8f5b75fe83d48324c5d0672c07b237c54125970edd9ef0f23916cbb7ca8ca",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "HerbalTeaCup"
+      ],
+      "detachableParts": [
+        "HeadTowel"
+      ]
+    },
+    "valet-parking-attendant@default": {
+      "template": "valet-parking-attendant",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Valet attendant in burgundy waistcoat over collared shirt with bow tie, hip pouch, swaying car key fob, and flat cap.",
+      "recipeHash": "sha256:d2f811ee9c54d236af14e3c1c3620c11ba4a7e04fc15a27e5b91611c99204c9a",
+      "standardHash": "sha256:6305effa57e260918163b2640071de9bbf45817febb92c7b94b2f900d8cb0765",
+      "hdHash": "sha256:0fcac20a8b55b9dc8de6dc278db07a99f0fe7be6685fc5473c10e33443feb8da",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "CarKeyFob"
+      ],
+      "detachableParts": [
+        "ValetCap"
+      ]
+    },
+    "wellness-spa-therapist@default": {
+      "template": "wellness-spa-therapist",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Wellness spa therapist in sage wrap tunic with oatmeal sash belt, tilting aromatherapy bottle, and rolled spa towel.",
+      "recipeHash": "sha256:be97cc2cad553598adc8242557ca6a40105a0bc969fa939d9f58a262aaafc374",
+      "standardHash": "sha256:6fb9291aa9163eb6ea3a14988c36853be7de009511039ba4057fb327a583fb68",
+      "hdHash": "sha256:b19d4e87b47e20c4bdf7a19c744480e97ec2120f0fe08dc47c178e6480af2e18",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "AromaBottle"
+      ],
+      "detachableParts": [
+        "SpaTowelRoll"
+      ]
+    }
+  },
+  "repairs": []
+}

@@ -1,4 +1,5 @@
 import type { ModelParamSpec } from '../../capabilities/schema.ts';
+import type { BrowseCategory } from '../../data/browse.ts';
 import type { ExpansionMetaItem } from './types.ts';
 
 export const HOTEL_COLORWAY_OPTIONS = [
@@ -7,6 +8,18 @@ export const HOTEL_COLORWAY_OPTIONS = [
   { value: 'boutique-slate', label: 'Boutique Slate & Champagne' },
   { value: 'art-deco-emerald', label: 'Art Deco Emerald & Gilt' },
 ] as const;
+
+export const GH = 'grand-heritage';
+export const CR = 'coastal-resort';
+export const BS = 'boutique-slate';
+export const AD = 'art-deco-emerald';
+
+const CW_HEX: Readonly<Record<string, readonly [string, string]>> = {
+  [GH]: ['#4e3525', '#a88a50'],
+  [CR]: ['#8f6742', '#a68952'],
+  [BS]: ['#3c454e', '#ab966e'],
+  [AD]: ['#254e45', '#b09250'],
+};
 
 export const HOTEL_TONE_PARAM: ModelParamSpec = {
   name: 'tone',
@@ -19,7 +32,7 @@ export const HOTEL_TONE_PARAM: ModelParamSpec = {
   describe: 'Per-panel matte vertex-color tonal variation',
 };
 
-export function hotelCw(defaultId = 'grand-heritage'): ModelParamSpec {
+export function hotelCw(defaultId = GH): ModelParamSpec {
   return {
     name: 'colorway',
     label: 'Colorway',
@@ -30,54 +43,52 @@ export function hotelCw(defaultId = 'grand-heritage'): ModelParamSpec {
   };
 }
 
-export function hotelTog(name: string, label: string, def: boolean, describe: string): ModelParamSpec {
-  return { name, label, type: 'toggle', default: def, describe };
+export function hotelTog(name: string, label: string, describe?: string, def = true): ModelParamSpec {
+  return { name, label, type: 'toggle', default: def, describe: describe ?? `Toggle ${label.toLowerCase()}` };
 }
 
-export function hotelParams(
-  defaultCw: string,
-  toggleName: string,
-  toggleLabel: string,
-  toggleDesc: string,
-): readonly ModelParamSpec[] {
-  return [hotelCw(defaultCw), hotelTog(toggleName, toggleLabel, true, toggleDesc), HOTEL_TONE_PARAM];
-}
+export type HotelToggleRow = readonly [name: string, label: string, describe?: string];
 
-export interface CompactHotelItem {
-  readonly id: string;
-  readonly code: string;
-  readonly name: string;
-  readonly primary: string;
-  readonly accent: string;
-  readonly description: string;
-  readonly tags: readonly string[];
-  readonly params?: readonly ModelParamSpec[];
-  readonly category?: ExpansionMetaItem['category'];
-  readonly browseCategory?: ExpansionMetaItem['browseCategory'];
-  readonly scaleClass?: ExpansionMetaItem['scaleClass'];
-  readonly kit?: ExpansionMetaItem['kit'];
-}
+export type CompactHotelRow = readonly [
+  id: string,
+  name: string,
+  primary: string,
+  accent: string,
+  extraTags: string,
+  description: string,
+  defaultCw?: string | undefined,
+  toggles?: readonly HotelToggleRow[] | undefined,
+  browseCategory?: BrowseCategory | undefined,
+  realProp?: 1 | undefined,
+];
 
 export function makeHotelMeta(
   pack: string,
+  prefix: string,
   baseTags: readonly string[],
-  items: readonly CompactHotelItem[],
+  rows: readonly CompactHotelRow[],
+  category: ExpansionMetaItem['category'] = 'Object',
+  defaultBrowse: BrowseCategory = 'prop',
 ): readonly ExpansionMetaItem[] {
-  return items.map(item => ({
-    id: item.id,
-    code: item.code,
-    name: item.name,
-    category: item.category ?? 'Object',
-    browseCategory: item.browseCategory ?? 'prop',
-    pack,
-    theme: 'hotel',
-    collection: pack,
-    tags: [...new Set(['hotel', 'hospitality', ...baseTags, ...item.tags])],
-    primary: item.primary,
-    accent: item.accent,
-    description: item.description,
-    ...(item.scaleClass !== undefined ? { scaleClass: item.scaleClass } : {}),
-    ...(item.kit !== undefined ? { kit: item.kit } : {}),
-    ...(item.params !== undefined ? { params: item.params } : {}),
-  }));
+  return rows.map(([id, name, primary, accent, extraTags, description, defaultCw, toggles, browseCategory, realProp], idx) => {
+    const fallback = defaultCw ? CW_HEX[defaultCw] : undefined;
+    return {
+      id,
+      code: `${prefix}-${String(idx + 1).padStart(2, '0')}`,
+      name,
+      category,
+      browseCategory: browseCategory ?? defaultBrowse,
+      pack,
+      theme: 'hotel',
+      collection: pack,
+      tags: [...new Set(['hotel', 'hospitality', ...baseTags, ...(extraTags ? extraTags.split(' ') : [])])],
+      primary: primary || (fallback?.[0] ?? '#4e3525'),
+      accent: accent || (fallback?.[1] ?? '#a88a50'),
+      description,
+      ...(realProp ? { scaleClass: 'real-prop' as const } : {}),
+      ...(defaultCw !== undefined
+        ? { params: [hotelCw(defaultCw), ...(toggles ?? []).map(([n, l, d]) => hotelTog(n, l, d)), HOTEL_TONE_PARAM] }
+        : {}),
+    };
+  });
 }
