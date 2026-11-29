@@ -373,7 +373,8 @@ try {
     const { collectionsPack } = await import('/3d-maker/sdk/packs/collections.js');
     await import('/3d-maker/sdk/packs/variations.js');
     const motions = await import('/3d-maker/sdk/motions.js');
-    const { AnimationMixer } = await import('three');
+    const sceneSdk = await import('/3d-maker/sdk/scene.js');
+    const { AnimationMixer, Matrix4, PerspectiveCamera, Scene, WebGLRenderer } = await import('three');
     // Standalone replaceBase variation preserves static physics body even before collectionsPack is registered.
     const harbor = core.createAsset(core.resolveVariationRecipe('market-pavilion', 'harbor-timber-kit'));
     const harborBody = core.inspectAsset(harbor).physics?.body;
@@ -393,6 +394,38 @@ try {
     motions.hydrateAllCharacterClips(pilot);
     const allHydrated = pilot.animations.every((c) => !motions.isLazyClipUnhydrated(c) && c.tracks.length > 0);
     const lifter = core.createAsset(core.resolveVariationRecipe('relay-drone', 'cargo-lifter'));
+    const batch = new sceneSdk.SceneBatchManager({
+      useShadowProxy: true,
+      perObjectFrustumCulled: false,
+      sortObjects: false,
+    });
+    const lodCtrl = new sceneSdk.SceneLodController({ batchManager: batch, cellSize: 40 });
+    const busBundle = sceneSdk.buildAssetLodBundle(bus);
+    batch.registerAsset('bus', busBundle);
+    busBundle.dispose();
+    const nearH = lodCtrl.addBatchedInstance('bus', new Matrix4().makeTranslation(0, 0, -20));
+    lodCtrl.addBatchedInstance('bus', new Matrix4().makeTranslation(0, 0, -280));
+    const cam = new PerspectiveCamera(45, 16 / 9, 0.5, 1000);
+    cam.position.set(0, 5, 0);
+    cam.lookAt(0, 0, -100);
+    cam.updateMatrixWorld();
+    const sceneStats = lodCtrl.update(cam, 900);
+    const glCanvas = document.createElement('canvas');
+    const glRenderer = new WebGLRenderer({ canvas: glCanvas, antialias: false });
+    glRenderer.setSize(128, 72, false);
+    const glScene = new Scene();
+    glScene.add(batch.group);
+    glRenderer.info.reset();
+    glRenderer.render(glScene, cam);
+    const gpuTrisBefore = glRenderer.info.render.triangles;
+    lodCtrl.updateBatchedTransform(nearH, new Matrix4().makeTranslation(0, 0, -320));
+    lodCtrl.update(cam, 900);
+    glRenderer.info.reset();
+    glRenderer.render(glScene, cam);
+    const gpuTrisAfter = glRenderer.info.render.triangles;
+    glRenderer.dispose();
+    lodCtrl.dispose();
+    batch.dispose();
     return {
       harborBody,
       busLoaded: core.isPackLoaded('vehicles-road'),
@@ -404,6 +437,9 @@ try {
       hydratedTracks: pilot.animations[2].tracks.length,
       allHydrated,
       lifterVar: core.inspectAsset(lifter).source?.variation,
+      sceneVisible: sceneStats.visibleObjects,
+      sceneReduced: sceneStats.activeTriangles < sceneStats.fullDetailTriangles,
+      sceneGpuReduced: gpuTrisAfter > 0 && gpuTrisAfter < gpuTrisBefore,
     };
   });
   assert.equal(modularResult.harborBody, 'static');
@@ -415,6 +451,9 @@ try {
   assert.ok(modularResult.hydratedTracks > 10);
   assert.equal(modularResult.allHydrated, true);
   assert.equal(modularResult.lifterVar, 'cargo-lifter');
+  assert.equal(modularResult.sceneVisible, 2);
+  assert.equal(modularResult.sceneReduced, true);
+  assert.equal(modularResult.sceneGpuReduced, true);
   assert.deepEqual(failures, []);
   if (!ciSmoke) {
     await Promise.all([
