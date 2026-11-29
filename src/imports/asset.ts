@@ -1,4 +1,5 @@
 import { Color, Group } from 'three';
+import '../capabilities/sand3d';
 import { refreshLegacyInstanceDimensions } from '../capabilities/measure-dimensions';
 import type { GLTFLoader as GltfLoaderClass } from 'three/addons/loaders/GLTFLoader.js';
 import { createAssetController, inspectAsset, type AssetController } from '../capabilities/runtime';

@@ -3,11 +3,10 @@ import type { ColorwayPresetSpec } from '../capabilities/schema';
 import { catalog, getModelParamSpecs, type Recipe } from '../data/recipe';
 import type { ImportedAsset, ImportEdits } from '../imports/asset';
 import {
-  colorwayLoadedImportPaintPatch, listLoadedImportPaintSlots, pickLoadedImportPaintSlot,
+  colorwayLoadedPaintPatch, listLoadedPaintSlots, pickLoadedPaintSlot, showLoadedModelPaint,
 } from '../imports/library';
 import { el, notify } from '../ui/dom';
 import { showAnimation, showPlayback, showProperties } from '../ui/inspector';
-import { showModelPaint } from '../ui/model-paint';
 import { showModelParams } from '../ui/model-params';
 import { showModelPartsProperties, showRiggedParts, stopPartPreviewAnimation } from '../ui/model-parts';
 import type { Viewport } from './viewport';
@@ -29,14 +28,14 @@ export function createInspectorBridge(host: WorkspaceBridge) {
 
   function setPickMode(on: boolean) {
     const imported = host.getImported();
-    pickMode = on && Boolean(imported && listLoadedImportPaintSlots(imported).length);
+    pickMode = on && Boolean(imported && listLoadedPaintSlots(imported).length);
     el('pickColor').setAttribute('aria-pressed', String(pickMode));
     host.stage.setPickHandler(
       pickMode
         ? ({ mesh, faceIndex, materialIndex }) => {
             const active = host.getImported();
             if (!active) return;
-            const slotId = pickLoadedImportPaintSlot(active.palette, mesh, faceIndex, materialIndex);
+            const slotId = pickLoadedPaintSlot(active.palette, mesh, faceIndex, materialIndex);
             if (!slotId) { notify('No editable paint slot on that surface.'); return; }
             const selector = document.querySelector<HTMLSelectElement>('#paintSlot');
             if (selector) {
@@ -68,7 +67,7 @@ export function createInspectorBridge(host: WorkspaceBridge) {
 
     const pickBtn = el<HTMLButtonElement>('pickColor');
     const imported = host.getImported();
-    const canPick = Boolean(imported && listLoadedImportPaintSlots(imported).length);
+    const canPick = Boolean(imported && listLoadedPaintSlots(imported).length);
     pickBtn.hidden = !canPick;
     if (!canPick && pickMode) setPickMode(false);
     pickBtn.setAttribute('aria-pressed', String(pickMode && canPick));
@@ -77,7 +76,7 @@ export function createInspectorBridge(host: WorkspaceBridge) {
   function applyPreset(preset: ColorwayPresetSpec) {
     const imported = host.getImported();
     if (!imported) return;
-    const paint = colorwayLoadedImportPaintPatch(imported.palette, preset, imported.edits.paint);
+    const paint = colorwayLoadedPaintPatch(imported.palette, preset, imported.edits.paint);
     host.setImportEdits({ ...imported.edits, paint });
   }
 
@@ -122,8 +121,8 @@ export function createInspectorBridge(host: WorkspaceBridge) {
     if (!imported) return;
     const selectedSlot = keepSlot ? document.querySelector<HTMLSelectElement>('#paintSlot')?.value : undefined;
     showProperties({ ...imported.edits, primary: imported.edits.tint }, host.edit);
-    showModelPaint(
-      listLoadedImportPaintSlots(imported),
+    showLoadedModelPaint(
+      listLoadedPaintSlots(imported),
       imported.edits.paint,
       paint => { host.edit({ paint }); },
       selectedSlot,

@@ -1,16 +1,26 @@
 import type { AssetCapabilities } from '../capabilities/schema';
+import type * as ModelPaintUi from '../ui/model-paint';
 import type * as ImportAsset from './asset';
 import type { ImportEdits, ImportedAsset, ImportSource } from './asset';
 import { publishImportChange } from './changes';
 
 type ImportAssetModule = typeof ImportAsset;
+type ModelPaintUiModule = typeof ModelPaintUi;
 let assetModule: ImportAssetModule | null = null;
+let paintUiModule: ModelPaintUiModule | null = null;
 let assetPromise: Promise<ImportAssetModule> | null = null;
 
 function loadAssetModule(): Promise<ImportAssetModule> {
-  assetPromise ??= import('./asset')
-    .then(mod => { assetModule = mod; return mod; })
-    .catch((error: unknown) => { assetPromise = null; throw error; });
+  assetPromise ??= Promise.all([import('./asset'), import('../ui/model-paint')])
+    .then(([mod, ui]) => {
+      assetModule = mod;
+      paintUiModule = ui;
+      return mod;
+    })
+    .catch((error: unknown) => {
+      assetPromise = null;
+      throw error;
+    });
   return assetPromise;
 }
 
@@ -29,25 +39,29 @@ export function applyLoadedImportEdits(asset: ImportedAsset, next: ImportEdits):
   assetModule.applyImportEdits(asset, next);
 }
 
-export function listLoadedImportPaintSlots(asset: ImportedAsset): ReturnType<ImportAssetModule['listPaintSlots']> {
+export function listLoadedPaintSlots(asset: ImportedAsset): ReturnType<ImportAssetModule['listPaintSlots']> {
   if (!assetModule) throw new Error('Import asset module is not loaded.');
   return assetModule.listPaintSlots(asset);
 }
 
-export function pickLoadedImportPaintSlot(
+export function pickLoadedPaintSlot(
   ...args: Parameters<ImportAssetModule['pickPaintSlot']>
 ): ReturnType<ImportAssetModule['pickPaintSlot']> {
   if (!assetModule) throw new Error('Import asset module is not loaded.');
   return assetModule.pickPaintSlot(...args);
 }
 
-export function colorwayLoadedImportPaintPatch(
+export function colorwayLoadedPaintPatch(
   ...args: Parameters<ImportAssetModule['colorwayPaintPatch']>
 ): ReturnType<ImportAssetModule['colorwayPaintPatch']> {
   if (!assetModule) throw new Error('Import asset module is not loaded.');
   return assetModule.colorwayPaintPatch(...args);
 }
 
+export function showLoadedModelPaint(...args: Parameters<ModelPaintUiModule['showModelPaint']>): void {
+  if (!paintUiModule) throw new Error('Import paint UI module is not loaded.');
+  paintUiModule.showModelPaint(...args);
+}
 export interface ImportEntry {
   id: string;
   name: string;

@@ -6,9 +6,13 @@ import { findOwnNodeByName, getLiveController, traverseOwnSubtree, type ExportPo
 import { axisTuple, parseAxisSpec, type RiggedPartSpec } from '../capabilities/rig-math';
 import { inspectAsset, isSynthesizedClip, synthesizeRigClips, type AssetController } from '../capabilities/runtime';
 import { readCapabilities, writeCapabilities } from '../capabilities/schema';
+import { buildAssetLodBundle } from '../scene/asset-lod';
+import { measureObjectGeometryStats } from '../scene/geometry-normalize';
 
 export interface ExportOptions {
   includePartClips?: boolean;
+  /** Compute and embed `extras.formFoundry.lods` tier budgets & SSE error metadata in the exported GLB manifest. */
+  includeLods?: boolean;
 }
 
 function isIdentityTransform(obj: Object3D): boolean {
@@ -333,6 +337,32 @@ export function cloneForExport(
         canonicalizeExportMirroredPivots(inner, child.capabilities.riggedParts, child.nodePrefix ?? '', exportTargets, false);
       }
     });
+  }
+  if (options?.includeLods) {
+    const lodBundle = buildAssetLodBundle(root, { includeShadowProxy: false, writeManifest: false });
+    // Metadata-only GLB export omits sibling LOD nodes; never publish unresolved node names.
+    capabilities.lods = lodBundle.specs.map(spec => {
+      const copy = { ...spec };
+      delete copy.node;
+      return copy;
+    });
+    lodBundle.dispose();
+  } else if (capabilities.lods?.length) {
+    const measured = measureObjectGeometryStats(root, { rootRelative: false });
+    const priorRadius = capabilities.lods[0]?.boundingRadius ?? 0;
+    const priorTris = capabilities.lods[0]?.triangles ?? -1;
+    const radiusDrifted = priorRadius > 1e-4 && Math.abs(measured.boundingSphere.radius - priorRadius) / priorRadius > 0.02;
+    const trisDrifted = priorTris >= 0 && measured.triangles !== priorTris;
+    if (radiusDrifted || trisDrifted) {
+      // Scale, visibility, or geometry edits invalidated cached LOD specs; drop stale metadata rather than exporting lies.
+      delete capabilities.lods;
+    } else {
+      capabilities.lods = capabilities.lods.map(spec => {
+        const copy = { ...spec };
+        if (copy.node && !root.getObjectByName(copy.node)) delete copy.node;
+        return copy;
+      });
+    }
   }
   writeCapabilities(root, capabilities);
   return {

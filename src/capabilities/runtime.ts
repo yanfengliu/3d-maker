@@ -10,7 +10,7 @@ import {
 } from './compose-tree';
 import { buildDecalMesh, buildNightOverlays, type DecalOverlay } from './overlays';
 import { axisTuple, buildClipPoseSchedule, propagateMimicValues, slideOffsetFactor } from './rig-math';
-import { readSand3dCapabilities } from './sand3d';
+import { readRegisteredSand3dCapabilities } from './sand3d-registry';
 import {
   readCapabilities,
   readEmbeddedDecals,
@@ -106,7 +106,7 @@ export function inspectAsset(root: T.Object3D, animations?: readonly T.Animation
     }
     return out;
   }
-  const sand3d = readSand3dCapabilities(root, { animations: sourceClips });
+  const sand3d = readRegisteredSand3dCapabilities(root, { animations: sourceClips });
   if (sand3d) {
     return {
       ...sand3d,

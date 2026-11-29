@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "entries": {
+    "bamboo-shishi-odoshi-basin@default": {
+      "template": "bamboo-shishi-odoshi-basin",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Carved mossy granite tsukubai basin with bamboo spout, seesawing shishi-odoshi clapper tube, and detachable wooden water ladle.",
+      "recipeHash": "sha256:c270b8b8e4a183c92c59da465e2c1bec1955985c60bae1a97f418b9d47d8d1bb",
+      "standardHash": "sha256:c3712d7fd82f5800cc92b2d42175d2b39ca1e3513745015e181959c813d6ecf7",
+      "hdHash": "sha256:7093e97829496087102c22aa16d1dd963195f6356b6906bc4320f7f37e0588c0",
+      "clips": [
+        "Shishi-Odoshi Tip"
+      ],
+      "riggedParts": [
+        "BambooClapper"
+      ],
+      "detachableParts": [
+        "WaterLadle"
+      ]
+    },
+    "brass-armillary-sundial@default": {
+      "template": "brass-armillary-sundial",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fluted limestone garden pedestal crowned with interlocking bronze celestial rings, rotating equatorial gnomon, and plinth plaque.",
+      "recipeHash": "sha256:5d8447a7892716d8a7a3cb7877e36fdaf0b1b91fc06e975ddc5976ba0696742d",
+      "standardHash": "sha256:23975a34e9283a2a2e8e1128aab4457f99f5c04b8b98faf2c29742123eb5e327",
+      "hdHash": "sha256:b5a817c473cfa286353dbe9370ac46618819de285a5dbc42b2bab09e457fd0e1",
+      "clips": [
+        "Celestial Sweep"
+      ],
+      "riggedParts": [
+        "EquatorialRing"
+      ],
+      "detachableParts": [
+        "PlinthPlaque"
+      ]
+    },
+    "carved-stone-birdbath@default": {
+      "template": "carved-stone-birdbath",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Scalloped limestone basin on fluted baluster and octagonal plinth with rippling water, perched bronze songbird, and mossy rim.",
+      "recipeHash": "sha256:dd20be26830a47bee74f563d0ab975757208f0e53c61773e4c5715953dce334d",
+      "standardHash": "sha256:4a84deadf7f312ce9dc73d81739ca12de1811082a2ad8070f24d8d3cf465067a",
+      "hdHash": "sha256:38c77a27fbf109f35d2e2d26f932ad61becfe90b07828962e87c1f1d826b0382",
+      "clips": [
+        "Birdbath Oasis"
+      ],
+      "riggedParts": [
+        "WaterRipples",
+        "PerchedBird"
+      ],
+      "detachableParts": [
+        "MossCluster"
+      ]
+    },
+    "classic-garden-gnome-statue@default": {
+      "template": "classic-garden-gnome-statue",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Matte painted ceramic gnome with pointed cap, beard, spade, bobbing lantern arm, and detachable spotted mushroom stool.",
+      "recipeHash": "sha256:c19370caca927978edd0e06839b8e81dbad64a506146a3ae80c03df89a4de4b5",
+      "standardHash": "sha256:81c1bb41af721526a9cfd426053d4eedd8c2639255e03d81299d47c9f35d04f4",
+      "hdHash": "sha256:9f66359eea56daf0f86d146aa93e82e076474cb3bf3d97cdb1e5183d4961801f",
+      "clips": [
+        "Lantern Bob"
+      ],
+      "riggedParts": [
+        "LanternArm"
+      ],
+      "detachableParts": [
+        "MushroomStool"
+      ]
+    },
+    "copper-garden-weathervane@default": {
+      "template": "copper-garden-weathervane",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Chamfered cedar post with iron N/S/E/W cardinal crossbars, rotating sculpted copper rooster arrow vane, and base planter collar.",
+      "recipeHash": "sha256:c60c213128f2e48c28c027844967d057b48d8320f28ce1e8b3491e2fc358c43a",
+      "standardHash": "sha256:8819ff7d6ea8f3fa64ad4fb08b68e9009bd3cbd7ade9b09229379b765115675a",
+      "hdHash": "sha256:bce785e4ee4ccf4a84e1fec1a70606b63053c7c8beadd19d85c93ae6634f0a99",
+      "clips": [
+        "Weathervane Turn"
+      ],
+      "riggedParts": [
+        "RoosterVane"
+      ],
+      "detachableParts": [
+        "PlanterCollar"
+      ]
+    },
+    "copper-garden-wind-chime@default": {
+      "template": "copper-garden-wind-chime",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved iron shepherd stand suspending striker disc, six swaying copper-and-bamboo chimes, wind catcher sail, and finial hook.",
+      "recipeHash": "sha256:1ae9dc4bbd372581261bc6b0b80f2d7c1545677879b322ec50e5ffc9a7c77985",
+      "standardHash": "sha256:90b011fb353ec6a17b7fb811a790c97ddb7f346740017e3ba1256d729ff6e504",
+      "hdHash": "sha256:1cd0a53ada46ca32cc3b366fc6dabc5a0be2625678229af2b359b6440421f76a",
+      "clips": [
+        "Chime Breeze"
+      ],
+      "riggedParts": [
+        "ChimeCluster"
+      ],
+      "detachableParts": [
+        "FinialHook"
+      ]
+    },
+    "cottage-post-birdhouse@default": {
+      "template": "cottage-post-birdhouse",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Turned cedar post birdhouse on stone footing with shingled multi-gable roof, perch dowel, hinged cleanout door, and predator guard.",
+      "recipeHash": "sha256:4492c1209e0121ce6730a79747287b65efd409befe0674c79fed934aa5bcec18",
+      "standardHash": "sha256:aa8b10b7d2cc6302935f4c9a69f8ed1a3eb0ad0187cd15dbb0fce5ec40da701d",
+      "hdHash": "sha256:b51a5268d3d99e2777617e8b0380b98d43af4bf31848886376dc6b6d932ba1f1",
+      "clips": [
+        "Cleanout Open"
+      ],
+      "riggedParts": [
+        "CleanoutDoor"
+      ],
+      "detachableParts": [
+        "PredatorGuard"
+      ]
+    },
+    "garden-box-tortoise@default": {
+      "template": "garden-box-tortoise",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Ornate tortoise with domed amber-scute shell, articulated nodding head, and four sturdy legs on a mossy plinth with clover sprig.",
+      "recipeHash": "sha256:bb588fe06902a6894fce9025219ecc3ad6b7b8ff4ab1825faab3a77497b8cf21",
+      "standardHash": "sha256:f815043a3f98ef2bcbbc5e9621fb4a286d25740ed6499aeeef87dd91766eb0c6",
+      "hdHash": "sha256:d60728657303a8ef918c5f544ef99a53b6ffe0d82ca4417554d2823f62622e47",
+      "clips": [
+        "Tortoise Nod"
+      ],
+      "riggedParts": [
+        "TortoiseHead"
+      ],
+      "detachableParts": [
+        "CloverSprig"
+      ]
+    },
+    "garden-hedgehog-forager@default": {
+      "template": "garden-hedgehog-forager",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Matte brown woodland hedgehog with layered quill ridges, snuffing hinged snout, grounded paws on mossy turf, and oak leaves.",
+      "recipeHash": "sha256:4d351aeb31788965ab86da22a5a8accbfa73f8421928c7faf37b87386283a73d",
+      "standardHash": "sha256:92b9ad532676f4977f274cccda0c5766d4138d9555839ee1fa4bc8e291f45592",
+      "hdHash": "sha256:d7a07a0a956e68a49e2b3ed2c0e549ef3a5f859dd17dc8459ec2feeb41a41d1c",
+      "clips": [
+        "Hedgehog Forage"
+      ],
+      "riggedParts": [
+        "HedgehogHead"
+      ],
+      "detachableParts": [
+        "OakLeaves"
+      ]
+    },
+    "garden-insect-bee-hotel@default": {
+      "template": "garden-insect-bee-hotel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Gabled cedar sanctuary on twin posts packed with bamboo reeds, pine-cone bays, drilled logs, hinged shutter, and roof crown.",
+      "recipeHash": "sha256:bddbc36d6aa8775880eba14d60b8fdb6e480be91c96e52cccdcf73c649ef7f96",
+      "standardHash": "sha256:0ea87adecf953003fea67a13fd68596ab4817ae575b3891c60e57ca8a6a4381f",
+      "hdHash": "sha256:9f4860606926347fde376fbd0fce732c690b47039f351402a612de3ff084cc4f",
+      "clips": [
+        "Shutter Inspection"
+      ],
+      "riggedParts": [
+        "InspectionShutter"
+      ],
+      "detachableParts": [
+        "RoofCrown"
+      ]
+    },
+    "garden-pond-frog-lilypad@default": {
+      "template": "garden-pond-frog-lilypad",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Sculpted green frog seated on a notched floating water-lily pad and stone base with bobbing head nod and blooming lotus flower.",
+      "recipeHash": "sha256:607a1af6c76d5d5aa7307e292810e984f6d01fd22a7b7c1aba34d7e8ea39e56d",
+      "standardHash": "sha256:098172283d301c39d34fdd648a720c0850086cbc94bb5a3fc00f66557a3bae73",
+      "hdHash": "sha256:188735f0fb0ce840b93058779573cc68ab9601219452f35b2836ac7ea0f2632f",
+      "clips": [
+        "Pond Croak"
+      ],
+      "riggedParts": [
+        "FrogHead"
+      ],
+      "detachableParts": [
+        "LotusFlower"
+      ]
+    },
+    "garden-robin-post-perch@default": {
+      "template": "garden-robin-post-perch",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Plump red-breasted robin perched on a weathered timber stake with cocking head, bobbing tail, and detachable climbing ivy wrap.",
+      "recipeHash": "sha256:cc2df0135165e45948a14ab8ebe2e4b147a79e564da5613ea10b797059911503",
+      "standardHash": "sha256:e19d47fabbe57ef83a3345babebe0ce8f22fc9605741287e9c217e69f6c74bd0",
+      "hdHash": "sha256:bec13bb8036780be10c4ca49fba8d9d4adea7d983539ceaa8581ff4b080a5073",
+      "clips": [
+        "Robin Alert"
+      ],
+      "riggedParts": [
+        "RobinHead",
+        "RobinTail"
+      ],
+      "detachableParts": [
+        "IvyVine"
+      ]
+    },
+    "gazing-globe-pedestal@default": {
+      "template": "gazing-globe-pedestal",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fluted limestone column holding a slowly rotating faceted cobalt-patina gazing sphere on a velvet ring with detachable scroll collar.",
+      "recipeHash": "sha256:bdb05b251250aa59c243a64df97aaf12007b6dcb533360f7f241586f4bf89195",
+      "standardHash": "sha256:b6df8a49d3868e5042bde20e4c583a18806cf4219a2831c9daf727e29259e647",
+      "hdHash": "sha256:2592feb8de18b28a68de0308b2f413e9766e64bb96d2c54e0b4ab9a6ca03d19e",
+      "clips": [
+        "Globe shimmer"
+      ],
+      "riggedParts": [
+        "GazingGlobe"
+      ],
+      "detachableParts": [
+        "ScrollCollar"
+      ]
+    },
+    "hanging-copper-bird-feeder@default": {
+      "template": "hanging-copper-bird-feeder",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Wrought-iron shepherd post suspending a swinging hexagonal cedar-and-copper gazebo feeder with hinged refill cap and seed tray.",
+      "recipeHash": "sha256:eef7d61f68b1c24ed15d64f8f935c64f9488bb2b3c899e8e83000cd9db883def",
+      "standardHash": "sha256:f09b58f191ef92ab3995a1170a95c699dc0e8b6ecc49f6401f86d4bcf512136e",
+      "hdHash": "sha256:177a46fb8991a097d5634cffe2f9a615b9383d2ab7d0b34b0088d822bfbdfc14",
+      "clips": [
+        "Feeder Breeze & Refill"
+      ],
+      "riggedParts": [
+        "FeederBody",
+        "RefillCap"
+      ],
+      "detachableParts": [
+        "SeedTray"
+      ]
+    },
+    "japanese-yukimi-lantern@default": {
+      "template": "japanese-yukimi-lantern",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Hexagonal snow-viewing granite lantern on three arched legs with glowing firebox panes, tilting umbrella cap, and moss crown.",
+      "recipeHash": "sha256:0af27a9560070fc02356da89714f67ec85f1c2b1ad056d3be61edc9dab34597d",
+      "standardHash": "sha256:946b9a44ef7a84aa9c5538a11bd5ebe9842784aacd13eeae9d92d3c6d20d2062",
+      "hdHash": "sha256:30c9a5b4ea5c409d5bc1f8e0505365346684a9950222f825b44659643894cc7e",
+      "clips": [
+        "Lantern Cap Tilt"
+      ],
+      "riggedParts": [
+        "LanternCap"
+      ],
+      "detachableParts": [
+        "MossCap"
+      ]
+    },
+    "langstroth-garden-beehive@default": {
+      "template": "langstroth-garden-beehive",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Stacked cedar brood and honey super boxes on a slatted stand with hinged copper gable lid, landing board, and detachable comb frame.",
+      "recipeHash": "sha256:a189baf7a3fb46a28bc58e3fe063ccb28061d7230278f6f43594452c460cd7a6",
+      "standardHash": "sha256:cd8ecd4ac8a6281370a3386fdd3717432bbe55159c15124ade1fb417c0267139",
+      "hdHash": "sha256:af0b08772248b6ef8cc8e3e8954961baa6e898277030c24cb8bb27ba5f617756",
+      "clips": [
+        "Hive Inspection"
+      ],
+      "riggedParts": [
+        "RoofLid"
+      ],
+      "detachableParts": [
+        "HoneyFrame"
+      ]
+    },
+    "monarch-butterfly-feeder@default": {
+      "template": "monarch-butterfly-feeder",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Sculpted garden stake with glazed ceramic nectar dish, fluttering hinged-wing monarch butterfly, and detachable citrus skewer.",
+      "recipeHash": "sha256:6b2326770548e0a7f73f24f0015e07fe7239493dfebedebadae42f7865d41459",
+      "standardHash": "sha256:01333aeaffcc8a9a7e1981060619436cc20d73f2c3f89e1254b66eccbfb3eb13",
+      "hdHash": "sha256:1bb39e879a207ca935363b039ea5a4e5c8e021faf54978082ab4dc7f43756a6b",
+      "clips": [
+        "Monarch Flutter"
+      ],
+      "riggedParts": [
+        "LeftWing",
+        "RightWing"
+      ],
+      "detachableParts": [
+        "FruitSpike"
+      ]
+    },
+    "tiered-rock-garden-cascade@default": {
+      "template": "tiered-rock-garden-cascade",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Stacked moss-capped granite ledges pouring into a pebble catch pool with rotating water ripples and detachable fern cluster.",
+      "recipeHash": "sha256:87731c1f0ad2202af3a00389cb3acdf2f18ce13d4d01183b9cf7d19a34604c8b",
+      "standardHash": "sha256:c14eed9f3f8372518e0e86bc8a5f9911da3c57dd4a5b6068daaee74cf24d200d",
+      "hdHash": "sha256:317d24df041f9eb77f60916f7c0bcafa52abcca5cd6536955b5fafe775abf7ac",
+      "clips": [
+        "Cascade Flow"
+      ],
+      "riggedParts": [
+        "WaterRipples"
+      ],
+      "detachableParts": [
+        "FernCluster"
+      ]
+    },
+    "wall-lion-water-spitter@default": {
+      "template": "wall-lion-water-spitter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Freestanding sandstone garden stele with bronze lion-medallion spout pouring into a scalloped basin with splash crown and coping finial.",
+      "recipeHash": "sha256:c00359e1df8b858901f8d735257bf966c3e833ca6e86aa37b22618906e765128",
+      "standardHash": "sha256:6ef281c8cac60c357551738a3ee9c6d8cce8877bc64f99655135034c8cc7f1dd",
+      "hdHash": "sha256:fe7aecc577baa800c9d3d06d74c9221d6ba10b51bcedffc8c44e4bd0c4e4687c",
+      "clips": [
+        "Fountain Splash"
+      ],
+      "riggedParts": [
+        "SplashCrown"
+      ],
+      "detachableParts": [
+        "FinialCoping"
+      ]
+    },
+    "wooden-garden-duck-decoy@default": {
+      "template": "wooden-garden-duck-decoy",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Painted pond mallard resting on a mossy shore stone with emerald head, bobbing head, fanning tail, and detachable cattail reed tuft.",
+      "recipeHash": "sha256:306933d6f2edb6b51e6cdbf0352e31ab202552e8a6a909308495a75edba9dff3",
+      "standardHash": "sha256:8851d4155d6c822f49026c9e2a3f08e20379599b90591cdafdcb28f8c296400e",
+      "hdHash": "sha256:40f8550baecdb0a099b83998093360e64e83969d53fe4868f158c251a21a87b9",
+      "clips": [
+        "Mallard Rest"
+      ],
+      "riggedParts": [
+        "DuckHead",
+        "DuckTail"
+      ],
+      "detachableParts": [
+        "CattailTuft"
+      ]
+    }
+  },
+  "repairs": [
+    {
+      "key": "garden-hedgehog-forager@default",
+      "date": "2026-11-29",
+      "reason": "Wrap staggered back-swept quills down flanks and rump and keep oak leaves on turf disc",
+      "fromRecipeHash": "sha256:4d351aeb31788965ab86da22a5a8accbfa73f8421928c7faf37b87386283a73d",
+      "toRecipeHash": "sha256:4d351aeb31788965ab86da22a5a8accbfa73f8421928c7faf37b87386283a73d",
+      "fromStandardHash": "sha256:b155c22a787b52a271e498a703fd3a12ed7878488671a3eb0c042686249db843",
+      "toStandardHash": "sha256:92b9ad532676f4977f274cccda0c5766d4138d9555839ee1fa4bc8e291f45592",
+      "fromHdHash": "sha256:b1f1273c152fc3a2b427fb6079829fe8fc0734664ecca9a3b37ade5d1014e5ce",
+      "toHdHash": "sha256:d7a07a0a956e68a49e2b3ed2c0e549ef3a5f859dd17dc8459ec2feeb41a41d1c"
+    },
+    {
+      "key": "wooden-garden-duck-decoy@default",
+      "date": "2026-11-29",
+      "reason": "Contour flush wing speculum patch, pull cattail tuft inside stone rim, curve neck and seat tail",
+      "fromRecipeHash": "sha256:306933d6f2edb6b51e6cdbf0352e31ab202552e8a6a909308495a75edba9dff3",
+      "toRecipeHash": "sha256:306933d6f2edb6b51e6cdbf0352e31ab202552e8a6a909308495a75edba9dff3",
+      "fromStandardHash": "sha256:90216877883e809076a24c449ee307e466115cb4e08fc78243ccf2609b30a62e",
+      "toStandardHash": "sha256:8851d4155d6c822f49026c9e2a3f08e20379599b90591cdafdcb28f8c296400e",
+      "fromHdHash": "sha256:f90ae864d17adf11c0398856edc21553fd32c7d1d0529e79c1497c4419146ae4",
+      "toHdHash": "sha256:40f8550baecdb0a099b83998093360e64e83969d53fe4868f158c251a21a87b9"
+    }
+  ]
+}

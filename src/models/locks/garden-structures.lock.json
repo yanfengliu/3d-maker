@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "entries": {
+    "arched-garden-footbridge@default": {
+      "template": "arched-garden-footbridge",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Humped cedar garden footbridge on stone abutments with mortised handrails, swaying side lanterns, and bronze finials.",
+      "recipeHash": "sha256:88e197914cc6bea35b27c12ad95486c20e86b448fc859f3ba951454586f3a001",
+      "standardHash": "sha256:e11ba5209069627b251e888c8910ddc894fea428a6f271ce4aa0c41c5e7b24cb",
+      "hdHash": "sha256:245b3d21ce9abe7895b03af667f05b83fc2a98891bee94829d4853f1e4fd634a",
+      "clips": [
+        "Lantern Breeze"
+      ],
+      "riggedParts": [
+        "FrontLantern",
+        "RearLantern"
+      ],
+      "detachableParts": [
+        "PostFinials"
+      ]
+    },
+    "arched-rose-arbor@default": {
+      "template": "arched-rose-arbor",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved cedar rose arbor with diamond-lattice cheeks, built-in benches, swaying vines, and detachable welcome plaque.",
+      "recipeHash": "sha256:9fd1061cf4dc80a4b52163fb96e56c48856c42b8831588b547a0bf0259a977c0",
+      "standardHash": "sha256:1e81903afd82371e6b21a365adb05b8886887ba013db82497bd97e72190efb36",
+      "hdHash": "sha256:6ca6abe97926ad6d5719eb901c0d04164cb5f09b4f90d5af60385867ee9261cc",
+      "clips": [
+        "Rose Breeze Sway"
+      ],
+      "riggedParts": [
+        "RoseVineCanopy"
+      ],
+      "detachableParts": [
+        "WelcomePlaque"
+      ]
+    },
+    "bamboo-garden-fence@default": {
+      "template": "bamboo-garden-fence",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Lashed Kenninji bamboo fence on stone footers with horizontal cross-poles, swinging wicket door, and hemp ties.",
+      "recipeHash": "sha256:c970d63a71a29ddd42d7fb8c830be9056e0a0dc57bc6332aa8652b0742f09796",
+      "standardHash": "sha256:f40ce4b08e1402cad6cff327c0dd4c877cdc8dab0de7d447d5f8d856fb3f9b02",
+      "hdHash": "sha256:c9240eb69eceea15833ce3509c837d3e3d0d364f17b739b4a044c05167481de2",
+      "clips": [
+        "Open Bamboo Wicket"
+      ],
+      "riggedParts": [
+        "WicketDoor"
+      ],
+      "detachableParts": [
+        "HempTies"
+      ]
+    },
+    "circular-moon-gate-wall@default": {
+      "template": "circular-moon-gate-wall",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Lime-stucco and stone garden wall pierced by a circular moon portal with tiled coping, swaying bamboo, and wall lantern.",
+      "recipeHash": "sha256:8ccdf909ede1189b70d254b3553f4d1db3a0f82a3f016c777e115cfd02f2d545",
+      "standardHash": "sha256:77c3cbf586494c56b05dc93148540ff573356e7a45604908321edc70f2bf6bca",
+      "hdHash": "sha256:8f78aaf3096ac3ac3ba794dcf894030311184cc78ebc5e3dce79f367efdf5610",
+      "clips": [
+        "Bamboo Wind Sway"
+      ],
+      "riggedParts": [
+        "BambooAccent"
+      ],
+      "detachableParts": [
+        "WallLantern"
+      ]
+    },
+    "cold-frame-propagator@default": {
+      "template": "cold-frame-propagator",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Sloped cedar propagation frame with twin hinged glazed sash lids, seedling flats, and detachable thermometer strip.",
+      "recipeHash": "sha256:1424b4d2f8b0cab1440eaefa5fea7ffa3fee1e8ed4ce6e794eb6badf59150821",
+      "standardHash": "sha256:a58ded5fa6f537db0021d7252d76e462818c41bb9c50942cc9f6386617a2cc8b",
+      "hdHash": "sha256:fd4e46488654c3dc5ae3ffb8a80d5734b3a74d550f5b60ad29fc7f6188c4ce0e",
+      "clips": [
+        "Vent Cold Frame"
+      ],
+      "riggedParts": [
+        "LeftSashLid",
+        "RightSashLid"
+      ],
+      "detachableParts": [
+        "ThermometerStrip"
+      ]
+    },
+    "dry-stone-garden-wall@default": {
+      "template": "dry-stone-garden-wall",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Coursed fieldstone L-corner garden wall with flat coping stones, pivoting iron lantern bracket, and terracotta pots.",
+      "recipeHash": "sha256:c5f5c84c44006144a0d20fb6b2aca9b70dd3fb1646d8e7fcdfade409f3403135",
+      "standardHash": "sha256:50dc8eaa5fa45f3ea89c071d437e8aa6d597024d741b3fbe141db9524d496f84",
+      "hdHash": "sha256:ab5ece92a19960a62901d666e32ecbcb660a81172a4e7d9210f94b788d4d9846",
+      "clips": [
+        "Swing Wall Lantern"
+      ],
+      "riggedParts": [
+        "WallLanternBracket"
+      ],
+      "detachableParts": [
+        "TerracottaPots"
+      ]
+    },
+    "garden-compost-bay-enclosure@default": {
+      "template": "garden-compost-bay-enclosure",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-compartment slatted cedar compost station with sliding front drop-slat, hinged rain lid, and temperature dial.",
+      "recipeHash": "sha256:cabf7d54aa31001e120b4c21c92248f66ae4889241a1140347c8778823796820",
+      "standardHash": "sha256:a16b3971b3fab84c00851b240fcc009eb6f8671237dd8e70f7973dc022a7b825",
+      "hdHash": "sha256:312e7556ec43704aecddaf5dc53893f67ad643491062992e61d4718cc22799d4",
+      "clips": [
+        "Turn & Check Compost"
+      ],
+      "riggedParts": [
+        "FrontDropSlat",
+        "RainLid"
+      ],
+      "detachableParts": [
+        "TemperatureProbe"
+      ]
+    },
+    "garden-flagstone-steps@default": {
+      "template": "garden-flagstone-steps",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tiered dry-laid flagstone garden stairs flanked by curb boulders with embedded bronze step lantern and thyme tufts.",
+      "recipeHash": "sha256:436c10aba2f990ab6cca55751095e74d0e5350ccc454cac8e6606717b80b3e3c",
+      "standardHash": "sha256:6554b149fb8747f75fce75888a6685d987a04f1901ec8b44b7a9ded3c1aedf85",
+      "hdHash": "sha256:eed4a124b6d1063fc47f32042f0043b6ad670adc138f4b139bcf2f1e2eb6d336",
+      "clips": [
+        "Tilt Lantern Hood"
+      ],
+      "riggedParts": [
+        "LanternHood"
+      ],
+      "detachableParts": [
+        "BorderThyme"
+      ]
+    },
+    "garden-lath-shade-house@default": {
+      "template": "garden-lath-shade-house",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Airy slatted cedar shade house for ferns with pitched lath roof, swinging batten door, and bench plant flats.",
+      "recipeHash": "sha256:172b5f8c946e07f253fdc017897380060ccb7c86c5f6a832c32d6749400ffc59",
+      "standardHash": "sha256:aa3c1bf974e44c1414eb9f56f9a32641180a5e55ded45ed4afa3d70ae36b21b1",
+      "hdHash": "sha256:aaae9435a421eaefdb1d69f5c84eb2f9f644ad84ff491c6f76cfddd5e1ec74e2",
+      "clips": [
+        "Open Shade House Door"
+      ],
+      "riggedParts": [
+        "BattenDoor"
+      ],
+      "detachableParts": [
+        "PlantFlats"
+      ]
+    },
+    "garden-pergola-archway@default": {
+      "template": "garden-pergola-archway",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Four-post stone-footed sun pergola with notched rafters, pivoting louvered sunshade slats, and hanging planter hooks.",
+      "recipeHash": "sha256:a7260492741ccc654d16c806786c035236127000cde175da4e51a830f59ca616",
+      "standardHash": "sha256:1d7705ec25dc14599eabb1ef83e1e6a6b26a5b72a1ad64a7595d04f0ef4bc0be",
+      "hdHash": "sha256:9a2afbb37e1ea4f4eca75388879324e1b5a69cdab31e9e571b7e9c03ae48e34e",
+      "clips": [
+        "Adjust Sunshade"
+      ],
+      "riggedParts": [
+        "SunshadeLouvers"
+      ],
+      "detachableParts": [
+        "PlanterHooks"
+      ]
+    },
+    "garden-potting-shed@default": {
+      "template": "garden-potting-shed",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Board-and-batten cedar potting shed on stone piers with Dutch half-door, tilting casement window, and tool rack.",
+      "recipeHash": "sha256:42ae0aaa7a8cdcb1f7e873b0507991cce388bff1cb92fb7a6dc99a13bc04cc90",
+      "standardHash": "sha256:ceba7833d06952f9f83b06e10b3f8986e187f15668c8bf6ac23eb93a9e8d9335",
+      "hdHash": "sha256:2fb54af05e67dd1e3106dc20fd6ce5afbf2a2bb8f2b313c556c1af319a985927",
+      "clips": [
+        "Air Out Shed",
+        "Open Full Door"
+      ],
+      "riggedParts": [
+        "DutchDoorTop",
+        "DutchDoorBottom",
+        "CasementWindow"
+      ],
+      "detachableParts": [
+        "WallToolRack"
+      ]
+    },
+    "glass-cloche-bell-jar@default": {
+      "template": "glass-cloche-bell-jar",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Victorian hexagonal iron-and-glass plant cloche over a soil mound and seedling with hinged vent dome and brass ring.",
+      "recipeHash": "sha256:50cc4c985fde35e4439d8714693ff7ca0e70418e364facd10a30a6284b4ac641",
+      "standardHash": "sha256:77e44362b412f9a4270b39dd00f0dd082b35ea072f629e3caf72175afd3bcab8",
+      "hdHash": "sha256:8820d2187e58215e52f2142eae079b567394ccb1e73016c605cc90934b6f1fb5",
+      "clips": [
+        "Vent Cloche Dome"
+      ],
+      "riggedParts": [
+        "TopVentDome"
+      ],
+      "detachableParts": [
+        "BrassLiftRing"
+      ]
+    },
+    "iron-gazebo-birdcage-arch@default": {
+      "template": "iron-gazebo-birdcage-arch",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Domed wirework-ribbed iron garden temple on octagonal stone steps with rotating leaf finial and hanging vine wreaths.",
+      "recipeHash": "sha256:489c9a85bc8bfc6fdc6d7d814bb6d9af959dc3632a537c1421465f1261736ae7",
+      "standardHash": "sha256:c49b52b0764057fd1e4c55e0ff84602519e37c37b70dcdc3cd498de800a5eff0",
+      "hdHash": "sha256:e9c5dd1c20fb383be8d6ee9529f65fbb1ea756abb85e04cbe374372bd7b54736",
+      "clips": [
+        "Spin Leaf Finial"
+      ],
+      "riggedParts": [
+        "LeafFinial"
+      ],
+      "detachableParts": [
+        "VineWreaths"
+      ]
+    },
+    "lattice-privacy-screen@default": {
+      "template": "lattice-privacy-screen",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-panel folding diamond-lattice cedar privacy screen on weighted planter feet with detachable ivy garlands.",
+      "recipeHash": "sha256:ab3a8e1fc512d9342510a4e503da3cdd9f7fb13012ae745eb9dbb64df2ed5aaf",
+      "standardHash": "sha256:475599f6e524d58b8f4ba84811ca88e8585477bf496d8e0f06b87c151364c125",
+      "hdHash": "sha256:f4e5da1cfd821afd52f665b4715bcca0a69cbc5a07ec1f609256543f20d13d51",
+      "clips": [
+        "Fold Trellis Wings"
+      ],
+      "riggedParts": [
+        "LeftWingPanel",
+        "RightWingPanel"
+      ],
+      "detachableParts": [
+        "IvyGarlands"
+      ]
+    },
+    "mini-lean-to-greenhouse@default": {
+      "template": "mini-lean-to-greenhouse",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact cedar-and-glass lean-to cabinet with twin swinging doors, tilting roof vent sash, shelves, and herb tray.",
+      "recipeHash": "sha256:3bfa2011652bc57e23c601c26297a938667dab6a1c4cf96ae846bfc8a233aafa",
+      "standardHash": "sha256:dc822d471e6997ad32a9b710a0cf113d1a933caf02e9a430793e6d690a59a5ee",
+      "hdHash": "sha256:e8dd288cbf4fb6bfd58324fb3dfaff549d7156c59ba187e5fdd0ec473247552a",
+      "clips": [
+        "Tend Mini Greenhouse"
+      ],
+      "riggedParts": [
+        "LeftGlassDoor",
+        "RightGlassDoor",
+        "RoofVentSash"
+      ],
+      "detachableParts": [
+        "HerbTray"
+      ]
+    },
+    "octagonal-garden-gazebo@default": {
+      "template": "octagonal-garden-gazebo",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Octagonal cedar gazebo on stepped stone plinth with lattice spandrels, shingled cupola, weathervane, and hanging lantern.",
+      "recipeHash": "sha256:b9a95fc4df95ddcb88ba3b8f54b7daac799bc05c09f0e373ebf3b47872a5064e",
+      "standardHash": "sha256:acf1be6d8208cb167801574395a25c57aa371e2896fe479507cb0999ca2727df",
+      "hdHash": "sha256:23be3c98c3b2cd2e8c52d35b4b03c69eefd196879ad1a3034d431b5e8f15a896",
+      "clips": [
+        "Breeze Weathervane"
+      ],
+      "riggedParts": [
+        "Weathervane"
+      ],
+      "detachableParts": [
+        "HangingLantern"
+      ]
+    },
+    "raised-deck-planter-corner@default": {
+      "template": "raised-deck-planter-corner",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cedar garden deck corner with L-shaped bench, corner planter box, hinged storage seat lid, and outdoor cushions.",
+      "recipeHash": "sha256:02fe99b5703664a0484c4337d4ef78350606e87477767f1e59f8226594cc4fde",
+      "standardHash": "sha256:54491f5f59315a94a5d60c998a03975d45596d11852a010587ee02ec9c9f6320",
+      "hdHash": "sha256:28539ad5dfc090dd035ba35d7b4f02d2d529e032e41f8a4b5cef3efa7f6f75ea",
+      "clips": [
+        "Open Bench Storage"
+      ],
+      "riggedParts": [
+        "StorageSeatLid"
+      ],
+      "detachableParts": [
+        "FloorCushions"
+      ]
+    },
+    "stone-garden-pillar-lamp@default": {
+      "template": "stone-garden-pillar-lamp",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Chamfered limestone entry pier with stepped cornice, bronze lantern with hinged glass door, and bronze number plaque.",
+      "recipeHash": "sha256:90a723a56a5880031781622c631df40527ead039297dcf278372f22f1d32fd51",
+      "standardHash": "sha256:4921a706225a70bb8d2eb0b0e371cb094329165acae7e359c3fdb436854d6635",
+      "hdHash": "sha256:a4ddc346b02246c632ff2a2580a5f8e2d5b129cf78beddf7377c83645b145dc5",
+      "clips": [
+        "Open Lantern Door"
+      ],
+      "riggedParts": [
+        "LanternDoor"
+      ],
+      "detachableParts": [
+        "NumberPlaque"
+      ]
+    },
+    "white-picket-garden-gate@default": {
+      "template": "white-picket-garden-gate",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cottage picket fence flanks framing an arched timber header, swinging latched gate, and detachable copper post caps.",
+      "recipeHash": "sha256:44fe725f038999a5eb10719765022e88fe73dfd824c9480466420475bedb0a14",
+      "standardHash": "sha256:94b95597663f78e9255ec865ddfc0f3a8988db36be11d09cb34dd955bcc54e23",
+      "hdHash": "sha256:b56de523d256c0a199788c36b617ad575aae74fcd80fc28da1610067e7f19438",
+      "clips": [
+        "Swing Garden Gate"
+      ],
+      "riggedParts": [
+        "GardenGate"
+      ],
+      "detachableParts": [
+        "CopperPostCaps"
+      ]
+    },
+    "wrought-iron-garden-gate@default": {
+      "template": "wrought-iron-garden-gate",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Limestone entry piers framing twin swinging scrolled wrought-iron gate leaves, lock box, and detachable pier urns.",
+      "recipeHash": "sha256:d9e2f88870d863a89ece63132c267b565930e2f6b4614e279dd5e5d1a2263763",
+      "standardHash": "sha256:4440a681b4904a21b6e1bc0bf616ba18a5a9669a3539d4d1cb32dff21a49abf2",
+      "hdHash": "sha256:6f2c8369285fa97ff3d559dc72dc6cd25580f46b3fc13fe4cc7795ba76f649e0",
+      "clips": [
+        "Open Estate Gate"
+      ],
+      "riggedParts": [
+        "LeftGateLeaf",
+        "RightGateLeaf"
+      ],
+      "detachableParts": [
+        "PierStoneUrns"
+      ]
+    }
+  },
+  "repairs": []
+}

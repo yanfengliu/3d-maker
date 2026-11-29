@@ -1,7 +1,24 @@
-import type { AnimationClip, Object3D } from 'three';
+import { SkinnedMesh, type AnimationClip, type Bone, type Object3D } from 'three';
 import type * as HydrateModule from './hydrate';
 import type { MotionPack } from './pack-format';
-import { characterRig } from './rig';
+
+const CORE_RIG_BONES = ['Hips', 'Spine', 'Head', 'LeftUpLeg', 'RightUpLeg'] as const;
+
+/** Lightweight humanoid-rig detector that avoids pulling `rig.ts` into the non-character startup bundle. */
+function hasHumanoidSkeleton(root: Object3D): boolean {
+  const bones = new Map<string, Bone>();
+  const state = { ambiguous: false };
+  root.traverse(node => {
+    if (!(node instanceof SkinnedMesh)) return;
+    for (const bone of node.skeleton.bones) {
+      const name = typeof bone.userData.name === 'string' ? bone.userData.name : bone.name;
+      if (bones.has(name) && bones.get(name) !== bone) state.ambiguous = true;
+      bones.set(name, bone);
+    }
+  });
+  if (state.ambiguous) return false;
+  return CORE_RIG_BONES.every(name => bones.has(name));
+}
 
 export interface LoadedMotionRuntime {
   readonly pack: MotionPack;
@@ -70,7 +87,7 @@ export function attachCharacterAnimations(
   onLoaded?: () => void,
   onError?: (error: unknown) => void,
 ): boolean {
-  if (!characterRig(model)) return false;
+  if (!hasHumanoidSkeleton(model)) return false;
   if (loadedRuntime) {
     const before = model.animations.length;
     loadedRuntime.hydrate.attachLazyMotionPack(model, loadedRuntime.pack);
@@ -91,7 +108,7 @@ export function attachCharacterAnimations(
 
 /** Ensure all character clips are attached and fully hydrated before GLB export or inspection. */
 export async function ensureCharacterAnimations<T extends Object3D>(model: T): Promise<T> {
-  if (!characterRig(model)) return model;
+  if (!hasHumanoidSkeleton(model)) return model;
   const runtime = loadedRuntime ?? (await loadCharacterAnimations());
   runtime.hydrate.attachLazyMotionPack(model, runtime.pack);
   return runtime.hydrate.hydrateAllCharacterClips(model);
