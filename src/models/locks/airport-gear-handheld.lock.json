@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "entries": {
+    "airline-captain-cap@default": {
+      "template": "airline-captain-cap",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Classic peaked airline pilot uniform officer cap on a display block with braided gold visor band, laurel bill trim, and pivoting winged crest badge.",
+      "recipeHash": "sha256:bb08368e2935abbc528f6dc23dcb6ad8fefed2037f7731e83276ec2a895a6908",
+      "standardHash": "sha256:daf53adae3cf64efea0dcf627e01a151b9b88511abbeb1783c7554592b1c9173",
+      "hdHash": "sha256:693f22c6fd4034fd1a70a5855e1e46a6db9c6fdf13dcfaaf20c2161b333510b8",
+      "clips": [
+        "Salute cap crest"
+      ],
+      "riggedParts": [
+        "CapBadge"
+      ],
+      "detachableParts": []
+    },
+    "airport-cafe-coffee-tray@default": {
+      "template": "airport-cafe-coffee-tray",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Molded 4-cup concourse takeaway coffee carrier loaded with sleeved lidded travel cups, wooden stirrers, detachable pastry bag, and pivoting cup lid.",
+      "recipeHash": "sha256:fa1022c5622ef007a787d907fe4dfb573f43daa64e15f24736aff6776f8f3d0d",
+      "standardHash": "sha256:fbc1d38e24366afeb8c19d50ab0b967f27e0eefdbcc6b9ca62d5f3ad6b31f946",
+      "hdHash": "sha256:46c29b09cbf35b125552263f6a1e646a916cb72db9314e995e2346d23665e125",
+      "clips": [
+        "Flip coffee cup lid"
+      ],
+      "riggedParts": [
+        "CupLid"
+      ],
+      "detachableParts": [
+        "PastryBag"
+      ]
+    },
+    "aviation-headset-rig@default": {
+      "template": "aviation-headset-rig",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Noise-canceling pilot and ground-crew dual-earcup aviation headset on a flight stand with padded arch, detachable coiled cable, and pivoting mic boom.",
+      "recipeHash": "sha256:a818ec73930f4793ee497912d374b8c01e6af7a4f8ad346332eadb9be707e02b",
+      "standardHash": "sha256:8d9005bc728548270d5a6370fe36388d612c3b2fa46acf411bee908c94c8f729",
+      "hdHash": "sha256:ffcc1964f336395468ab977018f03f058b16b396881c43a9068974dd02b1b642",
+      "clips": [
+        "Swing aviation mic boom"
+      ],
+      "riggedParts": [
+        "MicBoom"
+      ],
+      "detachableParts": [
+        "CoiledCable"
+      ]
+    },
+    "baggage-scale-handheld@default": {
+      "template": "baggage-scale-handheld",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact traveler digital luggage hanging scale suspended on a display stand with ergonomic T-grip, backlit LCD readout, nylon strap, and pivoting hook.",
+      "recipeHash": "sha256:2accb549e33417e7eaad4ea73056699d406fedb2ed57c9646317894809746075",
+      "standardHash": "sha256:4207e5793d1b434c07ae57226cb6f4559b5837cdef3bc6435bc6b3e3351605af",
+      "hdHash": "sha256:d40d0225b805c2906da9477f1a0fbce6c8ed086e92ee1f625ca5b27811978792",
+      "clips": [
+        "Sway luggage hook"
+      ],
+      "riggedParts": [
+        "BagHook"
+      ],
+      "detachableParts": []
+    },
+    "boarding-pass-scanner@default": {
+      "template": "boarding-pass-scanner",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Ergonomic gate handheld barcode and QR ticket scanner in a charging dock with protective bumper snout, optical window, and pivoting scan trigger.",
+      "recipeHash": "sha256:62e3d70bd68a0ebade407646c040506cf3b863697f1597fc58d79d8c36d90062",
+      "standardHash": "sha256:cb9ca6f95a3d1c77c6cf6e17ce3e93322c0013f0eb278f9045d6db849a5d7db1",
+      "hdHash": "sha256:deeb2fcdf5027a41bc70bb920d80987ba0932a0cbdd5d983dd8dc882657ee91f",
+      "clips": [
+        "Squeeze scan trigger"
+      ],
+      "riggedParts": [
+        "ScanTrigger"
+      ],
+      "detachableParts": []
+    },
+    "customs-passport-reader@default": {
+      "template": "customs-passport-reader",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Desktop biometric passport and e-ID optical swipe scanner with recessed glass platen, detachable e-passport booklet, status bar, and hinged scan cover.",
+      "recipeHash": "sha256:9213a4d5998542bbc399e2c434785adc1ff045bf4577ac0345a9ae4a55a2fd6e",
+      "standardHash": "sha256:b835f25aabeeed09c9ae7c512c9b96e55bd2a23fd30427b40e4ae9b7349761fb",
+      "hdHash": "sha256:26ee00b5bd82edbca04efedc8609e34280cba5f8094ca6a91df6ba83a3fe932c",
+      "clips": [
+        "Open passport hood"
+      ],
+      "riggedParts": [
+        "ScanCover"
+      ],
+      "detachableParts": [
+        "PassportBook"
+      ]
+    },
+    "duty-free-shopping-bag@default": {
+      "template": "duty-free-shopping-bag",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Crisp tamper-evident duty-free boutique carry tote with braided cord handles, security ribbon seal, detachable gift box, and pivoting front handle.",
+      "recipeHash": "sha256:6ae83dcf85dc33c2f28e2d5920cc5a08b87e88ea4feb5fd4bddeeffc447b3412",
+      "standardHash": "sha256:63683939735a33a2ee5f07707db5efdfd636d27b3bcd6312a36519f38cc7f50f",
+      "hdHash": "sha256:08739e9fb05c45ed521b03a42030f2eb76e94baff4b984f399b402f6499e1a28",
+      "clips": [
+        "Swing tote handle"
+      ],
+      "riggedParts": [
+        "BagHandle"
+      ],
+      "detachableParts": [
+        "GiftBox"
+      ]
+    },
+    "extendable-window-squeegee@default": {
+      "template": "extendable-window-squeegee",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Telescoping aluminum terminal glass-washer pole in a floor stand with sliding inner shaft, twin rubber squeegee blade, and microfiber scrubber bar.",
+      "recipeHash": "sha256:28c2513204c56f51385362fcbcd6d3fc7b7aadfb414ba84d04c7e58c7c6ac4b5",
+      "standardHash": "sha256:cefb00d5f50329e4989770848a596b31de8e3ca1eb25554f6e45c3eefbc89e18",
+      "hdHash": "sha256:4c36d974c8af88d55265d15dbc3dcd63c1548781d7fb6214849489aae0344fb1",
+      "clips": [
+        "Extend squeegee pole"
+      ],
+      "riggedParts": [
+        "PoleSlide"
+      ],
+      "detachableParts": []
+    },
+    "flight-crew-clipboard@default": {
+      "template": "flight-crew-clipboard",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Brushed-aluminum airline storage clipboard angled on an ops stand with flight manifest sheets, detachable crew pen, storage tray, and pivoting clip.",
+      "recipeHash": "sha256:7bfe86211ba8b9952f0454ec54947c63565df7af8082c801fe445e3f455ebe85",
+      "standardHash": "sha256:4d7ecb3b2f730615b720eaba6ea3b3fffd3e1a877db195ba710879d57fb8f441",
+      "hdHash": "sha256:d4329c8143e5dff8fc8d5e73c2442aaed59d853de54ba107dc2dfeab0381718e",
+      "clips": [
+        "Lift manifest clip"
+      ],
+      "riggedParts": [
+        "PaperClip"
+      ],
+      "detachableParts": [
+        "CrewPen"
+      ]
+    },
+    "hi-vis-ramp-safety-vest@default": {
+      "template": "hi-vis-ramp-safety-vest",
+      "variation": "default",
+      "label": "Default",
+      "situation": "High-visibility lime and orange tarmac reflective safety vest on a torso stand with twin silver chest stripes, detachable radio clip, and hinged zip flap.",
+      "recipeHash": "sha256:064d5f2f5cec6ffb2684e4b4ed1fc09614e61c7bc1a8221a2c2dcd992d5c7fef",
+      "standardHash": "sha256:f0ecaa9ee39b98ab8608b3a5ca625ed5e7d5f443599eef12865e9b69781b2879",
+      "hdHash": "sha256:fd103b74ee8c487ccc905311ae3d8e41a847286ea634cefe4ec26f243d87cf8c",
+      "clips": [
+        "Open vest zip flap"
+      ],
+      "riggedParts": [
+        "FrontZipFlap"
+      ],
+      "detachableParts": [
+        "RadioClip"
+      ]
+    },
+    "janitor-spray-caddy@default": {
+      "template": "janitor-spray-caddy",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Divided molded custodial cleaning carry caddy loaded with trigger spray bottles, rolled microfiber cloths, detachable scrub brush, and pivoting trigger.",
+      "recipeHash": "sha256:c4761a4da04e87721e718b21cb75c205e6dcc6f0a583f8cdaf36dd2968577811",
+      "standardHash": "sha256:8b7ec4b942cf43640d46f87cacf00179648b837a4b8dcb6791218f2be1cc468e",
+      "hdHash": "sha256:18f28cd15e232630bc729246ddc49ff2b124c5dc5838c70e7e570c800aa07ac4",
+      "clips": [
+        "Squeeze spray bottle"
+      ],
+      "riggedParts": [
+        "SprayTrigger"
+      ],
+      "detachableParts": [
+        "ScrubBrush"
+      ]
+    },
+    "janitor-utility-belt@default": {
+      "template": "janitor-utility-belt",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Heavy canvas custodial waist tool belt on a display form with bottle holster, glove clip, detachable key reel, and hinged center supply pouch.",
+      "recipeHash": "sha256:265ba57685309c219d0bef92a9f5049f06351b50b3dbab4fad871ef396a5ceae",
+      "standardHash": "sha256:cacae5276ad60c6761e42933be32aef84dbfa89435827362f0cfd451f354ea9e",
+      "hdHash": "sha256:b9b8714f900a7bcc1993e9a71b958b7599fbbc957ef94df869f382cc54d69d42",
+      "clips": [
+        "Open utility pouch"
+      ],
+      "riggedParts": [
+        "CenterPouch"
+      ],
+      "detachableParts": [
+        "KeyReel"
+      ]
+    },
+    "lobby-broom-dustpan@default": {
+      "template": "lobby-broom-dustpan",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Upright long-handle airport lobby sweeper broom clipped cleanly to a self-standing flip-lid dustpan with pivoting scoop bucket.",
+      "recipeHash": "sha256:e14bba1795272a00b217a34a2fdbc0834936e89b151cf6c166d0b59a2e13f25a",
+      "standardHash": "sha256:08d6d52473ebf8550fa917511ce3a901fd04b5fbe3108bf2d5f2227213b0ed8c",
+      "hdHash": "sha256:b5ee3ab4e0cb3a552be3c48a8eae5eb7907c15ac57bb8d44cf69240f7d8a3c00",
+      "clips": [
+        "Flip lobby dustpan"
+      ],
+      "riggedParts": [
+        "PanBucket"
+      ],
+      "detachableParts": []
+    },
+    "marshalling-signal-wands@default": {
+      "template": "marshalling-signal-wands",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Matched pair of glowing orange-cone tarmac aircraft marshalling light wands in a twin holster base with wrist lanyards and pivoting left wand.",
+      "recipeHash": "sha256:096e5972007673983a7feed0454186a00136231be075e028669bc993ac5ca53e",
+      "standardHash": "sha256:641b34f63ca6b3445f42a270e5e4bf4d7b0242dbcb3509c7d19b83b2c4e37018",
+      "hdHash": "sha256:80562a70747a060eee2668dba33d3ff1592de7328c6bf0d921ddb96a14649dc0",
+      "clips": [
+        "Signal tarmac turn"
+      ],
+      "riggedParts": [
+        "LeftWand"
+      ],
+      "detachableParts": [
+        "RightWand"
+      ]
+    },
+    "portable-label-printer@default": {
+      "template": "portable-label-printer",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rugged belt-clip thermal baggage-tag handheld printer in a desk cradle with emerging barcode ticket strip, internal roll, and hinged paper bay lid.",
+      "recipeHash": "sha256:a85e5d718684177b6d1571d33c6201a4d79658759087a9f0636a4d75f8eca35b",
+      "standardHash": "sha256:a8dc197d35419c5015e167f1733cfaa9ca5226c3b1ca657a2d86822032e1d968",
+      "hdHash": "sha256:3b2b079ddf33a5773de35ae24dcf432f6bf8b6e773c2350326c2a6244e639992",
+      "clips": [
+        "Open paper roll bay"
+      ],
+      "riggedParts": [
+        "PaperLid"
+      ],
+      "detachableParts": []
+    },
+    "ramp-two-way-radio@default": {
+      "template": "ramp-two-way-radio",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Heavy-duty airport ground-ops walkie-talkie seated in a desktop charger with rotary channel knob, detachable speaker mic, and sliding whip antenna.",
+      "recipeHash": "sha256:94614f060e23b4a84ded783e8d7cb831128d9e82712a3f85ddffc2f27050ca69",
+      "standardHash": "sha256:e0b23cef959c8647e169fb10849fd72a315cba637fabf02dfc1074ad1fec7ec3",
+      "hdHash": "sha256:b555f31bed22b6e77bce0b507ca905ba476d7ff9959390d6674f7bfde4d43432",
+      "clips": [
+        "Extend ramp antenna"
+      ],
+      "riggedParts": [
+        "WhipAntenna",
+        "ChannelKnob"
+      ],
+      "detachableParts": [
+        "SpeakerMic"
+      ]
+    },
+    "security-badge-lanyard-rig@default": {
+      "template": "security-badge-lanyard-rig",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Airport SIDA clear ID credential sleeve on a collar display stand with retractable reel lanyard, detachable access card, and pivoting badge reel.",
+      "recipeHash": "sha256:33de0e379cfd6bd40e4c9fc7ec66a68fa98f3c77416b35341332e9fe95430854",
+      "standardHash": "sha256:96ee1b7372cb27612aa48cda0b78c5fa0408387d134d34723ffad61a153e66a3",
+      "hdHash": "sha256:f5b3e30b4a3dac6d1930e025c6456dc008fe2b1dc44bb715bf9b1d474174df92",
+      "clips": [
+        "Swing SIDA badge reel"
+      ],
+      "riggedParts": [
+        "BadgeReel"
+      ],
+      "detachableParts": [
+        "AccessCard"
+      ]
+    },
+    "security-metal-wand@default": {
+      "template": "security-metal-wand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Checkpoint handheld metal-detector wand seated in a desktop dock cradle with paddle sensor blade, alert LED bar, and toggling power switch.",
+      "recipeHash": "sha256:b9a780c4326471977e6f4d8d33f330143713e8749ae5c59c0d2b5164add830fa",
+      "standardHash": "sha256:ae8b199dd7e55eca7b1270ee589b3d25bd0d190920417b27b64cacf1b793f777",
+      "hdHash": "sha256:621df6d3318fca7551553b04ae72f81b775b28a12b5e2b1ab81ff493b8442a3e",
+      "clips": [
+        "Toggle wand power"
+      ],
+      "riggedParts": [
+        "PowerSwitch"
+      ],
+      "detachableParts": [
+        "WristLoop"
+      ]
+    },
+    "travel-neck-pillow-kit@default": {
+      "template": "travel-neck-pillow-kit",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Contoured U-shaped memory-foam flight neck pillow on a display collar with detachable sleep mask, earplug pod, and pivoting front snap clasp.",
+      "recipeHash": "sha256:e8048b56726f6ca38474d7880f4f7a765eb2c6e058700438787986268a4c9e1f",
+      "standardHash": "sha256:86b03abd0f10ef561ce80e69e7d3b1902ed0eb081ac76645aa15dbb6f2b7c7e8",
+      "hdHash": "sha256:5341751109f3f8d234f3be9f0e712552491419b0b5a78f5fbbe839677d929704",
+      "clips": [
+        "Unsnap pillow clasp"
+      ],
+      "riggedParts": [
+        "SnapClasp"
+      ],
+      "detachableParts": [
+        "SleepMask"
+      ]
+    },
+    "travel-sling-crossbody@default": {
+      "template": "travel-sling-crossbody",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact anti-theft RFID passport crossbody travel sling bag on a display stand with quick-release buckle, detachable tag pod, and hinged front flap.",
+      "recipeHash": "sha256:ad4c398511262dc6e6f551da8c487f1a99186666f4d545291b452f9d7ad2e201",
+      "standardHash": "sha256:983aa1ed8899cd8879d3c26b26e01efb23ddb63e162d75aa54c11a33c3031442",
+      "hdHash": "sha256:28cf4d82a4febaa0e959b49dd9641418fe36276eb342695cc0e4e4214782b0a7",
+      "clips": [
+        "Lift sling passport flap"
+      ],
+      "riggedParts": [
+        "FrontFlap"
+      ],
+      "detachableParts": [
+        "LuggageTag"
+      ]
+    }
+  },
+  "repairs": []
+}
