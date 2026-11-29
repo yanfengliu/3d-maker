@@ -364,22 +364,34 @@ export function buildCopperWateringCan(root: T.Group, p: Finish, detail: boolean
     radius: 0.011, mat: m.primary, hd,
   });
 
+  const spoutAngle = Math.atan2(0.28, 0.24);
+  const cosA = Math.cos(spoutAngle);
+  const sinA = Math.sin(spoutAngle);
   const spout = gCyl(root, [0, 0.175, 0.17], 0.013, 0.028, Math.hypot(0.28, 0.24), m.primary, hd, 16, 8);
-  spout.rotation.x = Math.atan2(0.28, 0.24);
+  spout.rotation.x = spoutAngle;
   gSphere(root, [0, 0.062, 0.055], [0.068, 0.064, 0.068], m.accent, hd, 12, 6);
   if (spoutBrace) gStrut(root, [0, 0.245, 0.03], [0, 0.235, 0.235], 0.007, m.accent, hd, 8, 5);
 
-  const spoutHead = createHingeOnFrame(root, 'SpoutHead', localFrame({ x: 0, y: 0.295, z: 0.305 }), {
+  // Coaxial swiveling SpoutHead collar + seated WateringRose aligned to exact spout axis (zero gap/kink)
+  const spoutHead = createHingeOnFrame(root, 'SpoutHead', localFrame({ x: 0, y: 0.295, z: 0.31 }), {
     axis: 'z', range: [-35, 35],
   }).group;
-  gCyl(spoutHead, [0, 0, 0], 0.018, 0.016, 0.036, m.accent, hd, 14, 7).rotation.x = Math.PI / 3;
-  const rose = group(spoutHead, 'WateringRose', [0, 0.018, 0.025]);
-  gCyl(rose, [0, 0.012, 0.018], 0.052, 0.016, 0.048, m.accent, hd, 18, 8).rotation.x = Math.PI / 3;
-  gCyl(rose, [0, 0.025, 0.04], 0.054, 0.054, 0.012, m.brass, hd, 18, 8).rotation.x = Math.PI / 3;
+  const collar = gCyl(spoutHead, [0, -0.004 * cosA, -0.004 * sinA], 0.018, 0.016, 0.04, m.accent, hd, 16, 7);
+  collar.rotation.x = spoutAngle;
+  const rose = group(spoutHead, 'WateringRose', [0, 0.006 * cosA, 0.006 * sinA]);
+  rose.rotation.x = spoutAngle;
+  gCyl(rose, [0, 0.006, 0], 0.016, 0.0155, 0.022, m.accent, hd, 14, 7);
+  gCyl(rose, [0, 0.034, 0], 0.052, 0.016, 0.044, m.accent, hd, 18, 8);
+  gCyl(rose, [0, 0.059, 0], 0.054, 0.053, 0.01, m.brass, hd, 18, 8);
   if (detail) {
+    gSphere(rose, [0, 0.0645, 0], 0.006, m.iron, hd, 6, 4);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      gSphere(rose, [Math.cos(a) * 0.03, 0.028 + Math.sin(a) * 0.015, 0.046], 0.008, m.iron, hd, 6, 4);
+      gSphere(rose, [Math.cos(a) * 0.02, 0.0645, Math.sin(a) * 0.02], 0.006, m.iron, hd, 6, 4);
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.15;
+      gSphere(rose, [Math.cos(a) * 0.038, 0.0645, Math.sin(a) * 0.038], 0.0055, m.iron, hd, 6, 4);
     }
   }
   mergeStaticParts(rose, { tone: 0.16, seed: 342 });

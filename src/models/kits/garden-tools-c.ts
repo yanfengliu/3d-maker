@@ -7,6 +7,7 @@ import { group, mesh, type Finish } from '../parts';
 import { addFoliageCluster } from './garden-botanical';
 import {
   addCurvedTube,
+  addPotShell,
   addSpokedWheel,
   finalizeGardenModel,
   gardenMaterials,
@@ -305,11 +306,11 @@ export function buildHarvestWickerGardenTrug(root: T.Group, p: Finish, detail: b
   const feetRibs = resolved.feetRibs !== false;
 
   // Grounded central keel cleat + optional twin steamed sweet-chestnut base rocker runners (minY = 0)
-  gBox(root, [0, 0.012, 0], [0.24, 0.024, 0.08], m.woodDark, hd, 0.005);
+  gBox(root, [0, 0.014, 0], [0.22, 0.028, 0.08], m.woodDark, hd, 0.005);
   if (feetRibs) {
-    for (const sx of [-0.12, 0.12]) {
+    for (const sx of [-0.115, 0.115]) {
       addCurvedTube(root, {
-        points: [[sx, 0.05, -0.10], [sx, 0.012, -0.05], [sx, 0.012, 0.05], [sx, 0.05, 0.10]],
+        points: [[sx, 0.056, -0.092], [sx, 0.012, -0.046], [sx, 0.012, 0.046], [sx, 0.056, 0.092]],
         radius: 0.012,
         mat: m.woodDark,
         hd,
@@ -317,72 +318,88 @@ export function buildHarvestWickerGardenTrug(root: T.Group, p: Finish, detail: b
     }
   }
 
-  // Curved boat-shaped Sussex trug hull crafted from 7 tapered split-willow slats tucked cleanly inside oval rim
-  const slatCount = 7;
-  for (let i = 0; i < slatCount; i++) {
-    const f = (i / (slatCount - 1)) * 2 - 1;
-    const z = f * 0.112;
-    const liftY = 0.028 + f * f * 0.084;
-    const len = 0.485 * Math.sqrt(Math.max(0.28, 1 - f * f * 0.72));
-    const board = gBox(root, [0, liftY, z], [len, 0.014, 0.048], i % 2 === 0 ? m.primary : m.cedar, hd, 0.004);
-    board.rotation.x = -f * 0.68;
+  // Continuous closed elliptical Sussex willow boat hull (zero gaps, zero protruding corners!)
+  const hull = addPotShell(root, {
+    profile: [[0.07, 0.022], [0.145, 0.04], [0.205, 0.082], [0.246, 0.136]],
+    wallThickness: 0.015,
+    floorThickness: 0.018,
+    mat: m.primary,
+    hd,
+    segsHd: 28,
+    segsStd: 12,
+  });
+  hull.mesh.geometry.scale(1, 1, 0.56);
+  hull.mesh.geometry.computeVertexNormals();
+
+  // Tactile curved willow lapstrake seam ribs hugging the underside & sides of the oval boat hull
+  for (const s of [-0.72, -0.38, 0, 0.38, 0.72]) {
+    const z = s * 0.125;
+    const xMax = 0.236 * Math.sqrt(Math.max(0.2, 1 - s * s * 0.85));
+    const yMid = 0.024 + s * s * 0.055;
+    const yEnd = 0.128;
+    addCurvedTube(root, {
+      points: [[-xMax, yEnd, z], [-xMax * 0.52, yMid + 0.014, z], [0, yMid, z], [xMax * 0.52, yMid + 0.014, z], [xMax, yEnd, z]],
+      radius: 0.007,
+      mat: m.cedar,
+      hd: false,
+      endCaps: false,
+      tubularSegsStd: 8,
+      radialSegsStd: 4,
+    });
   }
-  // Curved canoe end boards tucked cleanly inside the oval rim hoop
-  for (const sx of [-1, 1]) {
-    const endCap = gBox(root, [sx * 0.228, 0.094, 0], [0.024, 0.098, 0.165], m.woodDark, hd, 0.008);
-    endCap.rotation.z = -sx * 0.34;
-  }
-  // Continuous steam-bent chestnut outer rim hoop
+
+  // Continuous steam-bent chestnut outer rim hoop seated flush around oval hull lip (rx=0.246, rz=0.138)
   const rimPts: [number, number, number][] = [];
-  const rimSegs = 16;
+  const rimSegs = 20;
   for (let i = 0; i < rimSegs; i++) {
     const a = (i / rimSegs) * Math.PI * 2;
-    rimPts.push([Math.cos(a) * 0.252, 0.132 + Math.cos(a) * Math.cos(a) * 0.022, Math.sin(a) * 0.142]);
+    rimPts.push([Math.cos(a) * 0.246, 0.138, Math.sin(a) * 0.138]);
   }
-  addCurvedTube(root, { points: rimPts, radius: 0.012, mat: m.woodDark, hd, closed: true });
+  addCurvedTube(root, { points: rimPts, radius: 0.013, mat: m.woodDark, hd, closed: true });
   if (detail) {
-    for (const sz of [-0.142, 0.142]) {
-      for (const sx of [-0.10, 0, 0.10]) {
-        gSphere(root, [sx, 0.136, sz], 0.012, m.copper, hd, 8, 5);
+    for (const sz of [-0.138, 0.138]) {
+      for (const sx of [-0.09, 0, 0.09]) {
+        gSphere(root, [sx, 0.142, sz], 0.012, m.copper, hd, 8, 5);
       }
     }
   }
 
-  // Rigged gently tilting steam-bent center carry handle pivoted on rim cheeks
-  const handle = createHingeOnFrame(root, 'TrugHandle', localFrame({ x: 0, y: 0.14, z: 0 }), {
+  // Rigged gently tilting steam-bent center carry handle with flat apex seated cleanly inside grip sleeve
+  const handle = createHingeOnFrame(root, 'TrugHandle', localFrame({ x: 0, y: 0.138, z: 0 }), {
     axis: 'z',
     range: [-12, 12],
   }).group;
   addCurvedTube(handle, {
     points: [
-      [0, -0.005, -0.14],
+      [0, -0.004, -0.138],
       [0, 0.105, -0.125],
-      [0, 0.155, 0],
+      [0, 0.155, -0.048],
+      [0, 0.155, 0.048],
       [0, 0.105, 0.125],
-      [0, -0.005, 0.14],
+      [0, -0.004, 0.138],
     ],
-    radius: 0.014,
+    radius: 0.013,
     mat: m.woodDark,
     hd,
   });
   if (detail) {
-    gCyl(handle, [0, 0.155, 0], 0.018, 0.018, 0.088, m.accent, hd, 12, 6).rotation.x = Math.PI / 2;
+    gCyl(handle, [0, 0.155, 0], 0.021, 0.021, 0.088, m.accent, hd, 12, 6).rotation.x = Math.PI / 2;
   }
   mergeStaticParts(handle, { tone: 0.2, seed: 431 });
 
-  // Detachable harvest bundle of heirloom tomatoes, carrots, and tied garden herbs nested inside trug
-  const produce = group(root, 'HarvestBundle', [0, 0.042, 0]);
-  for (const [tx, ty, tz, s] of [[-0.10, 0.04, 0.03, 0.082], [-0.03, 0.038, -0.04, 0.076], [-0.12, 0.036, -0.045, 0.072]] as const) {
+  // Detachable harvest bundle seated strictly above inner trug floor (y >= 0.048, zero underside bleed!)
+  const produce = group(root, 'HarvestBundle', [0, 0.056, 0]);
+  for (const [tx, ty, tz, s] of [[-0.095, 0.034, 0.024, 0.074], [-0.032, 0.032, -0.028, 0.07], [-0.105, 0.032, -0.034, 0.066]] as const) {
     gSphere(produce, [tx, ty, tz], [s, s * 0.82, s], m.accent, hd, 12, 6);
-    gCyl(produce, [tx, ty + s * 0.42, tz], 0.006, 0.014, 0.012, m.foliageDark, hd, 8, 5);
+    gCyl(produce, [tx, ty + s * 0.42, tz], 0.006, 0.013, 0.012, m.foliageDark, hd, 8, 5);
   }
-  for (const [cz, yaw] of [[-0.02, 0.18], [0.045, -0.14]] as const) {
-    const carrot = group(produce, '', [0.08, 0.036, cz]);
-    carrot.rotation.set(0, yaw, -Math.PI / 2 + 0.12);
-    gCone(carrot, [0, 0, 0], 0.026, 0.16, m.terracotta, hd, 12, 6);
-    addFoliageCluster(carrot, { pos: [0, -0.085, 0], radius: 0.034, count: detail ? 4 : 3, mat: m.foliage, darkMat: m.foliageDark, hd, seed: 435 });
+  for (const [cz, yaw] of [[-0.022, 0.16], [0.034, -0.14]] as const) {
+    const carrot = group(produce, '', [0.075, 0.038, cz]);
+    carrot.rotation.set(0, yaw, -Math.PI / 2 + 0.1);
+    gCone(carrot, [0, 0, 0], 0.022, 0.145, m.terracotta, hd, 12, 6);
+    addFoliageCluster(carrot, { pos: [0, -0.075, 0], radius: 0.024, count: detail ? 4 : 3, mat: m.foliage, darkMat: m.foliageDark, hd, seed: 435 });
   }
-  addFoliageCluster(produce, { pos: [0.02, 0.065, 0.04], radius: 0.048, count: detail ? 5 : 3, mat: m.foliage, darkMat: m.foliageDark, hd, seed: 436 });
+  addFoliageCluster(produce, { pos: [0.015, 0.052, 0.02], radius: 0.034, count: detail ? 5 : 3, mat: m.foliage, darkMat: m.foliageDark, hd, seed: 436 });
   mergeStaticParts(produce, { tone: 0.24, seed: 432 });
 
   finalizeGardenModel(root, ['TrugHandle', 'HarvestBundle'], tone, 430);

@@ -61,8 +61,8 @@
       "label": "Default",
       "situation": "Rolled-copper greenhouse watering can with twin loop handles, swiveling collar, and detachable brass rose.",
       "recipeHash": "sha256:2ef88a33ad2cb62142e03d9c8e1a90332282e04fe433f99d8fafbe21f171c1c7",
-      "standardHash": "sha256:d9dc489d84054e6070bee48fee2dee60a3a3bb917e0bd57f055a74073191c76d",
-      "hdHash": "sha256:6cad64ea7498a1fc612ab808051265ae2daa38aa4a6fe51a44f2523538a60c5c",
+      "standardHash": "sha256:2f81cb8ecbed72522f067593d897ce3ddfcc500355289313a050a99aca441000",
+      "hdHash": "sha256:9cda6c8ce2efc5cf897e6e1a448209366e822004f2008d416ea38b918189931e",
       "clips": [
         "Swivel Rose"
       ],
@@ -152,8 +152,8 @@
       "label": "Default",
       "situation": "Curved slatted willow Sussex harvest trug with tilting bentwood handle and detachable vegetables and herbs.",
       "recipeHash": "sha256:2a13342831114a7e9f887d89727be8592170365d226fc4f2fd6e8f75d9b5c6d5",
-      "standardHash": "sha256:d5f51e330838c295160c6aa504c08094d7ef271730a2dbc3d2ea0cc954eb44e1",
-      "hdHash": "sha256:86d6a4a17c8175316c09450c47539a6c365f65041a37ed54ae3f44364e2d9e9e",
+      "standardHash": "sha256:0c78959bb5e0375061a37a5697249133a15414c4e130f98a0b4fccc83e38f77d",
+      "hdHash": "sha256:68deae1c7dcb21b2e2f52487ede17615376846f68c351f65d29737664af0238d",
       "clips": [
         "Sway Handle"
       ],
@@ -372,5 +372,28 @@
       ]
     }
   },
-  "repairs": []
+  "repairs": [
+    {
+      "key": "copper-watering-can@default",
+      "date": "2026-11-29",
+      "reason": "Align rose collar coaxially with copper spout and seat perforations evenly on shower face",
+      "fromRecipeHash": "sha256:2ef88a33ad2cb62142e03d9c8e1a90332282e04fe433f99d8fafbe21f171c1c7",
+      "toRecipeHash": "sha256:2ef88a33ad2cb62142e03d9c8e1a90332282e04fe433f99d8fafbe21f171c1c7",
+      "fromStandardHash": "sha256:d9dc489d84054e6070bee48fee2dee60a3a3bb917e0bd57f055a74073191c76d",
+      "toStandardHash": "sha256:2f81cb8ecbed72522f067593d897ce3ddfcc500355289313a050a99aca441000",
+      "fromHdHash": "sha256:6cad64ea7498a1fc612ab808051265ae2daa38aa4a6fe51a44f2523538a60c5c",
+      "toHdHash": "sha256:9cda6c8ce2efc5cf897e6e1a448209366e822004f2008d416ea38b918189931e"
+    },
+    {
+      "key": "harvest-wicker-garden-trug@default",
+      "date": "2026-11-29",
+      "reason": "Use closed elliptical willow hull with flush oval rim, flat-apex handle grip, and raised herbs",
+      "fromRecipeHash": "sha256:2a13342831114a7e9f887d89727be8592170365d226fc4f2fd6e8f75d9b5c6d5",
+      "toRecipeHash": "sha256:2a13342831114a7e9f887d89727be8592170365d226fc4f2fd6e8f75d9b5c6d5",
+      "fromStandardHash": "sha256:d5f51e330838c295160c6aa504c08094d7ef271730a2dbc3d2ea0cc954eb44e1",
+      "toStandardHash": "sha256:0c78959bb5e0375061a37a5697249133a15414c4e130f98a0b4fccc83e38f77d",
+      "fromHdHash": "sha256:86d6a4a17c8175316c09450c47539a6c365f65041a37ed54ae3f44364e2d9e9e",
+      "toHdHash": "sha256:68deae1c7dcb21b2e2f52487ede17615376846f68c351f65d29737664af0238d"
+    }
+  ]
 }
