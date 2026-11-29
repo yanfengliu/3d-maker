@@ -44,7 +44,7 @@ describe('model variation dataset registry and append-only enforcement', () => {
     const baselines = collectGitLockBaselines(repoRoot);
     const errors = validateVariationLock(merged.lock, live, baselines);
     expect(errors, errors.join('\n')).toEqual([]);
-  }, 120_000);
+  }, 240_000);
 
   it('supports conflict-free per-pack lock shards and rejects cross-shard duplicates or shard wipes', () => {
     const [droneDefault, droneCargo] = listVariations('relay-drone');

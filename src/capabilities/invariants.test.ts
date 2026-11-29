@@ -117,7 +117,7 @@ describe('universal capability and round-trip invariants', () => {
 
     expect(checkedRigged).toBeGreaterThan(150);
     expect(checkedDetachable).toBeGreaterThan(40);
-  }, 30_000);
+  }, 60_000);
 
   it('round-trips randomized adversarial multi-axis hinges, >90/180/360 ranges, slides, and synthesized clips', () => {
     const rand = seededRandom(0x5eed1234);

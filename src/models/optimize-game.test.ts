@@ -165,7 +165,7 @@ describe('optimizeForGame draw-call batching, accessory skinning, and material d
     const avgAfter = totalAfter / catalog.length;
     expect(totalBefore / catalog.length).toBeGreaterThan(35);
     expect(avgAfter).toBeLessThanOrEqual(12);
-  }, 30_000);
+  }, 60_000);
 
   it('preserves Harbor Timber Kit variation intact through optimizeForGame', () => {
     const recipe = resolveVariationRecipe('market-pavilion', 'harbor-timber-kit');

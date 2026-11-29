@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "entries": {
+    "airline-pet-carrier@default": {
+      "template": "airline-pet-carrier",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale IATA-style hard two-piece molded airline pet kennel with bolted waist flange, side ventilation louvers, top carry handle, hinged steel-wire front door, and live-animal tag.",
+      "recipeHash": "sha256:3d82a6cc110ffb743d50c197115341a707e47b68d3350d78971ba51774013e63",
+      "standardHash": "sha256:3859c8a544b0f7ced13c70c5e599033e028c91725b630a0065a747bca83157e3",
+      "hdHash": "sha256:f23f0597728c58aa9c6a77814a9b5d0f9b4ade305308291a047d778e0fe7b1ec",
+      "clips": [
+        "Open kennel door"
+      ],
+      "riggedParts": [
+        "CarrierDoor"
+      ],
+      "detachableParts": [
+        "PetTag"
+      ]
+    },
+    "checked-trunk-suitcase@default": {
+      "template": "checked-trunk-suitcase",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale deep-bodied international hardshell trunk on 4 dual spinner casters with aluminum center frame, 8 riveted corner guards, twin cinch straps, and TSA latches.",
+      "recipeHash": "sha256:474f5eb87dfb05a6b11e45fb33e4e3f2736c5ad058202089844c2ad59bf0cacc",
+      "standardHash": "sha256:169708063e68ef3f6528371b354fc3d1cbf90a8607d90a099f9fd5a45d771f02",
+      "hdHash": "sha256:29973f9ee552c87ebdcef3e7756093f2632509e240c3731c475c68eda5302d91",
+      "clips": [
+        "Extend trunk handle",
+        "Lift carry handle"
+      ],
+      "riggedParts": [
+        "TelescopingHandle",
+        "TopCarryHandle"
+      ],
+      "detachableParts": [
+        "LuggageTag"
+      ]
+    },
+    "folding-garment-bag@default": {
+      "template": "folding-garment-bag",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale tri-fold suit and dress garment carrier with saddle-leather edge piping, gusseted front pockets, swiveling steel closet hanger hook, and detachable shoulder strap.",
+      "recipeHash": "sha256:accb8ac7c5fe8493436ac0f23067c882249f2b3abf33dc8c1abc8fe468c84d7f",
+      "standardHash": "sha256:65591182fc279f91f9534c9594000f72114d5bf678577d196f6ce1df4a96000a",
+      "hdHash": "sha256:f9a70b0266329a453fca7d20312fe3b606af43aec4f490c22e3d2c3026346956",
+      "clips": [
+        "Swivel hanger hook",
+        "Open garment pocket"
+      ],
+      "riggedParts": [
+        "FrontZipFlap",
+        "HangerHook"
+      ],
+      "detachableParts": [
+        "ShoulderStrap"
+      ]
+    },
+    "golf-travel-cover-bag@default": {
+      "template": "golf-travel-cover-bag",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale tall padded wheeled airport golf travel cover with molded wheel base, twin stair skid rails, shoe pocket, dual compression straps, and hinged padded club hood.",
+      "recipeHash": "sha256:497bd80669558c3dcdaaaee146b66e653ee0fb402396451140f49d88b6a885c0",
+      "standardHash": "sha256:a514ff681184ac23560bd2040f04b3da8cab4b1aa906ffb94cfbb611ef2a7341",
+      "hdHash": "sha256:04fb153d63ea32fea13007fae708f610b4feb5ed259fe274e031f40a9f1d5e72",
+      "clips": [
+        "Open club hood"
+      ],
+      "riggedParts": [
+        "ClubHood"
+      ],
+      "detachableParts": [
+        "ClubTag"
+      ]
+    },
+    "hard-equipment-case@default": {
+      "template": "hard-equipment-case",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale rugged waterproof Pelican-style camera and instrument transit case with deep vertical stiffening ribs, perimeter gasket seal, pressure valve, folding grip, and safety-orange latches.",
+      "recipeHash": "sha256:47ccb0f3b0a710a15874eaece078106b6fb07f4cc1a2ecf844abd87f7271f672",
+      "standardHash": "sha256:71f95ab903e6d464b60f41978a277859399b15a682fb3eb31ff04d62b77c9131",
+      "hdHash": "sha256:d6137505597030c771bb20c5224946be5fe4884044ca6d52414a78501dc326e5",
+      "clips": [
+        "Fold carry handle",
+        "Release top latches"
+      ],
+      "riggedParts": [
+        "CarryHandle",
+        "TopLatchLeft",
+        "TopLatchRight"
+      ],
+      "detachableParts": [
+        "PriorityTag"
+      ]
+    },
+    "hardshell-hatbox-case@default": {
+      "template": "hardshell-hatbox-case",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale cylindrical vintage-modern vanity hatbox travel case standing on cradle feet with contrast trim rings, brass clasp lock, hinged circular lid, and detachable shoulder strap.",
+      "recipeHash": "sha256:206a91ae758720a1ba6f4984beb35128fda6b149acaf73fa1362bc6612262eb7",
+      "standardHash": "sha256:66d5a8b99bc6a7c702b91bfa7c7fad109d53b9c1082aa302d0290183ab1da7a3",
+      "hdHash": "sha256:4949f78798d776e879ec82ee5c5f1fb6bb87e46dd88a95fac0693eec918bd8d9",
+      "clips": [
+        "Open hatbox lid"
+      ],
+      "riggedParts": [
+        "HatboxLid"
+      ],
+      "detachableParts": [
+        "ShoulderStrap"
+      ]
+    },
+    "kids-ride-on-suitcase@default": {
+      "template": "kids-ride-on-suitcase",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale contoured saddle-top kids ride-on hardshell airport roller on four chunky wheels with front grip horns, footrest pegs, hinged saddle hatch, and detachable tow strap.",
+      "recipeHash": "sha256:f03a44c4eefa5944ec907f4ca19d29b8d2ca5f8affa36b2ceb46e2f87cc53e9c",
+      "standardHash": "sha256:b0a207e3170456c0ff804e7d5d57bf704b63544debda64c7e148f9126ad91285",
+      "hdHash": "sha256:28b484ada29c201bb60fdd3c699359163ad0315b9ec7128335ae8eea4dbe0d56",
+      "clips": [
+        "Open seat hatch"
+      ],
+      "riggedParts": [
+        "SeatHatch"
+      ],
+      "detachableParts": [
+        "TowStrap"
+      ]
+    },
+    "pilot-flight-case@default": {
+      "template": "pilot-flight-case",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale structured flight-crew catalog and chart case on front feet and rear inline rollers with fold-over lid, twin brass combination clasps, chart pouch, and rear trolley handle.",
+      "recipeHash": "sha256:2003a578f126926fa71e5843052653499647cf38232d220b2b75f83dff8d1de3",
+      "standardHash": "sha256:af018bf1d8817811e2b294d138cbd09b690e4c02b306891f790d77492447ab8e",
+      "hdHash": "sha256:ff8f1f5db47d464191f9afa40d60d6f4d027a938b185c21d56d699849e7ec913",
+      "clips": [
+        "Open chart lid",
+        "Extend rear handle"
+      ],
+      "riggedParts": [
+        "TopLid",
+        "TelescopingHandle"
+      ],
+      "detachableParts": [
+        "CrewTag"
+      ]
+    },
+    "rolling-laptop-tote@default": {
+      "template": "rolling-laptop-tote",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale compact under-seat rolling business laptop tote on recessed skate wheels with hinged front accordion organizer, twin leather tote straps, and tall telescoping handle.",
+      "recipeHash": "sha256:99917ef9bee90ebad6cc52132918c73c16ab4459829316c50d52855952652082",
+      "standardHash": "sha256:0d263f7421de42f5a958ea0c1b8aee05f01525cd0fed076eff92afc82d1afe9a",
+      "hdHash": "sha256:2ff6e39bd9a68bc9b8320e1cbbe69668d079a039dcf1fff82173c3302c95c0f0",
+      "clips": [
+        "Extend tote handle",
+        "Open laptop organizer"
+      ],
+      "riggedParts": [
+        "TelescopingHandle",
+        "FrontAccordion"
+      ],
+      "detachableParts": [
+        "LuggageTag"
+      ]
+    },
+    "ski-snowboard-bag@default": {
+      "template": "ski-snowboard-bag",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale 1.6-metre horizontal padded rolling ski and snowboard travel bag on inline wheels and skid rails with armored end bumpers, three cinch straps, and central gear hatch.",
+      "recipeHash": "sha256:52a3284614bf01b598045cefaa8f2f95a59dd8885f2527e62c2e35e3fbe5cf2a",
+      "standardHash": "sha256:d7ec8f8b0b254645739686db5494e74bf0ea4925c1faa9aa7a35dafe42512db1",
+      "hdHash": "sha256:53531870de59444ecd2209e8748ced747fc00322be6aa3b123f1b78c0cb0c095",
+      "clips": [
+        "Open ski flap"
+      ],
+      "riggedParts": [
+        "AccessFlap"
+      ],
+      "detachableParts": [
+        "GearTag"
+      ]
+    },
+    "softside-rolling-suitcase@default": {
+      "template": "softside-rolling-suitcase",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale upright ballistic-nylon 2-wheel airport rollaboard suitcase with stepped zip pockets, flush corner wraps, telescoping handle, and detachable luggage tag.",
+      "recipeHash": "sha256:5621370678ddabbceb8f5ed3e19bcb8f4aae02087a4de70651fb27de84181841",
+      "standardHash": "sha256:dcb420bdd6c207044b682faa47b01150f4a63378fd7b9b03a07fe13ae9a763e1",
+      "hdHash": "sha256:1e0e9ca39f37f0fd7bc948179068f68148c9f9c1569fa8fc5317833541f861bb",
+      "clips": [
+        "Extend handle",
+        "Open front pocket"
+      ],
+      "riggedParts": [
+        "TelescopingHandle",
+        "FrontPocketFlap"
+      ],
+      "detachableParts": [
+        "LuggageTag"
+      ]
+    },
+    "travel-backpack@default": {
+      "template": "travel-backpack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale structured personal-item cabin travel backpack with flat rubberized boot, stepped front pockets, side water-bottle sleeve, ergonomic air-mesh back, and S-curved harness.",
+      "recipeHash": "sha256:21cb640258c45a2b90a068539be989e993df31e8b4c08b2d5f51eec5bec1ead8",
+      "standardHash": "sha256:5692143ee3233070d3490a983352a4c1c58427f6d95ac4825532ec43f9aef4af",
+      "hdHash": "sha256:ac34359efe7084bc5b5f12dd483effe22d2bd2eb7bf8648d2ab5799af7a181fe",
+      "clips": [
+        "Open top pocket",
+        "Flex haul loop"
+      ],
+      "riggedParts": [
+        "FrontPocketFlap",
+        "TopHaulHandle"
+      ],
+      "detachableParts": [
+        "LuggageTag"
+      ]
+    },
+    "vintage-leather-valise@default": {
+      "template": "vintage-leather-valise",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale heritage belted saddle-leather Pullman suitcase with 8 brass corner guards, twin wrap-around buckle belts, dual brass clasp locks, and pivoting stitched handle.",
+      "recipeHash": "sha256:142ae7db5f114aaa382efe6cb5a5b1823748234e1d21ca5f363ba991a5674983",
+      "standardHash": "sha256:d850fc862c1c6541c133129656e3f4ff80e149a5d0ca21745a742e4b983d2051",
+      "hdHash": "sha256:240415562d1c960eca9aa0e0c07e484aba89cc40a1c699cc934802c6c1b8225c",
+      "clips": [
+        "Swing valise handle"
+      ],
+      "riggedParts": [
+        "TopHandle"
+      ],
+      "detachableParts": [
+        "LuggageTag"
+      ]
+    },
+    "wheeled-travel-duffel@default": {
+      "template": "wheeled-travel-duffel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale horizontal rolling soft-cargo airport duffel on a molded skid chassis with inline skate wheels, U-zip top lid, wrap-around webbing handles, and detachable shoulder strap.",
+      "recipeHash": "sha256:5317a2899a6dfd5d3880a6bab3df3712d00ce806f67d7119d097eb85c13fe2c5",
+      "standardHash": "sha256:1bc959cccbf23cf11c4e78979fc3908246a791f53fd32e3c4286c9bdbdd9a28e",
+      "hdHash": "sha256:ce5e518fae91b0fe96a748c73e8cb17a3fc61f630a0747d894af80546a93297e",
+      "clips": [
+        "Extend pull handle",
+        "Open duffel lid"
+      ],
+      "riggedParts": [
+        "TopFlap",
+        "EndPullHandle"
+      ],
+      "detachableParts": [
+        "ShoulderStrap"
+      ]
+    }
+  },
+  "repairs": []
+}
