@@ -1,4 +1,5 @@
 import type { BrowseCategory } from './browse.ts';
+import { canonicalCollectionId, canonicalThemeId } from './taxonomy.ts';
 
 export interface TagCount {
   readonly tag: string;
@@ -13,7 +14,9 @@ export interface TaggedCatalogRecord {
   readonly browseCategory: BrowseCategory;
   readonly pack: string;
   readonly theme?: string;
+  readonly themeLabel?: string;
   readonly collection?: string;
+  readonly collectionLabel?: string;
   readonly tags: readonly string[];
 }
 
@@ -24,6 +27,7 @@ export interface CatalogSearchQuery {
   readonly excludeTags?: readonly string[];
   readonly category?: BrowseCategory | readonly BrowseCategory[];
   readonly theme?: string;
+  readonly collection?: string;
   readonly pack?: string;
   readonly limit?: number;
   readonly offset?: number;
@@ -37,7 +41,9 @@ export interface ParsedCatalogQuery {
   readonly tagMode: 'all' | 'any';
   readonly categories: readonly BrowseCategory[];
   readonly theme?: string;
+  readonly collection?: string;
   readonly pack?: string;
+  readonly impossible?: boolean;
   readonly limit?: number;
   readonly offset: number;
 }
@@ -264,9 +270,24 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
   const excludeTerms: string[] = [];
   const requiredSet = new Set<string>();
   const excludeSet = new Set<string>();
-  const categorySet = new Set<BrowseCategory>();
-  let theme = query.theme ? normalizeTag(query.theme) : undefined;
+  const structuredCategories = new Set<BrowseCategory>();
+  const inlineCategories = new Set<BrowseCategory>();
+  let theme = query.theme ? canonicalThemeId(query.theme) : undefined;
+  let collection = query.collection ? canonicalCollectionId(query.collection) : undefined;
   let pack = query.pack ? normalizeTag(query.pack) : undefined;
+  let impossible = false;
+
+  const constrain = (current: string | undefined, incoming: string): string | undefined => {
+    if (!incoming) {
+      impossible = true;
+      return current;
+    }
+    if (current && current !== incoming) {
+      impossible = true;
+      return current;
+    }
+    return incoming;
+  };
 
   if (query.tags) {
     for (const raw of query.tags) {
@@ -284,7 +305,7 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
     const list: readonly BrowseCategory[] = typeof query.category === 'string' ? [query.category] : query.category;
     for (const cat of list) {
       const parsed = asCategory(cat);
-      if (parsed) categorySet.add(parsed);
+      if (parsed) structuredCategories.add(parsed);
     }
   }
 
@@ -299,15 +320,16 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
         const clean = normalizeTag(lower.startsWith('#') ? lower.slice(1) : lower.slice(4));
         if (clean) requiredSet.add(clean);
       } else if (lower.startsWith('theme:')) {
-        const clean = normalizeTag(lower.slice(6));
-        if (clean) theme = clean;
+        theme = constrain(theme, canonicalThemeId(lower.slice(6)));
+      } else if (lower.startsWith('collection:') || lower.startsWith('col:')) {
+        const value = lower.startsWith('collection:') ? lower.slice(11) : lower.slice(4);
+        collection = constrain(collection, canonicalCollectionId(value));
       } else if (lower.startsWith('pack:')) {
-        const clean = normalizeTag(lower.slice(5));
-        if (clean) pack = clean;
+        pack = constrain(pack, normalizeTag(lower.slice(5)));
       } else if (lower.startsWith('cat:') || lower.startsWith('category:')) {
         const value = lower.startsWith('cat:') ? lower.slice(4) : lower.slice(9);
         const cat = asCategory(value);
-        if (cat) categorySet.add(cat);
+        if (cat) inlineCategories.add(cat);
       } else if (lower.startsWith('-') && lower.length > 1) {
         excludeTerms.push(lower.slice(1));
       } else if (lower) {
@@ -316,15 +338,25 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
     }
   }
 
+  let categories: BrowseCategory[];
+  if (structuredCategories.size > 0 && inlineCategories.size > 0) {
+    categories = [...structuredCategories].filter(cat => inlineCategories.has(cat));
+    if (categories.length === 0) impossible = true;
+  } else {
+    categories = structuredCategories.size > 0 ? [...structuredCategories] : [...inlineCategories];
+  }
+
   return {
     terms,
     excludeTerms,
     requiredTags: [...requiredSet],
     excludeTags: [...excludeSet],
     tagMode: query.tagMode === 'any' ? 'any' : 'all',
-    categories: [...categorySet],
+    categories,
     ...(theme ? { theme } : {}),
+    ...(collection ? { collection } : {}),
     ...(pack ? { pack } : {}),
+    ...(impossible ? { impossible: true } : {}),
     ...(typeof query.limit === 'number' && Number.isFinite(query.limit) && query.limit >= 0
       ? { limit: Math.floor(query.limit) }
       : {}),
@@ -336,12 +368,14 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
 
 /** Compute a match score (> 0 means match, 0 means no match) for one tagged catalog record. */
 export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCatalogQuery): number {
+  if (parsed.impossible) return 0;
   if (parsed.categories.length > 0 && !parsed.categories.includes(record.browseCategory)) return 0;
   if (parsed.pack && normalizeTag(record.pack) !== parsed.pack) return 0;
   if (parsed.theme) {
-    const matchesTheme = (record.theme && normalizeTag(record.theme) === parsed.theme)
-      || record.tags.includes(parsed.theme);
-    if (!matchesTheme) return 0;
+    if (!record.theme || canonicalThemeId(record.theme) !== parsed.theme) return 0;
+  }
+  if (parsed.collection) {
+    if (!record.collection || canonicalCollectionId(record.collection) !== parsed.collection) return 0;
   }
 
   for (const tag of parsed.excludeTags) {
@@ -360,16 +394,20 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   const codeLower = record.code.toLowerCase();
   const descLower = record.description.toLowerCase();
   const packLower = record.pack.toLowerCase();
-  const themeLower = (record.theme ?? '').toLowerCase();
-  const collectionLower = (record.collection ?? '').toLowerCase();
+  const collectionLower = `${record.collection ?? ''} ${record.collectionLabel ?? ''}`.toLowerCase();
   const categoryText = `${record.browseCategory} ${CATEGORY_SEARCH_LABELS[record.browseCategory]}`;
 
   for (const bad of parsed.excludeTerms) {
+    const badTag = normalizeTag(bad);
     if (
       nameLower.includes(bad)
       || idLower.includes(bad)
+      || codeLower === bad
       || descLower.includes(bad)
-      || record.tags.some(tag => tag === bad || tag.includes(bad))
+      || packLower.includes(bad)
+      || collectionLower.includes(bad)
+      || categoryText.includes(bad)
+      || record.tags.some(tag => tag === bad || tag.includes(bad) || (badTag !== '' && (tag === badTag || tag.includes(badTag))))
     ) {
       return 0;
     }
@@ -386,7 +424,7 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
     else if (normalized && record.tags.some(tag => tag.includes(normalized))) termScore = Math.max(termScore, 3);
     if (nameLower.includes(term)) termScore = Math.max(termScore, 6);
     if (idLower.includes(term) || codeLower === term) termScore = Math.max(termScore, 5);
-    if (packLower.includes(term) || themeLower.includes(term) || collectionLower.includes(term) || categoryText.includes(term)) {
+    if (packLower.includes(term) || collectionLower.includes(term) || categoryText.includes(term)) {
       termScore = Math.max(termScore, 4);
     }
     if (descLower.includes(term)) termScore = Math.max(termScore, 2);
@@ -409,12 +447,10 @@ export function countTags(records: readonly Pick<TaggedCatalogRecord, 'tags'>[])
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }
 
-/** Search tagged catalog records with relevance sorting and contextual tag facets. */
-export function searchCatalogEntries<T extends TaggedCatalogRecord>(
+function filterAndRankEntries<T extends TaggedCatalogRecord>(
   entries: readonly T[],
-  query?: string | CatalogSearchQuery,
-): CatalogSearchResult<T> {
-  const parsed = parseSearchQuery(query);
+  parsed: ParsedCatalogQuery,
+): readonly T[] {
   const scored: { entry: T; score: number; index: number }[] = [];
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index];
@@ -425,7 +461,24 @@ export function searchCatalogEntries<T extends TaggedCatalogRecord>(
   if (parsed.terms.length > 0) {
     scored.sort((a, b) => b.score - a.score || a.index - b.index);
   }
-  const matched = scored.map(row => row.entry);
+  return scored.map(row => row.entry);
+}
+
+/** Match and rank all catalog records satisfying `query`, ignoring `limit`/`offset` pagination. */
+export function matchCatalogEntries<T extends TaggedCatalogRecord>(
+  entries: readonly T[],
+  query?: string | CatalogSearchQuery,
+): readonly T[] {
+  return filterAndRankEntries(entries, parseSearchQuery(query));
+}
+
+/** Search tagged catalog records with relevance sorting and contextual tag facets. */
+export function searchCatalogEntries<T extends TaggedCatalogRecord>(
+  entries: readonly T[],
+  query?: string | CatalogSearchQuery,
+): CatalogSearchResult<T> {
+  const parsed = parseSearchQuery(query);
+  const matched = filterAndRankEntries(entries, parsed);
   const facets = { tags: countTags(matched) };
   const sliced = parsed.limit === undefined
     ? matched.slice(parsed.offset)

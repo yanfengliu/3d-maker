@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "entries": {
+    "art-deco-elevator-portal@default": {
+      "template": "art-deco-elevator-portal",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Stepped marble and brushed-brass elevator lobby surround with parting twin sliding doors, sweeping semicircle floor dial needle, and detachable hall call-button plate.",
+      "recipeHash": "sha256:c0c0e48657c905ef71e304876c6bff7feacaecaf8b0e28cf4eab63891d1cb797",
+      "standardHash": "sha256:72b09f8307892898e8ca8922a6bdf8a61c37128d5b3337e6c6dac8aa06aa4833",
+      "hdHash": "sha256:9aa696c8f39153a88d38483ade76a47684566e1b1aaca2f1033fe91ac0f0ede9",
+      "clips": [
+        "Elevator Arrival"
+      ],
+      "riggedParts": [
+        "FloorDialNeedle",
+        "LeftElevatorDoor",
+        "RightElevatorDoor"
+      ],
+      "detachableParts": [
+        "HallCallPlate"
+      ]
+    },
+    "brass-bellman-cart@default": {
+      "template": "brass-bellman-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Classic birdcage-arched tubular brass luggage trolley with burgundy carpeted bumper deck, rolling swivel casters, swinging top garment rail, and detachable corner bumper straps.",
+      "recipeHash": "sha256:0d9dfce8b68948003b0981b2694742f7945d6ff3d65e4273c8db2f670ca3461d",
+      "standardHash": "sha256:ce3f5b4d8a6d4555faab65c858dc24e87bef658bbbce7c0662eb9b4a43c09885",
+      "hdHash": "sha256:9303ae3c0d425eb7934393a06a8372ae9a7f7274cc1a9da4f707ff8ad720a0a0",
+      "clips": [
+        "Cart Roll"
+      ],
+      "riggedParts": [
+        "FrontLeftWheel",
+        "FrontRightWheel",
+        "GarmentBar"
+      ],
+      "detachableParts": [
+        "BumperStraps"
+      ]
+    },
+    "brass-directory-easel@default": {
+      "template": "brass-directory-easel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Freestanding gilt-brass tripod A-frame event and venue directory easel with a hinged glazed menu display door, tilting rear leg brace, and detachable decorative crest.",
+      "recipeHash": "sha256:0be5a499e4cac36141267170b139584a9caa87cb215ba36e5d87520035bb93c3",
+      "standardHash": "sha256:1e0549e012b6fb8a61e8714671209fe71f7c5d6fddd947cc811190992859574e",
+      "hdHash": "sha256:b76694cc17309203f716acb3e905b9a57404c2ae751ad6b379555a1f2ae84075",
+      "clips": [
+        "Directory Inspect"
+      ],
+      "riggedParts": [
+        "DisplayDoor",
+        "RearLegBrace"
+      ],
+      "detachableParts": [
+        "CrestFinial"
+      ]
+    },
+    "brass-revolving-door@default": {
+      "template": "brass-revolving-door",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Architectural bronze-and-glass cylindrical revolving entrance portal with four rotating glazed door wings, fluted transom drum cornice, and detachable ribbed entry floor mat.",
+      "recipeHash": "sha256:f271fb60fc37a45020469db9a8e273ecba41073d8ef6fef1794e0e8f171ee9f6",
+      "standardHash": "sha256:bd5bae75c87caab229b93717acaed07859458530c0336790c79ee3f89d118ebe",
+      "hdHash": "sha256:9b1dc87120fd4fb26ce28b230db785da8c0a19970c4d3f01e644fea90e3a2c99",
+      "clips": [
+        "Door Revolve"
+      ],
+      "riggedParts": [
+        "RevolvingWings"
+      ],
+      "detachableParts": [
+        "EntryMat"
+      ]
+    },
+    "brass-umbrella-stand@default": {
+      "template": "brass-umbrella-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Real-world scale fluted satin-brass and walnut architectural umbrella depository with a hinged lower drip-pan hatch and detachable folded rain umbrella bundle.",
+      "recipeHash": "sha256:058043aab36106816af08c7875743b44b8510bfb5e8e3beb7032ae5fad4577b9",
+      "standardHash": "sha256:0196f4e24ec750f7baf39b58f92b9a46db0f34e425e88f222e0ce08009019f72",
+      "hdHash": "sha256:a1537054602fa18529a61c30e5340d92721ffd5b24abd795e5cc59b3b24bf712",
+      "clips": [
+        "Drip Hatch Open"
+      ],
+      "riggedParts": [
+        "DripHatch"
+      ],
+      "detachableParts": [
+        "UmbrellaBundle"
+      ]
+    },
+    "concierge-key-cabinet@default": {
+      "template": "concierge-key-cabinet",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tall mahogany and satin-brass pigeonhole key and mail sorting cabinet with upper numbered cubby grid, twin hinged lower supply doors, and detachable hanging brass key fobs.",
+      "recipeHash": "sha256:8b1e85475150ef1bd17418c64b3856a7e476c4d61bbe73e1ca787329947ecd5d",
+      "standardHash": "sha256:e2ab6e857c3adb6f3beccdd3eaa5829475f356be5c05dd37bedfa56bae4faa41",
+      "hdHash": "sha256:6f9af9ce6f8d99e936ec3663d83b4150e216b81e3ccb3c461cb8bb93346accc9",
+      "clips": [
+        "Cabinet Open"
+      ],
+      "riggedParts": [
+        "LeftDoor",
+        "RightDoor"
+      ],
+      "detachableParts": [
+        "KeyFobs"
+      ]
+    },
+    "curbside-doorman-booth@default": {
+      "template": "curbside-doorman-booth",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact bronze-and-timber sidewalk porter and valet sentry kiosk with glazed corner mullions, hinged Dutch lower entry door, tilting transom vent, and detachable brass lantern.",
+      "recipeHash": "sha256:4162480a59475eaf7f7d4dc1f31e3c7abf5f201d395a620db942bd552d572e93",
+      "standardHash": "sha256:92531c4d898b00b58f52d0b819be0c24c235e93d6e6abf9c1603698ca407e1dd",
+      "hdHash": "sha256:dee09477c7a2ba9384be79b8e36574ee8d05a7c1ff0b38d5f7b270ddac928578",
+      "clips": [
+        "Booth Greeting"
+      ],
+      "riggedParts": [
+        "DutchDoor",
+        "TransomVent"
+      ],
+      "detachableParts": [
+        "BoothLantern"
+      ]
+    },
+    "curved-reception-desk@default": {
+      "template": "curved-reception-desk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved architectural walnut reception desk on a recessed brass toe-kick plinth with fluted front ribbing, stepped travertine transaction shelf, rear staff drawers, tilting monitor, and detachable guest accessories.",
+      "recipeHash": "sha256:b09cff545ea93a7c166c68ca5e483cc359909dacef12b78b141dc5adad85c269",
+      "standardHash": "sha256:eba73b0bcce10bdbefcb48d9048bb4b2e878c8f8214037e0219ec810a1da7eec",
+      "hdHash": "sha256:c1f8272450be6788e870e61b32a94cf65df6c35f872f444eebbdf2263284c2d9",
+      "clips": [
+        "Front Desk Check-In",
+        "Screen Tilt"
+      ],
+      "riggedParts": [
+        "KeyDrawer",
+        "CheckInScreen"
+      ],
+      "detachableParts": [
+        "DeskAccessories"
+      ]
+    },
+    "curved-velvet-sofa@default": {
+      "template": "curved-velvet-sofa",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Sculpted semicircular channel-tufted velvet conversation sofa on recessed brass plinth legs with a swiveling brass drink tablet arm and detachable bolster pillows.",
+      "recipeHash": "sha256:3aa15c5801d5119c95f74f7c36a4cb2b55388a0e045343c70d6b64d068de43ad",
+      "standardHash": "sha256:742381b1b64b40ec698872d63a5eb083cd49b8cefcca4550dc109bd12443353e",
+      "hdHash": "sha256:89fa65286f0389748e9665999ca7c98c861d607116e9a1543c397d1ce012023b",
+      "clips": [
+        "Tablet Swivel"
+      ],
+      "riggedParts": [
+        "TabletArm"
+      ],
+      "detachableParts": [
+        "BolsterPillows"
+      ]
+    },
+    "demi-lune-console-table@default": {
+      "template": "demi-lune-console-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Graceful half-round travertine marble and walnut hallway accent console on tapered brass-ferrule legs with a sliding center drawer and detachable table lamp and ceramic urn.",
+      "recipeHash": "sha256:8b71977647b1bd0cd1ba2e5539a77e960ded5843d288f058feddaf0217a124f2",
+      "standardHash": "sha256:21bdb20f1fde736e1921d7cddbb2c6e9bc5298c74980436f9acdac64a222f671",
+      "hdHash": "sha256:595f521cf0a3b5314e5825c2d14462feaaa6da8ff8e46b29ccc41752706e138a",
+      "clips": [
+        "Drawer Slide"
+      ],
+      "riggedParts": [
+        "CenterDrawer"
+      ],
+      "detachableParts": [
+        "ConsoleDecor"
+      ]
+    },
+    "fluted-palm-planter@default": {
+      "template": "fluted-palm-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Architectural fluted matte-ceramic lobby planter on a recessed brass base ring holding a swaying multi-frond indoor Kentia palm with a detachable brass collar band.",
+      "recipeHash": "sha256:f9490ef2ddbc05e1ea4d6616185599ba44f602c50e050e0b6ce95e83c0aac54d",
+      "standardHash": "sha256:53bf15a48742a407d8c87c5642a3a78facf762f57635473a0df96f6df35341ac",
+      "hdHash": "sha256:601b4bdaaf5ce60d902cb56a43123367959bcd23a744e8a07e1ee1469dcfc48a",
+      "clips": [
+        "Breeze Sway"
+      ],
+      "riggedParts": [
+        "PalmCrown"
+      ],
+      "detachableParts": [
+        "BrassCollar"
+      ]
+    },
+    "tiered-magazine-rack@default": {
+      "template": "tiered-magazine-rack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-tier walnut and brass reading console with angled brochure display shelves, twin hinged lower storage cabinet doors, and detachable folded morning newspapers and guides.",
+      "recipeHash": "sha256:39486530143c5b3b691844c363377f127e4755643eae32461ef1369b8fb79042",
+      "standardHash": "sha256:fb639096a2ebc817089c99ff28ae27e5e6ebf9a6060194beb07c701a636b4914",
+      "hdHash": "sha256:4bc0dd18d61788d7fc0ff6b67a1684a5a0ee2f698f8a718d2aeaabf7ed66e1fb",
+      "clips": [
+        "Storage Access"
+      ],
+      "riggedParts": [
+        "LeftCabinetDoor",
+        "RightCabinetDoor"
+      ],
+      "detachableParts": [
+        "PrintedGuides"
+      ]
+    },
+    "tiered-marble-fountain@default": {
+      "template": "tiered-marble-fountain",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Freestanding octagonal travertine atrium centerpiece fountain with stepped lower basin, fluted pedestal bowl, rotating shimmering water rings, and detachable brass finial spout.",
+      "recipeHash": "sha256:a348c4199f9bf24d3f5a31df975c0dfb22b621d919bc6cbb92841eada6ea5c35",
+      "standardHash": "sha256:05d960da3307951cc2add3d9e29ee7ce720e27bfa9a23b74f724270ece1493bc",
+      "hdHash": "sha256:ccf70802d3df795bdbaba733e1e7481601896fb031d398625663949346069a95",
+      "clips": [
+        "Water Flow"
+      ],
+      "riggedParts": [
+        "WaterRipples"
+      ],
+      "detachableParts": [
+        "FinialSpout"
+      ]
+    },
+    "touchscreen-check-in-kiosk@default": {
+      "template": "touchscreen-check-in-kiosk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Modern freestanding architectural self-service express check-in and directory kiosk with a tilting touchscreen bezel, hinged receipt printer hatch, and detachable brochure pocket.",
+      "recipeHash": "sha256:f5cf12d6aa99df7e545ebf8832b2fadf615a010905eee7867eba9687d4ec10e6",
+      "standardHash": "sha256:e3ac9233853470ecf17da16d91c235758bbbb9f4cbcb8d6a7e569416cdf157db",
+      "hdHash": "sha256:cb9a2791c0c225fbe605df71264213bcc79cebdc2e2e973c0f966748f2c4127d",
+      "clips": [
+        "Kiosk Service"
+      ],
+      "riggedParts": [
+        "TouchScreen",
+        "ReceiptHatch"
+      ],
+      "detachableParts": [
+        "BrochurePocket"
+      ]
+    },
+    "travertine-coffee-table@default": {
+      "template": "travertine-coffee-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Low sculptural travertine marble and fluted-brass oval lounge coffee table with a concealed sliding coaster drawer and detachable ceramic floral centerpiece vase.",
+      "recipeHash": "sha256:93a49f3823b3785147e38a321cb1f3e97ea7669c6c13ea0496640e8596f567ad",
+      "standardHash": "sha256:69f6c641d989ce86af411b1157644efc6cdaea631e8f57ca8938ffab2c7dc705",
+      "hdHash": "sha256:8f2b2fc9a4f82a3b083d8f5fac778d998086fafdaa67ad6e2f6352f42d8ac73b",
+      "clips": [
+        "Drawer Pull"
+      ],
+      "riggedParts": [
+        "CoasterDrawer"
+      ],
+      "detachableParts": [
+        "CenterpieceVase"
+      ]
+    },
+    "valet-podium-stand@default": {
+      "template": "valet-podium-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curbside rolling walnut-and-brass valet podium on twin rear casters with a hinged locking writing lid, interior key-hook board, and detachable curbside directional sign.",
+      "recipeHash": "sha256:3453840bdd54f0b29bb69a44694e32079b259ed59cb9eb9528eb8d64b85551dd",
+      "standardHash": "sha256:8c7364d97d02d2b602076f28bb10d29257d3599ca92b4109eeb2ffa734e47b29",
+      "hdHash": "sha256:16263cd22175a3832a9e2df7c12b6696c01ce8acbb0a9b93cd854542fc82909d",
+      "clips": [
+        "Valet Open"
+      ],
+      "riggedParts": [
+        "WritingLid",
+        "RearLeftWheel",
+        "RearRightWheel"
+      ],
+      "detachableParts": [
+        "CurbsideSign"
+      ]
+    },
+    "velvet-rope-stanchion@default": {
+      "template": "velvet-rope-stanchion",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-post curved VIP queue barrier of weighted domed brass stanchions linked by swaying draped velvet ropes and topped with a detachable brass placard frame.",
+      "recipeHash": "sha256:b82f1137ac6cdd1ca2c8ef522aa705df8ac179c77ff5eb8e901b5b67832ff20b",
+      "standardHash": "sha256:d4c7530f4984924ee0985f5ab0bdbfa7063915b15e08c6ebbd4c8a593774b051",
+      "hdHash": "sha256:aa85cd3231ac590dc8015810fd4222e86b564052b29d31b45e2a94362baa1182",
+      "clips": [
+        "Rope Sway"
+      ],
+      "riggedParts": [
+        "LeftRope",
+        "RightRope"
+      ],
+      "detachableParts": [
+        "CenterPlacard"
+      ]
+    },
+    "vintage-luggage-scale@default": {
+      "template": "vintage-luggage-scale",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Heritage standing cast-iron and fluted-brass platform baggage scale with a checkered weigh deck, pivoting counterpoise beam, sweeping dial pointer, and detachable brass weights.",
+      "recipeHash": "sha256:02e95f486a0299caa1094536cb562a7aa0c66dd00a32be129a47bfa995ee036a",
+      "standardHash": "sha256:7360f1e84ce5ed155c14b4d56ad718c6d4ff2065444e26590060b9da054ea4e6",
+      "hdHash": "sha256:3fc5a01ac8c43f8bf4458e8fa9a6fefbabd401b46e993fa2cdc87d9de06139ea",
+      "clips": [
+        "Weigh Reading"
+      ],
+      "riggedParts": [
+        "DialNeedle",
+        "CounterpoiseBeam"
+      ],
+      "detachableParts": [
+        "CalibrationWeights"
+      ]
+    }
+  },
+  "repairs": []
+}
