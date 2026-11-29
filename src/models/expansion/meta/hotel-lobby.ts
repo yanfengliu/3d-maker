@@ -324,4 +324,4 @@ const allHotelLobbyMeta: readonly ExpansionMetaItem[] = [
   },
 ];
 
-export const hotelLobbyMeta: readonly ExpansionMetaItem[] = allHotelLobbyMeta.slice(0, 1);
+export const hotelLobbyMeta: readonly ExpansionMetaItem[] = allHotelLobbyMeta;
