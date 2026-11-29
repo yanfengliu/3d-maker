@@ -67,6 +67,42 @@
             "changes": "The airport simplified the mesh and sampled poses. This export reconstructs its named skin, vertex colors and native idle, walk and seated frames for portable playback."
           },
           "description": "Lower-detail version of Family Traveller for distant airport crowds. Its 299 triangles, 212 vertices and 23 joints reproduce the airport's three sampled animations. The standalone mesh wears the source palette."
+        },
+        {
+          "version": 2,
+          "file": "sfo-family-traveller-distant/v2.glb",
+          "sha256": "630e8f46018115d05dd9a7ca51bff49959217127552b92f042001b25b0e8cd23",
+          "bytes": 146076,
+          "dimensionsMetres": {
+            "width": 0.7762,
+            "height": 1.7022,
+            "depth": 0.8099
+          },
+          "origin": "The airport character's floor origin in metres. +Y is up and +Z faces forward. Dimensions are measured in the first idle pose.",
+          "source": {
+            "repository": "https://github.com/yanfengliu/airport",
+            "builder": "tools/models/distant-traveller-v2.mjs",
+            "builderGitBlob": "a97438667daab69986b749e97d4d76ef4b0c9ca5",
+            "geometry": "src/render/dynamic/distant-traveller-v2.json",
+            "geometryGitBlob": "fcd3c2d90354fbb8162d539d5748c6959687a518",
+            "sourceModel": "public/models/family-traveller-9af47e.bin",
+            "sourceModelSHA256": "1988c68bd978e377369c5580547072c7321c543e017945e9405de9088f898eb0",
+            "rig": "src/render/models/claim-motion-v1.json",
+            "rigGitBlob": "b398836b354396ea45f13257a918e4aebc005fc8",
+            "extractorRepository": "https://github.com/yanfengliu/3d-maker",
+            "extractor": "scripts/export-sfo-site-assets.mjs",
+            "retainedGeometry": "scripts/site-asset-sources/sfo-family-traveller/v2.json",
+            "retainedGeometrySHA256": "d2ad013712dcdcb4062f8253a608ed3bd09b93240bb51e6e741b26ee47095eb4",
+            "retainedBind": "scripts/site-asset-sources/sfo-family-traveller/bind.json",
+            "retainedBindGitBlob": "30949969e7ba6872e4ab68e97b25b2d3e237cd1d"
+          },
+          "credits": {
+            "model": "Family Traveller by Polyfork. CC BY 4.0.",
+            "source": "https://polyfork.dev/asset/family-traveller-9af47e",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "changes": "Reconstructed closed, rigid garment and body sections from the original Family Traveller, preserving the wardrobe palette, original joint hierarchy and sampled poses. Exported the airport mesh and native clips as a glTF skin."
+          },
+          "description": "A single animated skin for distant airport crowds. The 338 triangles and 242 vertices form closed sections around 23 named joints. The GLB includes eight walking, four idle and one seated sample."
         }
       ]
     },

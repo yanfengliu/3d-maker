@@ -14,6 +14,8 @@ The [fixed Terminal 1 staircase](../public/datasets/site-assets/sfo-terminal-sta
 
 The [distant Family Traveller](../public/datasets/site-assets/sfo-family-traveller-distant/v1.glb) is a 299-triangle derivative of Polyfork’s Family Traveller. It keeps 23 named joints and the airport’s eight walking, four idle and one seated samples. The GLB starts in its idle pose. Its shape is intended for distant crowd rendering. [Original asset and credit](https://polyfork.dev/asset/family-traveller-9af47e)
 
+[V2 of the distant Family Traveller](../public/datasets/site-assets/sfo-family-traveller-distant/v2.glb) reconstructs the coat, sleeves, legs, head, hands and backpack as closed sections that move with their joints. Its 338 triangles preserve the source wardrobe colours and 13 pose samples. The [released geometry](../scripts/site-asset-sources/sfo-family-traveller/v2.json) and [joint hierarchy and bind translations](../scripts/site-asset-sources/sfo-family-traveller/bind.json) are retained with the exporter. Run `node scripts/export-sfo-site-assets.mjs sfo-family-traveller-distant --version 2` to reproduce its bytes and verify the animated vertices. In a checkout without the V2 GLB, add `--write` to generate it.
+
 To verify a release against the airport checkout containing its recorded source blobs, run `node scripts/export-sfo-site-assets.mjs /path/to/airport sfo-terminal-stair` or substitute `sfo-family-traveller-distant`. The checker imports the shipped GLB and compares its vertices, colors and triangle indices to the source. For the character, it also compares the deformed vertices in every sampled pose. In a checkout where the release file is absent, append `--write` to generate it.
 
 ## Polyfork dataset

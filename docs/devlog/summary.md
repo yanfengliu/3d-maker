@@ -1,6 +1,7 @@
 # Devlog
 
 - 2026-11-28 — Model and dataset versions can retire after a demonstrated improvement with no regression or side effect. The history guard retains their fingerprints, and old procedural recipe IDs resolve to the verified successor. [Model replacement rules](../policies/local-rules.md)
+- 2026-11-28 — The SFO Family Traveller’s distant V2 skin has 338 triangles forming closed garments and limbs across 23 joints. Its GLB regenerates from retained source and preserves all 13 sampled poses. [Site model dataset](../work/9_site-model-dataset/plan.md)
 
 - 2026-11-28 — Added versatile multi-facet tag indexing and search across the entire Form Foundry catalog (`src/data/tags.ts`, `src/data/catalog-core.ts`, `src/data/publish.ts`, `src/data/recipe.ts`, `src/data/browse.ts`, `src/sdk.ts`, `src/sdk-core.ts`, `src/studio/{shelf,filter-state,agent-api,main}.ts`, `src/ui/{layout.ts,workspace.css}`, `scripts/search-catalog.mjs`, `public/llms.txt`): every original model and `dist/catalog.json` entry now exposes normalized multi-facet `tags` (themes, spaces, objects, materials, styles), searchable via `searchCatalog` / `listTags` in the SDK, `searchTemplates` / `listTags` / `setBrowseFilter` on `window.forgeStudio`, `npm run catalog:search` CLI, and Studio UI `#tag`/`tag:`/`-tag` search, contextual `TAG FILTER` pills with live drilldown counts, removable filter chips, and clickable model header tags (verified with `npm run verify` 54/54 suites and full `npm run check:studio`).
 

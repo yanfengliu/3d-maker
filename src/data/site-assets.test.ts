@@ -66,6 +66,7 @@ describe('versioned site assets', () => {
     const pinned: Record<string, string> = {
       'sfo-international-roof/1': 'aa283770dec730727f2da3907097185477cceb76753ac7297b019290a5796f55',
       'sfo-family-traveller-distant/1': '08193f5525149ee185782252a25650bc56faac7c998154991166cc442549622f',
+      'sfo-family-traveller-distant/2': '947eb7fd7dd90a3e76b284754a26d3a33ef4b9e42cb076bb2619cf52f04cdc38',
       'sfo-terminal-stair/1': '324ccc9f96b55c21a44efcb39b33a32907e41921a56719a6de5ad1c5a635020f',
     };
     const retired = siteAssetReplacements;

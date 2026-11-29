@@ -39,3 +39,9 @@ The registered v1 is 273,100 bytes and contains 21,470 triangles. Its six meshes
 The catalog gains two versioned exports from the airport scene. Check every retained character vertex against the reduced pose atlas and each staircase tread and landing against its authored elevation. Inspect both exports through the studio importer and retain the source blobs, credits and release digests in the catalog.
 
 Both v1 GLBs passed source correspondence and seven-view studio import. The T1 export contains 1,182 triangles. The Family Traveller export contains 299 triangles and 23 animated joints. The [integration review](reviews/4_integration.md) independently measured all thirteen character samples and confirmed all five source fingerprints. All 9,903 unit tests, strict TypeScript, zero-warning ESLint, app and SDK builds, bundle checks, and both studio browser gates passed.
+
+## Distant Family Traveller surface repair
+
+Register a second release of the existing SFO Family Traveller derivative. Retain its source palette, original joint rig, metre scale and native idle, walking and seated animations. Check that each posed body section has closed, consistently wound surfaces, rebuild the GLB from geometry and bind data retained in this repository, and inspect the imported model from the six cardinal directions and a perspective view.
+
+The released GLB contains one 338-triangle skin with 242 vertices and 23 joints. It reproduced byte-for-byte from the retained inputs, and all 13 native pose samples matched the airport source. Each triangle belongs to a single moving section, and every physical edge has two oppositely wound faces. The studio imported the GLB at 0.7762 × 1.7022 × 0.8099 metres and framed it from seven directions at 1280 × 960 without clipping. The original V1 GLB and metadata keep their recorded digests.
