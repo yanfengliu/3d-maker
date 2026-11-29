@@ -13,7 +13,9 @@ export interface TaggedCatalogRecord {
   readonly browseCategory: BrowseCategory;
   readonly pack: string;
   readonly theme?: string;
+  readonly themeLabel?: string;
   readonly collection?: string;
+  readonly collectionLabel?: string;
   readonly tags: readonly string[];
 }
 
@@ -24,6 +26,7 @@ export interface CatalogSearchQuery {
   readonly excludeTags?: readonly string[];
   readonly category?: BrowseCategory | readonly BrowseCategory[];
   readonly theme?: string;
+  readonly collection?: string;
   readonly pack?: string;
   readonly limit?: number;
   readonly offset?: number;
@@ -37,6 +40,7 @@ export interface ParsedCatalogQuery {
   readonly tagMode: 'all' | 'any';
   readonly categories: readonly BrowseCategory[];
   readonly theme?: string;
+  readonly collection?: string;
   readonly pack?: string;
   readonly limit?: number;
   readonly offset: number;
@@ -266,6 +270,7 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
   const excludeSet = new Set<string>();
   const categorySet = new Set<BrowseCategory>();
   let theme = query.theme ? normalizeTag(query.theme) : undefined;
+  let collection = query.collection ? normalizeTag(query.collection) : undefined;
   let pack = query.pack ? normalizeTag(query.pack) : undefined;
 
   if (query.tags) {
@@ -301,6 +306,9 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
       } else if (lower.startsWith('theme:')) {
         const clean = normalizeTag(lower.slice(6));
         if (clean) theme = clean;
+      } else if (lower.startsWith('collection:') || lower.startsWith('col:')) {
+        const clean = normalizeTag(lower.startsWith('collection:') ? lower.slice(11) : lower.slice(4));
+        if (clean) collection = clean;
       } else if (lower.startsWith('pack:')) {
         const clean = normalizeTag(lower.slice(5));
         if (clean) pack = clean;
@@ -324,6 +332,7 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
     tagMode: query.tagMode === 'any' ? 'any' : 'all',
     categories: [...categorySet],
     ...(theme ? { theme } : {}),
+    ...(collection ? { collection } : {}),
     ...(pack ? { pack } : {}),
     ...(typeof query.limit === 'number' && Number.isFinite(query.limit) && query.limit >= 0
       ? { limit: Math.floor(query.limit) }
@@ -339,9 +348,13 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   if (parsed.categories.length > 0 && !parsed.categories.includes(record.browseCategory)) return 0;
   if (parsed.pack && normalizeTag(record.pack) !== parsed.pack) return 0;
   if (parsed.theme) {
-    const matchesTheme = (record.theme && normalizeTag(record.theme) === parsed.theme)
-      || record.tags.includes(parsed.theme);
+    const matchesTheme = record.theme
+      ? normalizeTag(record.theme) === parsed.theme || record.tags.includes(parsed.theme)
+      : record.tags.includes(parsed.theme);
     if (!matchesTheme) return 0;
+  }
+  if (parsed.collection) {
+    if (!record.collection || normalizeTag(record.collection) !== parsed.collection) return 0;
   }
 
   for (const tag of parsed.excludeTags) {
@@ -360,8 +373,8 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   const codeLower = record.code.toLowerCase();
   const descLower = record.description.toLowerCase();
   const packLower = record.pack.toLowerCase();
-  const themeLower = (record.theme ?? '').toLowerCase();
-  const collectionLower = (record.collection ?? '').toLowerCase();
+  const themeLower = `${record.theme ?? ''} ${record.themeLabel ?? ''}`.toLowerCase();
+  const collectionLower = `${record.collection ?? ''} ${record.collectionLabel ?? ''}`.toLowerCase();
   const categoryText = `${record.browseCategory} ${CATEGORY_SEARCH_LABELS[record.browseCategory]}`;
 
   for (const bad of parsed.excludeTerms) {

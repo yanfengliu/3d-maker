@@ -7,6 +7,7 @@ import {
 } from '../models/variations-meta.ts';
 import type { BrowseCategory } from './browse.ts';
 import { deriveCatalogTags } from './tags.ts';
+import { resolveItemTaxonomy } from './taxonomy.ts';
 
 export type TemplateId = string;
 
@@ -30,8 +31,10 @@ export interface CatalogEntry {
   category: 'Object' | 'Character';
   browseCategory: BrowseCategory;
   pack: string;
-  theme?: string;
-  collection?: string;
+  theme: string;
+  themeLabel: string;
+  collection: string;
+  collectionLabel: string;
   tags: readonly string[];
   recipe: Recipe;
   description: string;
@@ -45,6 +48,7 @@ interface EntryOptions {
   readonly collection?: string;
   readonly explicitTags?: readonly string[];
   readonly packTags?: readonly string[];
+  readonly packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>;
 }
 
 function starter(
@@ -58,6 +62,17 @@ function starter(
   opts: EntryOptions,
 ): CatalogEntry {
   const named = variationsMetaForTemplate(id).map(v => ({ id: v.id, label: v.label, situation: v.situation }));
+  const resolved = resolveItemTaxonomy(
+    {
+      id,
+      code,
+      pack: opts.pack,
+      browseCategory: opts.browseCategory,
+      ...(opts.theme ? { theme: opts.theme } : {}),
+      ...(opts.collection ? { collection: opts.collection } : {}),
+    },
+    opts.packTaxonomy,
+  );
   const tags = deriveCatalogTags({
     id,
     code,
@@ -65,8 +80,8 @@ function starter(
     description,
     browseCategory: opts.browseCategory,
     pack: opts.pack,
-    ...(opts.theme ? { theme: opts.theme } : {}),
-    ...(opts.collection ? { collection: opts.collection } : {}),
+    theme: resolved.theme,
+    collection: resolved.collection,
     ...(opts.explicitTags ? { explicitTags: opts.explicitTags } : {}),
     ...(opts.packTags ? { packTags: opts.packTags } : {}),
   });
@@ -76,8 +91,10 @@ function starter(
     category,
     browseCategory: opts.browseCategory,
     pack: opts.pack,
-    ...(opts.theme ? { theme: opts.theme } : {}),
-    ...(opts.collection ? { collection: opts.collection } : {}),
+    theme: resolved.theme,
+    themeLabel: resolved.themeLabel,
+    collection: resolved.collection,
+    collectionLabel: resolved.collectionLabel,
     tags,
     description,
     recipe: { version: 1, template: id, name, primary, accent, scale: 1, proportion: 1, detail: true, quality: 'hd' },
@@ -108,6 +125,7 @@ function entryFromMeta(
     ...(collection ? { collection } : {}),
     ...(asset.tags ? { explicitTags: asset.tags } : {}),
     ...(hint?.tags ? { packTags: hint.tags } : {}),
+    ...(packTaxonomy ? { packTaxonomy } : {}),
   });
 }
 

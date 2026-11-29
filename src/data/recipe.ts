@@ -19,8 +19,23 @@ import {
   type CatalogSearchResult,
   type TagCount,
 } from './tags.ts';
+import {
+  buildCatalogTaxonomy,
+  type CatalogCollectionSummary,
+  type CatalogThemeSummary,
+} from './taxonomy.ts';
 
-export type { CatalogEntry, CatalogSearchQuery, CatalogSearchResult, Recipe, TagCount, TemplateId, VariationSummary };
+export type {
+  CatalogCollectionSummary,
+  CatalogEntry,
+  CatalogSearchQuery,
+  CatalogSearchResult,
+  CatalogThemeSummary,
+  Recipe,
+  TagCount,
+  TemplateId,
+  VariationSummary,
+};
 
 export interface ModelVariationEntry extends VariationSummary {
   key: string;
@@ -59,6 +74,12 @@ export function searchCatalog(query?: string | CatalogSearchQuery): CatalogSearc
 /** Return sorted tag counts across the full catalog or narrowed to a search/filter query. */
 export function listTags(query?: string | CatalogSearchQuery): readonly TagCount[] {
   return searchCatalogEntries(searchableCatalog, query).facets.tags;
+}
+
+/** Return the ordered two-level Theme + Sub-collection taxonomy across the full catalog or a narrowed query. */
+export function listTaxonomy(query?: string | CatalogSearchQuery): readonly CatalogThemeSummary[] {
+  const entries = query ? searchCatalogEntries(searchableCatalog, query).items : catalog;
+  return buildCatalogTaxonomy(entries);
 }
 
 const templateIds = new Set<string>(catalog.map(entry => entry.id));

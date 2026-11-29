@@ -355,24 +355,62 @@ export async function verifyBrowsing(page, fixture, out) {
   await waitGrid(page, Math.min(PAGE_SIZE, origChars));
   await open(page, 'Field Pilot').click();
 
-  // Verify versatile tag search across UI pills, #tag search, model tag pills, and window.forgeStudio API.
+  // Verify versatile tag search AND two-level Theme + Sub-collection taxonomy across UI and window.forgeStudio API.
   const tagApiCheck = await page.evaluate(() => {
+    const airportAll = window.forgeStudio.searchTemplates('#airport');
     const luggage = window.forgeStudio.searchTemplates({ tags: ['airport', 'luggage'] });
     const inline = window.forgeStudio.searchTemplates('#airport -tag:suitcase');
     const tags = window.forgeStudio.listTags({ tags: ['airport'] });
-    return { luggageTotal: luggage.total, inlineTotal: inline.total, hasAirportTag: tags.some(t => t.tag === 'airport') };
+    const taxonomy = window.forgeStudio.listTaxonomy();
+    const airportTheme = taxonomy.find(t => t.id === 'airport');
+    return {
+      airportTotal: airportAll.total,
+      luggageTotal: luggage.total,
+      inlineTotal: inline.total,
+      hasAirportTag: tags.some(t => t.tag === 'airport'),
+      themeCount: taxonomy.length,
+      airportThemeCount: airportTheme?.count ?? 0,
+      airportCollections: airportTheme?.collections.length ?? 0,
+    };
   });
   assert.ok(tagApiCheck.luggageTotal >= 14, 'Expected >= 14 airport+luggage models via searchTemplates');
-  assert.ok(tagApiCheck.inlineTotal > 0 && tagApiCheck.inlineTotal < tagApiCheck.luggageTotal, 'Expected negative tag exclusion to narrow results');
+  assert.ok(tagApiCheck.airportTotal >= 94, 'Expected >= 94 airport models via searchTemplates');
+  assert.ok(tagApiCheck.inlineTotal > 0 && tagApiCheck.inlineTotal < tagApiCheck.airportTotal, 'Expected negative tag exclusion to narrow results');
   assert.ok(tagApiCheck.hasAirportTag, 'Expected listTags() to expose airport tag');
+  assert.ok(tagApiCheck.themeCount >= 10, 'Expected >= 10 catalog themes from listTaxonomy()');
+  assert.equal(tagApiCheck.airportThemeCount, 94, 'Expected 94 models in Airport & Travel theme');
+  assert.equal(tagApiCheck.airportCollections, 8, 'Expected 8 sub-collections in Airport & Travel theme');
 
-  await page.evaluate(() => window.forgeStudio.setBrowseFilter({ source: 'original', category: 'all', query: '', tags: ['airport'] }));
-  await waitGrid(page, Math.min(PAGE_SIZE, tagApiCheck.luggageTotal));
+  await page.evaluate(() => window.forgeStudio.setBrowseFilter({ source: 'original', theme: 'all', collection: 'all', category: 'all', query: '', tags: ['airport'] }));
+  await waitGrid(page, Math.min(PAGE_SIZE, tagApiCheck.airportTotal));
   await page.locator('#activeFilters [data-clear-filter="tag"][data-clear-value="airport"]').waitFor({ state: 'visible' });
   await page.clock.fastForward(200);
   await page.screenshot({ path: join(out, 'tag-search-active.png') });
+  await page.locator('#tagFilterInput').fill('suitcase');
   await page.locator('#inventoryTags button[data-tag="suitcase"]').click();
   await page.locator('#activeFilters [data-clear-filter="tag"][data-clear-value="suitcase"]').waitFor({ state: 'visible' });
+  await page.locator('#tagFilterInput').fill('');
+  await page.locator('#activeFilters [data-clear-filter="all"]').click();
+  await page.waitForFunction(
+    expected => new RegExp('\\b' + expected + '\\b').test(document.querySelector('#inventoryTotal')?.textContent ?? ''),
+    String(totalAssets),
+  );
+  // Click Theme -> Airport & Travel, inspect contextual Sub-collection pills, then drill into Luggage & Bags (14) and Janitor & Custodial (10).
+  await page.locator('#inventoryThemes button[data-theme-filter="airport"]').click();
+  await page.waitForFunction(() => /\b94\b/.test(document.querySelector('#inventoryTotal')?.textContent ?? ''));
+  assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel');
+  await page.locator('#inventoryCollections').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#inventoryCollections button[data-collection-filter]').count(), 9);
+  await page.clock.fastForward(200);
+  await page.screenshot({ path: join(out, 'taxonomy-airport-theme.png') });
+  await page.locator('#inventoryCollections button[data-collection-filter="airport-luggage"]').click();
+  await waitGrid(page, 14);
+  assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel · Luggage & Bags');
+  await page.clock.fastForward(200);
+  await page.screenshot({ path: join(out, 'taxonomy-airport-luggage.png') });
+  await page.locator('#inventoryCollections button[data-collection-filter="airport-janitor"]').click();
+  await waitGrid(page, 10);
+  assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel · Janitor & Custodial');
   await page.locator('#activeFilters [data-clear-filter="all"]').click();
   await page.waitForFunction(
     expected => new RegExp('\\b' + expected + '\\b').test(document.querySelector('#inventoryTotal')?.textContent ?? ''),

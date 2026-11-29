@@ -1,5 +1,6 @@
 import { loadNodeCatalog } from '../src/data/publish.ts';
 import { searchCatalogEntries } from '../src/data/tags.ts';
+import { buildCatalogTaxonomy } from '../src/data/taxonomy.ts';
 
 function parseArgs(argv) {
   const tags = [];
@@ -8,9 +9,11 @@ function parseArgs(argv) {
   const textParts = [];
   let tagMode = 'all';
   let theme;
+  let collection;
   let pack;
   let limit;
   let listTagsOnly = false;
+  let listTaxonomyOnly = false;
   let json = false;
 
   for (let i = 0; i < argv.length; i++) {
@@ -28,6 +31,8 @@ function parseArgs(argv) {
       if (next) categories.push(...next.split(','));
     } else if (arg === '--theme') {
       theme = argv[++i];
+    } else if (arg === '--collection') {
+      collection = argv[++i];
     } else if (arg === '--pack') {
       pack = argv[++i];
     } else if (arg === '--limit' || arg === '-n') {
@@ -35,11 +40,13 @@ function parseArgs(argv) {
       if (Number.isFinite(parsed) && parsed >= 0) limit = parsed;
     } else if (arg === '--list-tags') {
       listTagsOnly = true;
+    } else if (arg === '--list-taxonomy') {
+      listTaxonomyOnly = true;
     } else if (arg === '--json') {
       json = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: npm run catalog:search -- [query words | #tag | -tag] [--tag a,b] [--any] [--exclude-tag x] [--category prop] [--theme hotel] [--pack id] [--limit 20] [--list-tags] [--json]',
+        'Usage: npm run catalog:search -- [query words | #tag | -tag] [--tag a,b] [--any] [--exclude-tag x] [--category prop] [--theme airport] [--collection airport-luggage] [--pack id] [--limit 20] [--list-tags | --list-taxonomy] [--json]',
       );
       process.exit(0);
     } else {
@@ -55,20 +62,35 @@ function parseArgs(argv) {
       ...(excludeTags.length ? { excludeTags } : {}),
       ...(categories.length ? { category: categories } : {}),
       ...(theme ? { theme } : {}),
+      ...(collection ? { collection } : {}),
       ...(pack ? { pack } : {}),
       ...(limit !== undefined ? { limit } : {}),
     },
     listTagsOnly,
+    listTaxonomyOnly,
     json,
   };
 }
 
-const { query, listTagsOnly, json } = parseArgs(process.argv.slice(2));
+const { query, listTagsOnly, listTaxonomyOnly, json } = parseArgs(process.argv.slice(2));
 const catalog = await loadNodeCatalog();
 const searchable = catalog.map(entry => ({ ...entry, name: entry.recipe.name }));
 const result = searchCatalogEntries(searchable, query);
 
-if (listTagsOnly) {
+if (listTaxonomyOnly) {
+  const taxonomy = buildCatalogTaxonomy(result.items);
+  if (json) {
+    console.log(JSON.stringify({ totalMatches: result.total, themes: taxonomy }, null, 2));
+  } else {
+    console.log(`Taxonomy across ${result.total} matched models (${taxonomy.length} themes):`);
+    for (const theme of taxonomy) {
+      console.log(`  ${theme.label} (${theme.id}) — ${theme.count}`);
+      for (const col of theme.collections) {
+        console.log(`    · ${col.label} (${col.id}): ${col.count}`);
+      }
+    }
+  }
+} else if (listTagsOnly) {
   const tags = query.limit !== undefined ? result.facets.tags.slice(0, query.limit) : result.facets.tags;
   if (json) {
     console.log(JSON.stringify({ totalMatches: result.total, tags }, null, 2));

@@ -16,6 +16,11 @@ import {
   type TagCount,
   type TaggedCatalogRecord,
 } from './tags';
+import {
+  buildCatalogTaxonomy,
+  type CatalogThemeSummary,
+  type ResolvedTaxonomy,
+} from './taxonomy';
 
 import legacyIds from './legacy-humanoids.json';
 
@@ -43,6 +48,8 @@ export const PAGE_SIZE_OPTIONS = [24, 36, 48, 96] as const;
 export interface BrowseQuery {
   source: BrowseSource;
   category: BrowseCategory | 'all';
+  theme?: string;
+  collection?: string;
   query: string;
   tags?: readonly string[];
   page: number;
@@ -57,6 +64,10 @@ interface Card {
   title: string;
   category: BrowseCategory;
   thumbnailUrl: string;
+  theme?: string;
+  themeLabel?: string;
+  collection?: string;
+  collectionLabel?: string;
   tags?: readonly string[];
 }
 export type BrowseItem = Card & (
@@ -96,7 +107,12 @@ function savedCard(entry: SavedAsset | ImportEntry): { item: BrowseItem; record:
     });
     const item: BrowseItem = {
       key: 'saved:' + entry.id, source: 'saved', entry, title: entry.recipe.name,
-      category: cat, thumbnailUrl: './previews/' + entry.recipe.template + '.webp', tags,
+      category: cat, thumbnailUrl: './previews/' + entry.recipe.template + '.webp',
+      ...(base ? {
+        theme: base.theme, themeLabel: base.themeLabel,
+        collection: base.collection, collectionLabel: base.collectionLabel,
+      } : {}),
+      tags,
     };
     return {
       item,
@@ -107,8 +123,10 @@ function savedCard(entry: SavedAsset | ImportEntry): { item: BrowseItem; record:
         description: base?.description ?? '',
         browseCategory: cat,
         pack: base?.pack ?? 'saved',
-        ...(base?.theme ? { theme: base.theme } : {}),
-        ...(base?.collection ? { collection: base.collection } : {}),
+        ...(base ? {
+          theme: base.theme, themeLabel: base.themeLabel,
+          collection: base.collection, collectionLabel: base.collectionLabel,
+        } : {}),
         tags,
       },
     };
@@ -140,7 +158,10 @@ function collectLocalCandidates(
       candidates.push({
         item: {
           key: 'original:' + row.id, source: 'original', recipe: row.recipe, title: row.recipe.name,
-          category: row.browseCategory, thumbnailUrl: './previews/' + row.id + '.webp', tags: row.tags,
+          category: row.browseCategory, thumbnailUrl: './previews/' + row.id + '.webp',
+          theme: row.theme, themeLabel: row.themeLabel,
+          collection: row.collection, collectionLabel: row.collectionLabel,
+          tags: row.tags,
         },
         record: { ...row, name: row.recipe.name },
       });
@@ -157,10 +178,14 @@ function collectLocalCandidates(
 
 export function localBrowseItems(filters: BrowseQuery, locals: BrowseLocals): BrowseItem[] {
   const candidates = collectLocalCandidates(filters, locals);
+  const activeTheme = filters.theme && filters.theme !== 'all' ? filters.theme : undefined;
+  const activeCollection = filters.collection && filters.collection !== 'all' ? filters.collection : undefined;
   const parsed = parseSearchQuery({
     text: filters.query,
     ...(filters.tags?.length ? { tags: filters.tags } : {}),
     ...(filters.category !== 'all' ? { category: filters.category } : {}),
+    ...(activeTheme ? { theme: activeTheme } : {}),
+    ...(activeCollection ? { collection: activeCollection } : {}),
   });
   const matched: { item: BrowseItem; score: number; index: number }[] = [];
   for (let index = 0; index < candidates.length; index++) {
@@ -179,6 +204,23 @@ export function localBrowseItems(filters: BrowseQuery, locals: BrowseLocals): Br
 export function localBrowseTags(filters: BrowseQuery, locals: BrowseLocals): readonly TagCount[] {
   const items = localBrowseItems(filters, locals);
   return countTags(items.map(item => ({ tags: item.tags ?? [] })));
+}
+
+/** Compute contextual Theme + Sub-collection counts for local assets matching `filters`. */
+export function localBrowseTaxonomy(filters: BrowseQuery, locals: BrowseLocals): readonly CatalogThemeSummary[] {
+  const items = localBrowseItems(filters, locals);
+  const resolved: ResolvedTaxonomy[] = [];
+  for (const item of items) {
+    if (item.theme && item.themeLabel && item.collection && item.collectionLabel) {
+      resolved.push({
+        theme: item.theme,
+        themeLabel: item.themeLabel,
+        collection: item.collection,
+        collectionLabel: item.collectionLabel,
+      });
+    }
+  }
+  return buildCatalogTaxonomy(resolved);
 }
 
 function resolvePageSize(value?: number): number {
@@ -333,7 +375,8 @@ export async function browseAssets(filters: BrowseQuery, locals: BrowseLocals, s
   signal?.throwIfAborted();
   const size = resolvePageSize(filters.pageSize);
   const local = localBrowseItems(filters, locals);
-  if (filters.source === 'original' || filters.source === 'saved' || filters.category === 'import') {
+  const taxonomyScoped = (filters.theme && filters.theme !== 'all') || (filters.collection && filters.collection !== 'all');
+  if (filters.source === 'original' || filters.source === 'saved' || filters.category === 'import' || taxonomyScoped) {
     return localPage(local, filters.page, size);
   }
 
