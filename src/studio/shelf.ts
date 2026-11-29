@@ -1,5 +1,5 @@
 import {
-  browseAssets, categories, categoryLabel, DEFAULT_PAGE_SIZE, localBrowseItems, localBrowseTags, PAGE_SIZE_OPTIONS,
+  browseAssets, categories, categoryLabel, DEFAULT_PAGE_SIZE, localBrowseItems, PAGE_SIZE_OPTIONS,
   type BrowseCategory, type BrowseItem, type BrowseLocals, type BrowseQuery, type BrowseSource,
 } from '../data/browse';
 import { normalizeTag } from '../data/tags';
@@ -11,6 +11,11 @@ import { el, escapeHtml, report, notify } from '../ui/dom';
 import { icon, type Icon } from '../ui/icons';
 import { loadCharacterAnimations } from '../animation/lazy';
 import { buildActiveFilterChips, formatListingTitle, formatSourceBadge } from './filter-state';
+import {
+  collectionLabelOf, defaultTaxonomyLookup, renderCollectionBar, renderModelTags, renderTagPills,
+  resolveNextBrowseFilter, themeLabelOf, themesMarkup, updateThemeCounts,
+  type ActiveBrowseFilter, type BrowseFilterPatch,
+} from './shelf-taxonomy';
 import { ensureStudioTemplateLoaded, needsExpansionLoad } from '../models/studio-build';
 import { thumbnail } from './thumbnails';
 
@@ -50,25 +55,14 @@ interface Actions {
   deleted: (id: string) => void;
   activeKey: () => string | null;
 }
-const hiddenDefaultTags = new Set<string>(['prop', 'object', 'character', 'person', 'vehicle', 'building', 'animal', 'terrain', 'ultra', 'attachment', 'item']);
 
-export interface BrowseFilterPatch {
-  source?: BrowseSource;
-  category?: BrowseCategory | 'all';
-  query?: string;
-  tags?: readonly string[];
-}
-
-export interface ActiveBrowseFilter {
-  source: BrowseSource;
-  category: BrowseCategory | 'all';
-  query: string;
-  tags: string[];
-}
+export type { ActiveBrowseFilter, BrowseFilterPatch };
 
 export function setupShelf(actions: Actions) {
   const grid = el('assetGrid');
   const query = el<HTMLInputElement>('inventorySearch');
+  const themesBox = el('inventoryThemes');
+  const collectionsBox = el('inventoryCollections');
   const tagSearch = el<HTMLInputElement>('tagFilterInput');
   const tagsBox = el('inventoryTags');
   const assetTagsBox = el('assetTags');
@@ -77,8 +71,8 @@ export function setupShelf(actions: Actions) {
   const prev = el<HTMLButtonElement>('inventoryPrev'), next = el<HTMLButtonElement>('inventoryNext');
   let perPage = readPageSizePreference();
   pageSizeSelect.value = String(perPage);
-  const filters: BrowseQuery & { tags: string[] } = {
-    source: 'all', category: 'all', query: '', tags: [], page: 1, pageSize: perPage,
+  const filters: BrowseQuery & { theme: string; collection: string; tags: string[] } = {
+    source: 'all', theme: 'all', collection: 'all', category: 'all', query: '', tags: [], page: 1, pageSize: perPage,
   };
   let locals: BrowseLocals = { recipes: [], imports: [] };
   let load: AbortController | undefined, opening: AbortController | undefined;
@@ -120,9 +114,10 @@ export function setupShelf(actions: Actions) {
       <span class="no-picture">${icon(categoryIcons[item.category],36)}</span>
       ${image ? `<img src="${escapeHtml(image)}" alt="" ${imgAttr}/>` : ''}
       <span class="selection-tick">${icon('check',11)}</span></div>`;
+    const subtitle = item.source === 'original' && item.collectionLabel ? escapeHtml(item.collectionLabel) : categoryLabel(item.category);
     const remove = item.source === 'saved' ? `<button type="button" class="deleteasset square" data-delete="${key}" aria-label="Delete ${title}" title="Delete saved asset">${icon('trash',14)}</button>` : '';
     return `<article class="inv-tile"><button class="inv-card" type="button" data-key="${key}" data-source="${item.source}" aria-label="Open ${title}">
-      ${visual}<span class="inv-caption"><strong>${title}</strong><small>${sourceLabels[item.source]} <span>·</span> ${categoryLabel(item.category)}</small></span></button>${remove}</article>`;
+      ${visual}<span class="inv-caption"><strong>${title}</strong><small>${sourceLabels[item.source]} <span>·</span> ${subtitle}</small></span></button>${remove}</article>`;
   }
   function results(items: BrowseItem[], emptyText: string) {
     const focusedKey = document.activeElement instanceof HTMLElement ? document.activeElement.closest<HTMLButtonElement>('.inv-card')?.dataset.key : undefined;
@@ -144,7 +139,7 @@ export function setupShelf(actions: Actions) {
     button.hidden = filters.category !== 'import' && !((filters.source === 'all' || filters.source === 'saved') && matches);
   }
   function updateSourceCounts() {
-    const narrowed = filters.category !== 'all' || filters.query.trim() !== '' || filters.tags.length > 0;
+    const narrowed = filters.category !== 'all' || filters.theme !== 'all' || filters.collection !== 'all' || filters.query.trim() !== '' || filters.tags.length > 0;
     const originalTotal = catalog.length;
     const originalMatch = narrowed ? localBrowseItems({ ...filters, source: 'original', page: 1 }, locals).length : originalTotal;
     const savedTotal = locals.recipes.length + locals.imports.length;
@@ -154,38 +149,14 @@ export function setupShelf(actions: Actions) {
     const savedEl = el('inventorySources').querySelector('button[data-source-filter="saved"] small');
     if (savedEl) savedEl.textContent = formatSourceBadge(savedMatch, savedTotal, narrowed);
   }
-  function renderTagPills() {
-    const scope: BrowseQuery = {
-      ...filters,
-      source: filters.source === 'polyfork' ? 'original' : filters.source,
-      page: 1,
-    };
-    const counts = localBrowseTags(scope, locals);
-    const countMap = new Map(counts.map(row => [row.tag, row.count]));
-    const needle = normalizeTag(tagSearch.value);
-    const active = new Set(filters.tags);
-    const pinned = filters.tags.map(tag => ({ tag, count: countMap.get(tag) ?? 0 }));
-    const rest = counts.filter(row => {
-      if (active.has(row.tag)) return false;
-      if (needle) return row.tag.includes(needle);
-      return !hiddenDefaultTags.has(row.tag);
-    });
-    const shown = [...pinned, ...rest.slice(0, needle ? 28 : 16)];
-    if (!shown.length) {
-      tagsBox.innerHTML = '<p class="tag-empty">No matching tags</p>';
-      return;
-    }
-    tagsBox.innerHTML = shown.map(({ tag, count }) => {
-      const safe = escapeHtml(tag);
-      const pressed = active.has(tag) ? 'true' : 'false';
-      return `<button type="button" data-tag="${safe}" aria-pressed="${pressed}"><span>#${safe}</span><small>${String(count)}</small></button>`;
-    }).join('');
+  function refreshTagPills() {
+    renderTagPills(tagsBox, tagSearch.value, filters, locals);
   }
   function renderActiveFilters() {
     const container = el('activeFilters');
     const sourceLabel = sources.find(source => source.id === filters.source)?.label ?? 'All assets';
     const catLabel = filters.category === 'all' ? 'All categories' : categoryLabel(filters.category);
-    const chips = buildActiveFilterChips(filters, sourceLabel, catLabel);
+    const chips = buildActiveFilterChips(filters, sourceLabel, catLabel, themeLabelOf(filters.theme), collectionLabelOf(filters.collection, filters.theme));
     container.hidden = chips.length === 0;
     if (!chips.length) {
       container.innerHTML = '';
@@ -201,7 +172,9 @@ export function setupShelf(actions: Actions) {
   function markFilters() {
     showImportCategory();
     updateSourceCounts();
-    renderTagPills();
+    updateThemeCounts(themesBox, filters, locals);
+    renderCollectionBar(collectionsBox, filters, locals);
+    refreshTagPills();
     for (const b of el('inventorySources').querySelectorAll<HTMLButtonElement>('button')) {
       b.setAttribute('aria-pressed', String(b.dataset.sourceFilter === filters.source));
     }
@@ -210,7 +183,7 @@ export function setupShelf(actions: Actions) {
     }
     const sourceLabel = sources.find(source => source.id === filters.source)?.label ?? 'All assets';
     const catLabel = filters.category === 'all' ? 'All categories' : categoryLabel(filters.category);
-    el('listingTitle').textContent = formatListingTitle(filters, sourceLabel, catLabel);
+    el('listingTitle').textContent = formatListingTitle(filters, sourceLabel, catLabel, themeLabelOf(filters.theme), collectionLabelOf(filters.collection, filters.theme));
     renderActiveFilters();
   }
   function counts(total:number, partial:boolean) {
@@ -348,6 +321,7 @@ export function setupShelf(actions: Actions) {
     } else void selectItem(item);
   };
   el('inventorySources').innerHTML = sourcesMarkup();
+  themesBox.innerHTML = themesMarkup();
   el('inventoryCategories').innerHTML = `<button type="button" data-category="all"><span class="filter-switch" aria-hidden="true"></span>${icon('layers',14)}<span class="filter-label">All categories</span></button>` +
     categories.map(c => `<button type="button" data-category="${c.id}"><span class="filter-switch" aria-hidden="true"></span>${icon(categoryIcons[c.id],14)}<span class="filter-label">${c.label}</span></button>`).join('');
   function toggleTag(raw: string) {
@@ -359,45 +333,36 @@ export function setupShelf(actions: Actions) {
     reload(true);
   }
   function setBrowseFilter(patch: BrowseFilterPatch): ActiveBrowseFilter {
-    if (patch.source !== undefined) {
-      if (!sources.some(s => s.id === patch.source)) throw new Error(`Unknown source filter "${patch.source}".`);
-      filters.source = patch.source;
-    }
-    if (patch.category !== undefined) {
-      if (patch.category !== 'all' && !categories.some(c => c.id === patch.category)) {
-        throw new Error(`Unknown category filter "${patch.category}".`);
-      }
-      if (patch.category === 'character') void loadCharacterAnimations();
-      filters.category = patch.category;
-    }
-    if (patch.query !== undefined) {
-      filters.query = patch.query;
-      query.value = filters.query;
-    }
-    if (patch.tags !== undefined) {
-      const unique = new Set<string>();
-      for (const raw of patch.tags) {
-        const clean = normalizeTag(raw);
-        if (clean) unique.add(clean);
-      }
-      filters.tags = [...unique];
-    }
+    const next = resolveNextBrowseFilter(
+      {
+        source: filters.source, theme: filters.theme, collection: filters.collection,
+        category: filters.category, query: filters.query, tags: filters.tags,
+      },
+      patch,
+      defaultTaxonomyLookup,
+    );
+    filters.source = next.source;
+    filters.theme = next.theme;
+    filters.collection = next.collection;
+    filters.category = next.category;
+    filters.query = next.query;
+    filters.tags = [...next.tags];
+    if (next.category === 'character') void loadCharacterAnimations();
+    query.value = filters.query;
     filters.page = 1;
     reload(true);
-    return { source: filters.source, category: filters.category, query: filters.query, tags: [...filters.tags] };
+    return { ...next, tags: [...next.tags] };
   }
   function showModelTags(tags: readonly string[]) {
-    const shown = tags.filter(tag => !hiddenDefaultTags.has(tag)).slice(0, 10);
-    assetTagsBox.hidden = shown.length === 0;
-    assetTagsBox.innerHTML = shown
-      .map(tag => `<button type="button" class="asset-tag-pill" data-model-tag="${escapeHtml(tag)}" title="Filter inventory by #${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`)
-      .join('');
+    renderModelTags(assetTagsBox, tags);
   }
   el('activeFilters').onclick = event => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-clear-filter]') : null;
     const kind = button?.dataset.clearFilter;
     if (!kind) return;
     if (kind === 'source' || kind === 'all') filters.source = 'all';
+    if (kind === 'theme' || kind === 'all') { filters.theme = 'all'; filters.collection = 'all'; }
+    if (kind === 'collection') filters.collection = 'all';
     if (kind === 'category' || kind === 'all') filters.category = 'all';
     if (kind === 'tag') {
       const val = button.dataset.clearValue;
@@ -406,6 +371,28 @@ export function setupShelf(actions: Actions) {
       filters.tags = [];
     }
     if (kind === 'query' || kind === 'all') { filters.query = ''; query.value = ''; }
+    filters.page = 1;
+    reload(true);
+  };
+  themesBox.onclick = event => {
+    const id = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-theme-filter]')?.dataset.themeFilter : undefined;
+    if (!id || (id !== 'all' && !defaultTaxonomyLookup.themeById.has(id))) return;
+    if (id !== 'all' && filters.source === 'polyfork') filters.source = 'all';
+    filters.theme = id;
+    filters.collection = 'all';
+    filters.page = 1;
+    reload(true);
+  };
+  collectionsBox.onclick = event => {
+    const btn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-collection-filter]') : null;
+    const id = btn?.dataset.collectionFilter;
+    const colTheme = btn?.dataset.collectionTheme;
+    if (!id || (id !== 'all' && !defaultTaxonomyLookup.collectionsById.has(id))) return;
+    if (id !== 'all') {
+      if (filters.source === 'polyfork') filters.source = 'all';
+      if (colTheme && defaultTaxonomyLookup.themeById.has(colTheme)) filters.theme = colTheme;
+    }
+    filters.collection = id;
     filters.page = 1;
     reload(true);
   };
@@ -421,11 +408,13 @@ export function setupShelf(actions: Actions) {
       reload(true);
     }
   };
-  tagSearch.oninput = () => { renderTagPills(); };
+  tagSearch.oninput = () => { refreshTagPills(); };
   el('inventorySources').onclick = event=>{
     const id = event.target instanceof Element ? event.target.closest('button')?.dataset.sourceFilter : undefined;
     const source = sources.find(s=>s.id===id); if (!source) return;
-    filters.source=source.id; filters.page=1; reload(true);
+    filters.source=source.id;
+    if (source.id === 'polyfork') { filters.theme = 'all'; filters.collection = 'all'; }
+    filters.page=1; reload(true);
   };
   el('inventoryCategories').onclick = event=>{
     const id = event.target instanceof Element ? event.target.closest('button')?.dataset.category : undefined;

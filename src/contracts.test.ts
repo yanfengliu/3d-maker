@@ -111,7 +111,7 @@ describe('cross-module schema, paint, SDK, and llms.txt contracts', () => {
       applyPreset: () => undefined,
       setProjection: () => undefined,
       setView: () => undefined,
-      setBrowseFilter: () => ({ source: 'all', category: 'all', query: '', tags: [] }),
+      setBrowseFilter: () => ({ source: 'all', theme: 'all', collection: 'all', category: 'all', query: '', tags: [] }),
     } as unknown as StudioHost;
     const apiMethods = Object.keys(createAgentApi(stubHost)).sort();
 

@@ -13,7 +13,7 @@ export interface PackTaxonomyHint {
   readonly themeId: string;
   readonly themeLabel?: string;
   readonly collectionId: string;
-  readonly collectionLabel: string;
+  readonly collectionLabel?: string;
   readonly tags?: readonly string[];
 }
 

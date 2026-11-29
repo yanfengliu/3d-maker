@@ -3,6 +3,7 @@ import type { AssetCapabilities, ColorwayPresetSpec } from '../capabilities/sche
 import {
   catalog,
   listTags,
+  listTaxonomy,
   listVariations,
   searchCatalog,
   type CatalogSearchQuery,
@@ -72,6 +73,7 @@ export function createAgentApi(host: StudioHost) {
     listTemplates: () => structuredClone(catalog),
     searchTemplates: (query?: string | CatalogSearchQuery) => structuredClone(searchCatalog(query)),
     listTags: (query?: string | CatalogSearchQuery) => structuredClone(listTags(query)),
+    listTaxonomy: (query?: string | CatalogSearchQuery) => structuredClone(listTaxonomy(query)),
     setBrowseFilter: (patch: BrowseFilterPatch) => host.setBrowseFilter(patch),
     listVariations: (template?: string) => structuredClone(listVariations(template)),
     getRecipe: host.getRecipe,

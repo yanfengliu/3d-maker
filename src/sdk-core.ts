@@ -9,15 +9,18 @@ export {
   catalog,
   getModelParamSpecs,
   listTags,
+  listTaxonomy,
   listVariations,
   parseRecipe,
   resolveVariationRecipe,
   searchCatalog,
 } from './data/recipe';
 export type {
+  CatalogCollectionSummary,
   CatalogEntry,
   CatalogSearchQuery,
   CatalogSearchResult,
+  CatalogThemeSummary,
   ModelVariationEntry,
   Recipe,
   TagCount,

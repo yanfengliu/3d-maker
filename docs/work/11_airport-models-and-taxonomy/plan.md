@@ -1,6 +1,6 @@
 # Airport luggage, themed models, and fine-grained catalog discovery
 
-Status: active
+Status: complete
 Owner: Antigravity
 Created: 2026-11-28
 Updated: 2026-11-28
@@ -36,10 +36,14 @@ Build real-world metre-scale luggage (`0.18–1.85 m` envelope, `+Z` front, `+Y`
 ## Implementation steps
 
 - [x] Allocate work unit `11_airport-models-and-taxonomy` and isolated worktree `/Users/yanfengliu/worktrees/airport-models`.
-- [ ] Milestone 1: Author `airport-luggage-grammar.ts`, prove hero `softside-rolling-suitcase` through Stages 1–4, author remaining 13 luggage models (core 5 + 8 complementary), verify, inspect, lock, capture posters, and merge to `main`.
-- [ ] Milestone 2: Fan out `airport-people`, `airport-store-retail`, `airport-janitor-ops`, and `airport-gear-handheld` (80 models) across parallel subagents, audit visuals & craft gates, lock, capture posters, and merge to `main`.
-- [ ] Milestone 3: Implement fine-grained Theme/Collection/Tag taxonomy and Studio discovery UI across all 700 originals, verify visually in headless Chrome, run independent multi-CLI review, resolve findings, merge to `main`, push, and confirm CI green.
+- [x] Milestone 1: Author `airport-luggage-grammar.ts`, prove hero `softside-rolling-suitcase` through Stages 1–4, author remaining 13 luggage models (core 5 + 8 complementary), verify, inspect, lock, capture posters, and merge to `main` (`b0fbe20` / `fe7f642`).
+- [x] Milestone 2: Fan out `airport-people`, `airport-store-retail`, `airport-janitor-ops`, and `airport-gear-handheld` (80 models) across parallel subagents, audit visuals & craft gates, lock, capture posters, and merge to `main` (`8dcab8d`).
+- [x] Milestone 3: Implement fine-grained Theme/Collection/Tag taxonomy and Studio discovery UI across all originals, verify visually in headless Chrome, run independent multi-CLI review (`reviews/0_implementation.md`, `reviews/1_implementation.md`), resolve findings (`9d155f5`, `5619d49`), merge with `hotel-lobby` (`1807b2a`), verify full gates, and merge to `main`.
 
 ## Outcome
 
-Pending.
+Delivered all three milestones without conflicts alongside concurrent sibling workstreams:
+- Conflict-free concurrent pack architecture (`import.meta.glob`, build-generated `agent-schema.json` + `catalog.json`, per-pack sharded lockfiles in `src/models/locks/<pack-id>.lock.json`, `catalog-meta` chunk split) proven across 5 airport packs and seamlessly auto-discovering the sibling `hotel-lobby` pack on merge.
+- 94 original airport-themed models (`airport-luggage` 14, `airport-people` 20, `airport-store-retail` 20, `airport-janitor-ops` 20, `airport-gear-handheld` 20) hitting the exact 700 original model cap prior to the sibling `hotel-lobby` merge (718 total originals post-merge), with 16/16 core heroes approved across all 7 views by fresh-session adversarial visual judges.
+- Two-level Theme + Sub-collection taxonomy (`src/data/taxonomy.ts`, `src/studio/shelf-taxonomy.ts`) classifying 100% of originals across 11 discovered themes (including `Airport & Travel` 94 across 8 sub-collections and `Hotel & Hospitality` 18 in `Lobby, Entry & Reception`) with `listTaxonomy()`, Studio `THEME FILTER`, contextual sub-collection pills, removable chips, CLI `--collection` / `--list-taxonomy` / `--offset`, and full PolyFork/tag interoperability.
+- Independently reviewed across Round 0 (Codex + Claude) and Round 1 (Codex verification) in `reviews/0_implementation.md` and `reviews/1_implementation.md`; all findings `F0`–`F11` fixed with deterministic regression tests (`F12` minor pre-existing PolyFork inline `cat:` noted). Verified with full `npm run verify`, `npm run check:studio:ci`, `npm run check:studio`, and `work-docs.mjs check`.

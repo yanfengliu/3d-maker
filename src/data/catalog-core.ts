@@ -7,6 +7,13 @@ import {
 } from '../models/variations-meta.ts';
 import type { BrowseCategory } from './browse.ts';
 import { deriveCatalogTags } from './tags.ts';
+import {
+  collectTaxonomyLabels,
+  collectionDisplayLabel,
+  resolveItemTaxonomy,
+  themeDisplayLabel,
+  type TaxonomyLabelLookup,
+} from './taxonomy.ts';
 
 export type TemplateId = string;
 
@@ -30,8 +37,10 @@ export interface CatalogEntry {
   category: 'Object' | 'Character';
   browseCategory: BrowseCategory;
   pack: string;
-  theme?: string;
-  collection?: string;
+  theme: string;
+  themeLabel: string;
+  collection: string;
+  collectionLabel: string;
   tags: readonly string[];
   recipe: Recipe;
   description: string;
@@ -45,6 +54,8 @@ interface EntryOptions {
   readonly collection?: string;
   readonly explicitTags?: readonly string[];
   readonly packTags?: readonly string[];
+  readonly packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>;
+  readonly taxonomyLabels?: TaxonomyLabelLookup;
 }
 
 function starter(
@@ -58,6 +69,20 @@ function starter(
   opts: EntryOptions,
 ): CatalogEntry {
   const named = variationsMetaForTemplate(id).map(v => ({ id: v.id, label: v.label, situation: v.situation }));
+  const resolved = resolveItemTaxonomy(
+    {
+      id,
+      code,
+      pack: opts.pack,
+      browseCategory: opts.browseCategory,
+      ...(opts.theme ? { theme: opts.theme } : {}),
+      ...(opts.collection ? { collection: opts.collection } : {}),
+    },
+    opts.packTaxonomy,
+    opts.taxonomyLabels,
+  );
+  // Only feed explicitly declared theme/collection into tag derivation so pre-existing legacy
+  // models keep their original tags without synthetic fallback theme tags polluting tag facets.
   const tags = deriveCatalogTags({
     id,
     code,
@@ -65,8 +90,8 @@ function starter(
     description,
     browseCategory: opts.browseCategory,
     pack: opts.pack,
-    ...(opts.theme ? { theme: opts.theme } : {}),
-    ...(opts.collection ? { collection: opts.collection } : {}),
+    ...(opts.theme ? { theme: resolved.theme } : {}),
+    ...(opts.collection ? { collection: resolved.collection } : {}),
     ...(opts.explicitTags ? { explicitTags: opts.explicitTags } : {}),
     ...(opts.packTags ? { packTags: opts.packTags } : {}),
   });
@@ -76,8 +101,10 @@ function starter(
     category,
     browseCategory: opts.browseCategory,
     pack: opts.pack,
-    ...(opts.theme ? { theme: opts.theme } : {}),
-    ...(opts.collection ? { collection: opts.collection } : {}),
+    theme: resolved.theme,
+    themeLabel: resolved.themeLabel,
+    collection: resolved.collection,
+    collectionLabel: resolved.collectionLabel,
     tags,
     description,
     recipe: { version: 1, template: id, name, primary, accent, scale: 1, proportion: 1, detail: true, quality: 'hd' },
@@ -97,6 +124,7 @@ export const coreStarterCatalog: readonly CatalogEntry[] = [
 function entryFromMeta(
   asset: ExpansionMetaItem,
   packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
+  taxonomyLabels?: TaxonomyLabelLookup,
 ): CatalogEntry {
   const hint = packTaxonomy?.get(asset.pack);
   const theme = asset.theme ?? hint?.themeId;
@@ -108,6 +136,8 @@ function entryFromMeta(
     ...(collection ? { collection } : {}),
     ...(asset.tags ? { explicitTags: asset.tags } : {}),
     ...(hint?.tags ? { packTags: hint.tags } : {}),
+    ...(packTaxonomy ? { packTaxonomy } : {}),
+    ...(taxonomyLabels ? { taxonomyLabels } : {}),
   });
 }
 
@@ -117,9 +147,17 @@ export function buildCatalogEntries(
   expansionMeta: readonly ExpansionMetaItem[],
   packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
 ): readonly CatalogEntry[] {
+  const taxonomyLabels = collectTaxonomyLabels(packTaxonomy);
+  const coreEntries = taxonomyLabels.themes.size > 0 || taxonomyLabels.collections.size > 0
+    ? coreStarterCatalog.map(entry => ({
+        ...entry,
+        themeLabel: themeDisplayLabel(entry.theme, undefined, taxonomyLabels),
+        collectionLabel: collectionDisplayLabel(entry.collection, undefined, entry.theme, taxonomyLabels),
+      }))
+    : coreStarterCatalog;
   return [
-    ...coreStarterCatalog,
-    ...extraMeta.map(asset => entryFromMeta(asset, packTaxonomy)),
-    ...expansionMeta.map(asset => entryFromMeta(asset, packTaxonomy)),
+    ...coreEntries,
+    ...extraMeta.map(asset => entryFromMeta(asset, packTaxonomy, taxonomyLabels)),
+    ...expansionMeta.map(asset => entryFromMeta(asset, packTaxonomy, taxonomyLabels)),
   ];
 }
