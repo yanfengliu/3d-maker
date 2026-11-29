@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COLOR_ZONE_NAME_PATTERN, parseCapabilities } from './capabilities/schema';
+import { parseCapabilities, COLOR_ZONE_NAME_PATTERN } from './capabilities/schema';
+import { buildAgentSchema } from './data/agent-schema';
 import { parseDetailResponse } from './data/polyfork-detail';
+import { catalog } from './data/recipe';
 import { validatePaint } from './imports/paint';
 import * as sdk from './sdk';
 import { createAgentApi, type StudioHost } from './studio/agent-api';
@@ -127,10 +129,8 @@ describe('cross-module schema, paint, SDK, and llms.txt contracts', () => {
     expect(stale, `Stale method(s) documented in public/llms.txt but absent from createAgentApi(): ${stale.join(', ')}`).toEqual([]);
   });
 
-  it('keeps public/agent-schema.json properties in sync with Recipe fields', () => {
-    const schema = JSON.parse(readFileSync(resolve(repoRoot, 'public/agent-schema.json'), 'utf8')) as {
-      properties: Record<string, unknown>;
-    };
+  it('keeps generated agent-schema.json properties in sync with Recipe fields', () => {
+    const schema = buildAgentSchema(catalog);
     expect(Object.keys(schema.properties).sort()).toEqual([
       'accent',
       'detail',

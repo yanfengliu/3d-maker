@@ -1,68 +1,60 @@
 import type { ProceduralAssetDef } from '../collection-types';
-import { animalsOceanMythPack } from './packs/animals-ocean-myth';
-import { animalsWildPack } from './packs/animals-wild';
-import { attachmentsWearablesPack } from './packs/attachments-wearables';
-import { buildingsCivicPack } from './packs/buildings-civic';
-import { buildingsFantasyScifiPack } from './packs/buildings-fantasy-scifi';
-import { buildingsWorldPack } from './packs/buildings-world';
-import { charactersAdventurePack } from './packs/characters-adventure';
-import { charactersCivilianPack } from './packs/characters-civilian';
-import { culinaryMarketPack } from './packs/culinary-market';
-import { fantasyArcanePack } from './packs/fantasy-arcane';
-import { handheldFantasyScifiPack } from './packs/handheld-fantasy-scifi';
-import { handheldToolsPack } from './packs/handheld-tools';
-import { homeFurniturePack } from './packs/home-furniture';
-import { kitchenAppliancesPack } from './packs/kitchen-appliances';
-import { musicStagePack } from './packs/music-stage';
-import { scienceMedicalPack } from './packs/science-medical';
-import { scifiStationsPack } from './packs/scifi-stations';
-import { sportsPlayPack } from './packs/sports-play';
-import { streetCivicPack } from './packs/street-civic';
-import { terrainBiomesPack } from './packs/terrain-biomes';
-import { terrainStructuresPack } from './packs/terrain-structures';
-import { vehiclesRoadPack } from './packs/vehicles-road';
-import { vehiclesScifiFantasyPack } from './packs/vehicles-scifi-fantasy';
-import { vehiclesSeaAirPack } from './packs/vehicles-sea-air';
-import { workshopMachineryPack } from './packs/workshop-machinery';
+import { EXPANSION_PACK_IDS } from './meta';
 import { registerExpansionPack } from './registry';
 import type { ExpansionPackId } from './types';
 
+function basenamePackId(path: string): string {
+  const file = path.split('/').pop() ?? path;
+  return file.endsWith('.ts') ? file.slice(0, -3) : file;
+}
+
+function extractPackDefs(mod: Record<string, unknown>, packId: string): readonly ProceduralAssetDef[] {
+  const candidate = Array.isArray(mod.pack)
+    ? mod.pack
+    : Object.values(mod).find(
+        (value): value is readonly ProceduralAssetDef[] =>
+          Array.isArray(value) &&
+          value.length > 0 &&
+          typeof value[0] === 'object' &&
+          value[0] !== null &&
+          'id' in value[0] &&
+          'build' in value[0],
+      );
+  if (!candidate) {
+    throw new Error(`Expansion pack module "${packId}" does not export a ProceduralAssetDef[] array.`);
+  }
+  return candidate as readonly ProceduralAssetDef[];
+}
+
 /**
- * Eagerly imported expansion packs for synchronous consumers
+ * Eagerly auto-discovered expansion packs for synchronous consumers
  * (`src/models/index.ts`, `src/sdk.ts`, Vitest, and `scripts/lock-variations.mjs`).
  * Never import this module from `src/studio/*` or `src/data/*`.
+ * Helper sub-modules (`*-a.ts`, `*-b.ts`, `*-c.ts`, `*-d.ts`, `*-kit.ts`) are excluded automatically.
  */
-const allExpansionPacks: readonly (readonly [ExpansionPackId, readonly ProceduralAssetDef[]])[] = [
-  ['home-furniture', homeFurniturePack],
-  ['kitchen-appliances', kitchenAppliancesPack],
-  ['workshop-machinery', workshopMachineryPack],
-  ['science-medical', scienceMedicalPack],
-  ['culinary-market', culinaryMarketPack],
-  ['music-stage', musicStagePack],
-  ['sports-play', sportsPlayPack],
-  ['street-civic', streetCivicPack],
-  ['fantasy-arcane', fantasyArcanePack],
-  ['scifi-stations', scifiStationsPack],
-  ['buildings-world', buildingsWorldPack],
-  ['buildings-civic', buildingsCivicPack],
-  ['buildings-fantasy-scifi', buildingsFantasyScifiPack],
-  ['terrain-biomes', terrainBiomesPack],
-  ['terrain-structures', terrainStructuresPack],
-  ['vehicles-road', vehiclesRoadPack],
-  ['vehicles-sea-air', vehiclesSeaAirPack],
-  ['vehicles-scifi-fantasy', vehiclesScifiFantasyPack],
-  ['animals-wild', animalsWildPack],
-  ['animals-ocean-myth', animalsOceanMythPack],
-  ['characters-civilian', charactersCivilianPack],
-  ['characters-adventure', charactersAdventurePack],
-  ['handheld-tools', handheldToolsPack],
-  ['handheld-fantasy-scifi', handheldFantasyScifiPack],
-  ['attachments-wearables', attachmentsWearablesPack],
-];
+const packModules = import.meta.glob<Record<string, unknown>>(
+  ['./packs/*.ts', '!./packs/*-a.ts', '!./packs/*-b.ts', '!./packs/*-c.ts', '!./packs/*-d.ts', '!./packs/*-kit.ts'],
+  { eager: true },
+);
+
+const packMap = new Map<string, readonly ProceduralAssetDef[]>();
+for (const [path, mod] of Object.entries(packModules)) {
+  const packId = basenamePackId(path);
+  packMap.set(packId, extractPackDefs(mod, packId));
+}
+
+const allExpansionPacks: readonly (readonly [ExpansionPackId, readonly ProceduralAssetDef[]])[] =
+  EXPANSION_PACK_IDS.map(packId => {
+    const defs = packMap.get(packId);
+    if (!defs) {
+      throw new Error(`Missing builder pack module src/models/expansion/packs/${packId}.ts for discovered metadata pack "${packId}".`);
+    }
+    return [packId, defs] as const;
+  });
 
 let registered = false;
 
-/** Synchronously register all expansion packs in memory (idempotent). */
+/** Synchronously register all auto-discovered expansion packs in memory (idempotent). */
 export function ensureAllExpansionPacks(): void {
   if (registered) return;
   for (const [packId, defs] of allExpansionPacks) {

@@ -14,7 +14,13 @@ import {
   ensureExpansionPackLoaded,
   preloadAllExpansionPacks,
 } from './lazy';
-import { expansionMeta, expansionMetaById, expansionPackOf } from './meta';
+import {
+  EXPANSION_PACK_IDS,
+  expansionMeta,
+  expansionMetaById,
+  expansionPackOf,
+  isExpansionPackId,
+} from './meta';
 import {
   allLoadedExpansionAssets,
   getExpansionAsset,
@@ -22,7 +28,7 @@ import {
   registerExpansionPack,
   unregisterExpansionPack,
 } from './registry';
-import { EXPANSION_PACK_IDS, isExpansionPackId } from './types';
+import { isValidPackIdFormat } from './types';
 
 function makeMockAsset(id: string): ProceduralAssetDef {
   return {
@@ -56,11 +62,11 @@ afterEach(() => {
 });
 
 describe('expansion types, metadata, and registry plumbing', () => {
-  it('declares 25 unique kebab-case expansion pack IDs and consistent metadata maps', () => {
-    expect(EXPANSION_PACK_IDS).toHaveLength(25);
-    expect(new Set(EXPANSION_PACK_IDS).size).toBe(25);
+  it('auto-discovers >= 25 unique kebab-case expansion packs with consistent metadata maps', () => {
+    expect(EXPANSION_PACK_IDS.length).toBeGreaterThanOrEqual(25);
+    expect(new Set(EXPANSION_PACK_IDS).size).toBe(EXPANSION_PACK_IDS.length);
     for (const packId of EXPANSION_PACK_IDS) {
-      expect(packId).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(isValidPackIdFormat(packId)).toBe(true);
       expect(isExpansionPackId(packId)).toBe(true);
     }
     expect(isExpansionPackId('not-a-real-pack')).toBe(false);

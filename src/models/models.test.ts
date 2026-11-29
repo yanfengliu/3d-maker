@@ -5,6 +5,7 @@ import { inspectAsset } from '../capabilities/runtime'
 import { listVariations } from '../data/recipe'
 import { fastWorldBounds } from '../matrix-utils'
 import { extraAssets } from './collections'
+import { expansionMetaById } from './expansion/meta'
 import { getExpansionAsset } from './expansion/registry'
 import { buildModel } from './index'
 import { DEFAULT_VARIATION_ID, findVariation } from './variations'
@@ -74,7 +75,13 @@ describe.each(allModelVariants)('$key ($recipe.name)', ({ recipe, category, id }
     ]))
     const bounds = fastWorldBounds(hd)
     const size = bounds.getSize(new T.Vector3()).toArray()
-    expect(size.every(v => Number.isFinite(v) && v > 0.5 && v < 5)).toBe(true)
+    const scaleClass = expansionMetaById.get(recipe.template)?.scaleClass ?? 'studio'
+    if (scaleClass === 'real-prop') {
+      expect(size.every(v => Number.isFinite(v) && v >= 0.16 && v <= 2.2)).toBe(true)
+      expect(Math.max(...size)).toBeGreaterThanOrEqual(0.34)
+    } else {
+      expect(size.every(v => Number.isFinite(v) && v > 0.5 && v < 5)).toBe(true)
+    }
     expect(bounds.min.y).toBeGreaterThan(-0.025)
   })
   it('supports live dimensions and simplified geometry', () => {

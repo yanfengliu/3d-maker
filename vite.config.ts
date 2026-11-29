@@ -1,14 +1,15 @@
 import { defineConfig } from 'vite';
 import { humanoidMotionPack } from './src/animation/pack-plugin.ts';
-import { starterCatalog } from './src/data/publish.ts';
-import { EXPANSION_PACK_IDS } from './src/models/expansion/types.ts';
+import { discoverExpansionPackIds, starterCatalog } from './src/data/publish.ts';
+
+const expansionPackIds = discoverExpansionPackIds();
 
 const modularEntries: Record<string, string> = {
   core: 'src/sdk-core.ts',
   motions: 'src/sdk-motions.ts',
   'packs/collections': 'src/models/collections/index.ts',
   'packs/variations': 'src/models/variations.ts',
-  ...Object.fromEntries(EXPANSION_PACK_IDS.map(id => [`packs/${id}`, `src/models/expansion/packs/${id}.ts`])),
+  ...Object.fromEntries(expansionPackIds.map(id => [`packs/${id}`, `src/models/expansion/packs/${id}.ts`])),
 };
 
 const isThreeExternal = (id: string) => id === 'three' || id.startsWith('three/');

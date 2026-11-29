@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildAgentSchema } from './agent-schema';
 import { catalog, listVariations, parseRecipe, resolveVariationRecipe, type Recipe } from './recipe';
 import { readInventory, removeAsset, saveAsset } from './inventory';
 import { clearPolyforkBackoff, PolyforkRateLimitError, searchPolyfork } from './polyfork';
@@ -16,10 +16,7 @@ afterEach(() => {
 
 describe('recipes', () => {
   it('publishes the same fields, choices, and bounds used by the studio', () => {
-    const schema = JSON.parse(readFileSync(new URL('../../public/agent-schema.json', import.meta.url), 'utf8')) as {
-      required: string[];
-      properties: { template: { enum: string[] }; quality: { enum: string[]; default: string }; scale: { minimum: number; maximum: number }; proportion: { minimum: number; maximum: number } };
-    };
+    const schema = buildAgentSchema(catalog);
     expect(schema.required.sort()).toEqual(Object.keys(starter()).sort());
     expect(schema.properties.template.enum).toEqual(catalog.map(row => row.id));
     expect(schema.properties.quality.enum).toEqual(['standard', 'hd']);

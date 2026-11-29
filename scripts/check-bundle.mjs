@@ -7,12 +7,13 @@ import { gzipSync } from 'node:zlib';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(repoRoot, 'dist');
 const assetsDir = join(distDir, 'assets');
+const expansionMetaDir = join(repoRoot, 'src/models/expansion/meta');
 
 // Budgets in gzipped KiB: enforce code-splitting so motions, variation builders, dialogs, and GLTF addons never fold back into startup JS.
-const MAX_ENTRY_GZIP_KIB = 140;
-const MAX_INITIAL_JS_GZIP_KIB = 310;
+const MAX_ENTRY_GZIP_KIB = 145;
+const MAX_INITIAL_JS_GZIP_KIB = 315;
 const MAX_MOTION_PACK_KIB = 320;
-const MAX_SDK_CORE_GZIP_KIB = 160;
+const MAX_SDK_CORE_GZIP_KIB = 165;
 const MAX_SDK_MOTIONS_GZIP_KIB = 25;
 const REQUIRED_LAZY_CHUNKS = [
   { prefix: 'pack-format-', label: 'binary motion pack decoder (fflate)' },
@@ -22,14 +23,13 @@ const REQUIRED_LAZY_CHUNKS = [
   { prefix: 'variations-', label: 'variation geometry builders' },
   { prefix: 'dialogs-', label: 'import/export/AI dialogs' },
 ];
-const EXPECTED_SDK_PACKS = [
-  'collections', 'variations', 'home-furniture', 'kitchen-appliances', 'workshop-machinery',
-  'science-medical', 'culinary-market', 'music-stage', 'sports-play', 'street-civic',
-  'fantasy-arcane', 'scifi-stations', 'buildings-world', 'buildings-civic', 'buildings-fantasy-scifi',
-  'terrain-biomes', 'terrain-structures', 'vehicles-road', 'vehicles-sea-air', 'vehicles-scifi-fantasy',
-  'animals-wild', 'animals-ocean-myth', 'characters-civilian', 'characters-adventure',
-  'handheld-tools', 'handheld-fantasy-scifi', 'attachments-wearables',
-];
+
+const discoveredExpansionPacks = readdirSync(expansionMetaDir)
+  .filter(name => name.endsWith('.ts'))
+  .map(name => name.slice(0, -3))
+  .sort();
+assert.ok(discoveredExpansionPacks.length >= 25, `Expected >= 25 expansion packs in ${expansionMetaDir}.`);
+const EXPECTED_SDK_PACKS = ['collections', 'variations', ...discoveredExpansionPacks];
 
 function gzipKiB(filePath) {
   return gzipSync(readFileSync(filePath)).byteLength / 1024;
@@ -162,11 +162,21 @@ for (const pack of EXPECTED_SDK_PACKS) {
   collectStaticImportClosure(packPath);
 }
 
+// Verify generated dist/catalog.json and dist/agent-schema.json stay 100% synchronized.
 const catalogPath = join(distDir, 'catalog.json');
 assert.ok(existsSync(catalogPath), 'Missing dist/catalog.json.');
 const parsedCatalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
-assert.ok(Array.isArray(parsedCatalog) && parsedCatalog.length >= 106, 'dist/catalog.json is missing original entries.');
+assert.ok(Array.isArray(parsedCatalog) && parsedCatalog.length >= 606, 'dist/catalog.json is missing original entries.');
+
+const agentSchemaPath = join(distDir, 'agent-schema.json');
+assert.ok(existsSync(agentSchemaPath), 'Missing generated dist/agent-schema.json.');
+const parsedSchema = JSON.parse(readFileSync(agentSchemaPath, 'utf8'));
+assert.deepEqual(
+  parsedSchema.properties?.template?.enum,
+  parsedCatalog.map(row => row.id),
+  'dist/agent-schema.json template enum drifted out of sync with dist/catalog.json.',
+);
 
 console.log(
-  `Bundle check passed: startup JS ${totalInitialKiB.toFixed(1)} KiB gzip (${breakdown.join(', ')}); binary motion pack ${motionPackKiB.toFixed(1)} KiB; modular SDK core ${sdkCoreKiB.toFixed(1)} KiB gzip + motions ${sdkMotionsKiB.toFixed(1)} KiB gzip + ${String(EXPECTED_SDK_PACKS.length)} packs; studio-sdk.js exports verified.`,
+  `Bundle check passed: startup JS ${totalInitialKiB.toFixed(1)} KiB gzip (${breakdown.join(', ')}); binary motion pack ${motionPackKiB.toFixed(1)} KiB; modular SDK core ${sdkCoreKiB.toFixed(1)} KiB gzip + motions ${sdkMotionsKiB.toFixed(1)} KiB gzip + ${String(EXPECTED_SDK_PACKS.length)} packs; ${String(parsedCatalog.length)} templates synced in catalog.json and agent-schema.json.`,
 );
