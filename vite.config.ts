@@ -52,6 +52,7 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             groups: [
               { name: 'three-vendor', test: /node_modules[\\/]three[\\/](?:build|src|examples[\\/]jsm[\\/](?:controls|environments))/ },
+              { name: 'catalog-meta', test: /src[\\/]models[\\/](?:collections[\\/]meta|expansion[\\/]meta)/ },
             ],
           },
         },

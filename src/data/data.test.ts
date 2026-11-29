@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildAgentSchema } from './agent-schema';
+import { variationReplacements } from './model-replacements';
 import { catalog, listVariations, parseRecipe, resolveVariationRecipe, type Recipe } from './recipe';
 import { readInventory, removeAsset, saveAsset } from './inventory';
 import { clearPolyforkBackoff, PolyforkRateLimitError, searchPolyfork } from './polyfork';
@@ -18,7 +19,7 @@ describe('recipes', () => {
   it('publishes the same fields, choices, and bounds used by the studio', () => {
     const schema = buildAgentSchema(catalog);
     expect(schema.required.sort()).toEqual(Object.keys(starter()).sort());
-    expect(schema.properties.template.enum).toEqual(catalog.map(row => row.id));
+    expect(new Set(schema.properties.template.enum)).toEqual(new Set([...catalog.map(row => row.id), ...Object.keys(variationReplacements).map(key => key.split('@')[0])]));
     expect(schema.properties.quality.enum).toEqual(['standard', 'hd']);
     expect(schema.properties.quality.default).toBe('standard');
     for (const entry of catalog) {

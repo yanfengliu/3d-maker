@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "entries": {
+    "airport-courtesy-cart@default": {
+      "template": "airport-courtesy-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Multi-seat electric concourse passenger shuttle cart with weather canopy, amber roof beacon, cushioned bench seats, and turning steering wheel.",
+      "recipeHash": "sha256:4df1ed5a1d827f38cad01ea4dcd4f055ca04ad1ba209ad64859f8485f9b4ae21",
+      "standardHash": "sha256:4a070cb6b554f391e4cc607b4fcf405f9da5c0694137be3cde6a4cc44f965029",
+      "hdHash": "sha256:3ef3170217d1b08083ae210bce89d73cbb5831e522859696d5408d1a3141524b",
+      "clips": [
+        "Turn steering wheel"
+      ],
+      "riggedParts": [
+        "SteeringWheel"
+      ],
+      "detachableParts": [
+        "RoofBeacon"
+      ]
+    },
+    "airport-wheelchair-assist@default": {
+      "template": "airport-wheelchair-assist",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Terminal passenger-assistance transport wheelchair with brake push handles, rear luggage basket, folding armrests, and pivoting foot plate.",
+      "recipeHash": "sha256:c2063853f2436491a3be97fac23e142861a14e0cf98302e626c31d0ec70c52d5",
+      "standardHash": "sha256:01f6234c4e73e20d3c1ad7c864e388677ad84504a39c1e938cdca61ffbfc1c96",
+      "hdHash": "sha256:987a22a1343215188a1a54c11f849934a63af3dbb49b10fa471cfadf610f62dd",
+      "clips": [
+        "Fold footrest plate"
+      ],
+      "riggedParts": [
+        "FootPlate"
+      ],
+      "detachableParts": [
+        "LuggageBasket"
+      ]
+    },
+    "baggage-scale-conveyor@default": {
+      "template": "baggage-scale-conveyor",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Check-in counter stainless baggage weigh deck with digital weight display pillar, short textured belt bed, and rotating conveyor roller.",
+      "recipeHash": "sha256:6bf5c7175d6390ae1802d060d17d8acb5ed17e3b342ace828bde353d5f3ae527",
+      "standardHash": "sha256:f078bb9e2733f1cea59ba09ed8ad0b22a518ad923b0d8291ef50ac4d7304326f",
+      "hdHash": "sha256:2230d58ea14c00909baabfbd3bd6e750aeff1757739fc07946169d24f8c521b1",
+      "clips": [
+        "Spin conveyor roller"
+      ],
+      "riggedParts": [
+        "ConveyorRoller"
+      ],
+      "detachableParts": [
+        "WeightPillar"
+      ]
+    },
+    "baggage-sizer-frame@default": {
+      "template": "baggage-sizer-frame",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Airline gate carry-on tubular steel and placard bag-size checker cage with integrated weight base and pivoting sizer gauge flap.",
+      "recipeHash": "sha256:b104cd6dfef20f0c2b02b1183c034694c201360ffa82700b12a87d2b08013c20",
+      "standardHash": "sha256:c827b91f4c50f2e119018c863a90d45515f52c6b5121de3a7c842fc882ee30ca",
+      "hdHash": "sha256:e83122d36e86d3196d3d9a602a68c3a7c6c4ad66858fab481c9b75ad836082eb",
+      "clips": [
+        "Lift sizer gauge flap"
+      ],
+      "riggedParts": [
+        "SizerFlap"
+      ],
+      "detachableParts": [
+        "AirlinePlacard"
+      ]
+    },
+    "commercial-backpack-vac-dock@default": {
+      "template": "commercial-backpack-vac-dock",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Janitor closet charging stand holding a canister backpack vacuum with padded harness, coiled suction hose, floor shoe, and pivoting vacuum wand.",
+      "recipeHash": "sha256:4312950b4e3d44a413edc84f0c2c759b6b296d26bbd5d06265627cff270e9354",
+      "standardHash": "sha256:9e08ad4b86c54610f3058af722307c398ff46262e9d6cde92b2dcdc1a1cf08dc",
+      "hdHash": "sha256:7d9c48a120e753f89d0a1e641761d31252b8280d343ad003bd3c302386017794",
+      "clips": [
+        "Pivot vacuum wand"
+      ],
+      "riggedParts": [
+        "VacWand"
+      ],
+      "detachableParts": [
+        "ToolCaddy"
+      ]
+    },
+    "gate-boarding-podium@default": {
+      "template": "gate-boarding-podium",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Airline gate agent stand-up desk with dual monitor privacy hood, boarding-pass optical scanner slot, PA handset, and hinged desk drawer.",
+      "recipeHash": "sha256:97e59ed8294f4dfff9b692edc3db266595db4fa1ec2c21784d3da84860747786",
+      "standardHash": "sha256:d7130457ee92450b2c0f70ee999d6c2dbaa5caf6b6e2d4e7c4b2b5230da4434e",
+      "hdHash": "sha256:231e1ebb5e68dca152a55af1885fe142f6bdad1808d1f713190d096952206396",
+      "clips": [
+        "Tilt desk drawer"
+      ],
+      "riggedParts": [
+        "DeskDrawer"
+      ],
+      "detachableParts": [
+        "PaHandset"
+      ]
+    },
+    "ground-crew-chock-cone-rack@default": {
+      "template": "ground-crew-chock-cone-rack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tarmac safety storage cart holding yellow rubber aircraft wheel chocks, orange safety cones, side towbar, and hinged rack latch.",
+      "recipeHash": "sha256:74f5fde011d8db22af9752d49f0e5760cd14a00134f1773b5f594395d53f17da",
+      "standardHash": "sha256:4c8d044d03939e5a42e30e84985f7565f553e4b4c248dd9f1bb23ac146a600de",
+      "hdHash": "sha256:59cb661c247ef553e68cfa695c31614dad66ad752c895bf90b1b22789fac126e",
+      "clips": [
+        "Lift chock rack latch"
+      ],
+      "riggedParts": [
+        "RackLatch"
+      ],
+      "detachableParts": [
+        "SafetyCones"
+      ]
+    },
+    "janitor-housekeeping-cart@default": {
+      "template": "janitor-housekeeping-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Classic 3-shelf rolling custodial cart with front mop platform, vinyl zippered refuse bag, side broom clips, spray bottles, and hinged bag lid.",
+      "recipeHash": "sha256:9f76f09b9f67427e9978e7577e11c3af85a3a06667069f439f3499e51f7841a4",
+      "standardHash": "sha256:48b8ae1eb663d2e0f9bdf74adf5f339db4a1e291e135a83c5b5566d25689ede3",
+      "hdHash": "sha256:35bd9b9dd6f92e4aefca493f1dbbaa915edb631d81e51968c3601eb37c7acd98",
+      "clips": [
+        "Lift refuse bag lid"
+      ],
+      "riggedParts": [
+        "BagLid"
+      ],
+      "detachableParts": [
+        "SupplyBottles"
+      ]
+    },
+    "lost-and-found-locker-bank@default": {
+      "template": "lost-and-found-locker-bank",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Modular smart airport baggage storage locker bank with central touchscreen keypad kiosk, numbered doors, and hinged locker door.",
+      "recipeHash": "sha256:f0809354dbc793f2fdc9344085d07b5453f1cdbee8f82be4fd93715f63aca6b5",
+      "standardHash": "sha256:06f6e58ea20d1e50b4415de37a9f58476a26a99e873001100d95ef0efba2022a",
+      "hdHash": "sha256:8b135fc5b51e570d7049e6a3f61123a446552eae709dba210b5b92209c3bf1bf",
+      "clips": [
+        "Open baggage locker door"
+      ],
+      "riggedParts": [
+        "LockerDoor"
+      ],
+      "detachableParts": [
+        "StatusHeader"
+      ]
+    },
+    "mop-wringer-bucket@default": {
+      "template": "mop-wringer-bucket",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Iconic yellow rolling industrial mop bucket on 4 casters with side-press wringer housing, cotton mop handle, and pivoting wringer lever.",
+      "recipeHash": "sha256:cd89ccadcbb774f0193e959f9fdeb7d02812af32e24d2198ba89afac6ae69d4e",
+      "standardHash": "sha256:afc7851980d5ea2bbf640a067b81390a4f54a50bc52a952bbe9baf386f3d6a41",
+      "hdHash": "sha256:aae03afa7e08049e2813eac788244326494a6f155914bb447b91a1949ee05960",
+      "clips": [
+        "Press wringer lever"
+      ],
+      "riggedParts": [
+        "WringerLever"
+      ],
+      "detachableParts": [
+        "CottonMop"
+      ]
+    },
+    "restroom-supply-trolley@default": {
+      "template": "restroom-supply-trolley",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Restroom replenishment rolling caddy stocked with jumbo paper-towel rolls, soap jugs, tissue packs, chemical lockbox, and hinged top lid.",
+      "recipeHash": "sha256:a76c769ff3fe3a3be252e1a8261e6ce458f304a5e1418edab6363bedf1e32b27",
+      "standardHash": "sha256:90ea7ccb974123d7323b7867fadc97121852195c8523b18654a1a3018b4e4f01",
+      "hdHash": "sha256:48ddce6a6d54006f97eae2513b0e586d5d05d7a8aa6033c9e8962ac9d596ba4a",
+      "clips": [
+        "Lift lockbox lid"
+      ],
+      "riggedParts": [
+        "TopLid"
+      ],
+      "detachableParts": [
+        "PaperRollStack"
+      ]
+    },
+    "retractable-stanchion-pair@default": {
+      "template": "retractable-stanchion-pair",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Twin weighted brushed-steel airport queue posts linked by a taut retractable belt barrier with queue sign frame and swiveling belt reel.",
+      "recipeHash": "sha256:f8377a3c961ca36434f680fe37b96a81c15b15b4898320c8a7e52750167fc95c",
+      "standardHash": "sha256:768b819659605bf49b1609a87f499c34024c7ce8180c64447522b91dc0fb8675",
+      "hdHash": "sha256:3ab910650f3f0a870c8036470422158cf0a58e39bf5641ed8c2a3b4809513b01",
+      "clips": [
+        "Swivel belt cassette"
+      ],
+      "riggedParts": [
+        "BeltReel"
+      ],
+      "detachableParts": [
+        "QueueSignFrame"
+      ]
+    },
+    "ride-on-floor-scrubber@default": {
+      "template": "ride-on-floor-scrubber",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact airport concourse ride-on auto-scrubber machine with twin rotary deck brushes, squeegee tail, steering wheel, roof beacon, and spinning scrub brush.",
+      "recipeHash": "sha256:4722d4b596a2f9c1b23bb93b2f76b7b29cbf51f26d3f6d01a4dde2337a2dc7af",
+      "standardHash": "sha256:a56bba46d4e41c5c2d6f07e19cab36dc0af4d1304a743283f0fdc121dbd47237",
+      "hdHash": "sha256:a5a736cb4bf3fd634c6825cd4118ac06121ab82eb15481956abc11ee587a584c",
+      "clips": [
+        "Spin scrub brushes"
+      ],
+      "riggedParts": [
+        "ScrubBrush",
+        "ScrubBrushAux"
+      ],
+      "detachableParts": [
+        "SqueegeeTail"
+      ]
+    },
+    "security-bin-return-rack@default": {
+      "template": "security-bin-return-rack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Checkpoint stainless return-roller dolly stacked with molded grey screening trays, upright return sign mast, and sliding top tray.",
+      "recipeHash": "sha256:80f9edbe95f2fe9558ac21b110486f092346c2dd8e1271b20345cd3e08f6f505",
+      "standardHash": "sha256:ee40c996c72525afb0570431ba976e4d6cb00a87e0b3048ff3b7c62895526a89",
+      "hdHash": "sha256:5e469e6fb40af57aa6ae7e9c06ba8b7e26e47ff58844ac102e0219181f89378f",
+      "clips": [
+        "Slide top screening tray"
+      ],
+      "riggedParts": [
+        "TopTray"
+      ],
+      "detachableParts": [
+        "BinSignMast"
+      ]
+    },
+    "spill-response-caddy@default": {
+      "template": "spill-response-caddy",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Bright hazard mobile liquid and bio spill response drum cart with absorbent pads, scoop shovel clip, warning cones, and hinged drum lid.",
+      "recipeHash": "sha256:51e8442cfd1b0f39b53f2a0d5ab080d6936a4a6863c5d99dc98196600ca3820b",
+      "standardHash": "sha256:e5037f7663c25482718c2f80ae537062642d8da6dcf39f6eec7f3070620eef22",
+      "hdHash": "sha256:4369860117d72ebbbfd252f585020e9a886e54df6b92c396f6798dc99a42f693",
+      "clips": [
+        "Open spill drum lid"
+      ],
+      "riggedParts": [
+        "DrumLid"
+      ],
+      "detachableParts": [
+        "MiniWarningCones"
+      ]
+    },
+    "terminal-aed-wall-kiosk@default": {
+      "template": "terminal-aed-wall-kiosk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "High-visibility concourse defibrillator emergency cabinet on weighted pedestal stand with top alarm strobe, interior AED pack, and hinged cabinet door.",
+      "recipeHash": "sha256:86145927c2d2abe349c99ef12ea9e6e5398f54cf0cbca0a56c4423cad22e7d0d",
+      "standardHash": "sha256:9000d094728a67d5006db150bf05d8796b883950dfad97d41d3ae2f4768273d2",
+      "hdHash": "sha256:3c429a03f3bc50eef8f8512ecee7b725f2ef8b5c8c4dd7838aaac1beeddeec67",
+      "clips": [
+        "Open AED cabinet door"
+      ],
+      "riggedParts": [
+        "CabinetDoor"
+      ],
+      "detachableParts": [
+        "AlarmStrobe"
+      ]
+    },
+    "terminal-trash-recycling-bin@default": {
+      "template": "terminal-trash-recycling-bin",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-stream airport concourse stainless and painted waste, recycling, and compost station with color-coded drop hoods and hinged service door.",
+      "recipeHash": "sha256:761538bf49caa904e2397fbe230aa16be91f267aca13027c746651f7e1deac81",
+      "standardHash": "sha256:d9b6546caed5939749766dac02b5977c0be07328b9e2731bc12605e012637ce9",
+      "hdHash": "sha256:2dc8a12401299882ec04ef7ff7f53594c96bb87d1c0919cc1a27ef250bc48da8",
+      "clips": [
+        "Open service door"
+      ],
+      "riggedParts": [
+        "ServiceDoor"
+      ],
+      "detachableParts": [
+        "StreamSignHeader"
+      ]
+    },
+    "walk-behind-floor-buffer@default": {
+      "template": "walk-behind-floor-buffer",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Commercial rotary terrazzo floor polisher with wide circular skirt housing, twin transport wheels, ergonomic T-handle, and spinning buff pad.",
+      "recipeHash": "sha256:9194533a786af3f879f5b8272898fe9ee9f3a538e59542d647b8f0dc80ba3d2b",
+      "standardHash": "sha256:26183becae6ccb303fea733bebe009fda87500bf5faa113ccf2af6f3bdf6c580",
+      "hdHash": "sha256:228de51403f3d50edfa42e698871e3eae0f8f872d4fd9f9481c483dd737bbfe2",
+      "clips": [
+        "Spin buffing pad"
+      ],
+      "riggedParts": [
+        "BuffPad"
+      ],
+      "detachableParts": [
+        "PowerCordReel"
+      ]
+    },
+    "wet-floor-a-frame-sign@default": {
+      "template": "wet-floor-a-frame-sign",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fold-out yellow caution A-frame floor warning sign with slip icon panel, carry handle slot, top flasher clip, and hinged back leg.",
+      "recipeHash": "sha256:74ae4566c5a30c7bdcd03f0cefcdc11405a6eb3f02085424ea940dc9475160b1",
+      "standardHash": "sha256:20a92099d315c406685a492ea1c4ea5beffa7f8eaf08a39a53bbfea2c1089573",
+      "hdHash": "sha256:fa05ca1a3694f5ecf4ac11e65bbcd79feb24bf5b2c6995994066923058ea7172",
+      "clips": [
+        "Spread A-frame leg"
+      ],
+      "riggedParts": [
+        "BackLeg"
+      ],
+      "detachableParts": [
+        "ClipOnFlasher"
+      ]
+    },
+    "window-cleaning-lift-cart@default": {
+      "template": "window-cleaning-lift-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact concourse glass-maintenance rolling cart with pure-water tank, hose reel, squeegee tray, and telescopic sliding water-fed pole.",
+      "recipeHash": "sha256:3bf414d7b9f811a8f76777055fdb73007410c7142e264a310390a80bcba71a8d",
+      "standardHash": "sha256:d7588b53d055076e37396e1774bbc29661de58745c7bcf3f7236ef9bb6be199e",
+      "hdHash": "sha256:80ebb42c51d28d77c18a92903828311dbffa459bb411e4fea2b2fb658f3e0230",
+      "clips": [
+        "Extend water-fed pole"
+      ],
+      "riggedParts": [
+        "WaterPole"
+      ],
+      "detachableParts": [
+        "SqueegeeTray"
+      ]
+    }
+  },
+  "repairs": []
+}

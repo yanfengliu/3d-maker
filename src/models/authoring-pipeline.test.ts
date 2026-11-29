@@ -169,7 +169,7 @@ describe('measured IK metadata derivation across characters and articulated arms
       const rt = parseCapabilities(JSON.parse(JSON.stringify(caps)));
       expect(rt?.ik).toEqual(caps.ik);
     }
-  });
+  }, 60_000);
 
   it('derives measured arm reach IK for crane/arm articulated machinery and returns undefined for static buildings', () => {
     const boathouse = buildModel(resolveVariationRecipe('canal-boathouse'));

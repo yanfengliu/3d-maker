@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "entries": {
+    "airport-book-magazine-rack@default": {
+      "template": "airport-book-magazine-rack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slanted terminal newsstand paperback and glossy magazine fixture with tiered rows of colorful publications and hinged bestseller feature display.",
+      "recipeHash": "sha256:5013109bf666f436e6982f8825d3d1ec1d2f2d99dd25856aa86a7064250e3ecd",
+      "standardHash": "sha256:785cc7c7666dd065c4612344bac736636c60d2801ec41240a588ea62bd9877bd",
+      "hdHash": "sha256:8451cb8d5ad9fd6c8d5cdc485ef792cf4f77975b52bbd8d4669e8918b4e3f2ca",
+      "clips": [
+        "Tilt feature shelf"
+      ],
+      "riggedParts": [
+        "FeatureDisplay"
+      ],
+      "detachableParts": [
+        "BestsellerStack"
+      ]
+    },
+    "airport-coffee-condiment-bar@default": {
+      "template": "airport-coffee-condiment-bar",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Terminal cafe condiment island equipped with cup-lid towers, napkin dispenser, thermal creamer carafes, and recessed waste bay with hinged chute flap.",
+      "recipeHash": "sha256:d04e655a36157fdb75422301648a4eba9f9b098eb77d2e97e4af84d6b7998192",
+      "standardHash": "sha256:cb3b252bd59cfc9fa72b29140191c3c0bb210ce81e9d09abaf66c485d18e9fb1",
+      "hdHash": "sha256:deccb4f6499e5298a6b7a28f892680c1b6a7b1a055ebf4324f76ab843f34417f",
+      "clips": [
+        "Swing waste chute"
+      ],
+      "riggedParts": [
+        "ChuteFlap"
+      ],
+      "detachableParts": [
+        "CreamerCarafes"
+      ]
+    },
+    "airport-electronics-kiosk@default": {
+      "template": "airport-electronics-kiosk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Travel-tech retail counter displaying over-ear headphones, power banks, universal travel adapters, backlit totem signage, and pivoting demo tablet.",
+      "recipeHash": "sha256:ab97f80a32d3926ff88e5fc200e4576f420b0d69e3163c3900e6e7710337fb46",
+      "standardHash": "sha256:f0952344edf8914a34b311829bdba2a8fe3f0b4b1219a2a8e37953ed1226f001",
+      "hdHash": "sha256:576ac6cf925c2269de0a6a24e448eca05496f7f926440b8c3038a428e63a0eda",
+      "clips": [
+        "Tilt demo tablet"
+      ],
+      "riggedParts": [
+        "DemoTablet"
+      ],
+      "detachableParts": [
+        "DemoHeadphones"
+      ]
+    },
+    "airport-flower-kiosk@default": {
+      "template": "airport-flower-kiosk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Stepped concourse arrivals bouquet stand holding galvanized flower buckets bursting with wrapped blossoms beneath a pivoting striped awning sign.",
+      "recipeHash": "sha256:e3ef9faa492d8393fe787f388cfc63f2448a94ccf8bd4dcfe39b0d604137069a",
+      "standardHash": "sha256:1360bc2472b93079180bab6db9f3ff849c0cb7807f625ad3ebd14dabcd19c314",
+      "hdHash": "sha256:a81f0ea542cc26e8a74a41eafb87b7d0bc5f751957bbf7c42fa6130520b97e52",
+      "clips": [
+        "Tilt awning sign"
+      ],
+      "riggedParts": [
+        "AwningSign"
+      ],
+      "detachableParts": [
+        "HeroBouquets"
+      ]
+    },
+    "airport-pastry-vitrine@default": {
+      "template": "airport-pastry-vitrine",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Glass-fronted concourse cafe bakery counter vitrine displaying croissants, muffins, and glazed tarts on trays with hinged rear service door.",
+      "recipeHash": "sha256:a51041918a1c3c3661d6cfa544214ab6a9eebf78bb0ec756ca5306b8e4f0826c",
+      "standardHash": "sha256:071b0c20379589429b2c21c1f8b0c381adb3b22f9eeb598f9863b8b1314715f1",
+      "hdHash": "sha256:87329651224a7c1868261a809c88799a04e85a60d55475bf2030cd5d0eb76f01",
+      "clips": [
+        "Open service door"
+      ],
+      "riggedParts": [
+        "ServiceDoor"
+      ],
+      "detachableParts": [
+        "PastryPlatters"
+      ]
+    },
+    "airport-vending-pharmacy@default": {
+      "template": "airport-vending-pharmacy",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Automated airport travel-gear and electronics vending kiosk with illuminated glass product grid, keypad, contactless reader, and hinged pickup flap.",
+      "recipeHash": "sha256:d059e9d7d46d536a9fe2a23834d750181aef22489c45e3a38baedde8594e3254",
+      "standardHash": "sha256:64b579ac02bcfb659adabfa9e7ab7508927487282159acc0611d66b055ba973d",
+      "hdHash": "sha256:7c3e333be264c239ba20c62a13ee7ae0aa66c961dcb1cafe259db2f8216e134b",
+      "clips": [
+        "Open pickup flap"
+      ],
+      "riggedParts": [
+        "PickupFlap"
+      ],
+      "detachableParts": [
+        "PromoTopper"
+      ]
+    },
+    "chocolate-confection-gondola@default": {
+      "template": "chocolate-confection-gondola",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tiered duty-free island gondola heaped with triangular chocolate bars and ribboned truffle gift boxes beneath an illuminated arch with sliding promo drawer.",
+      "recipeHash": "sha256:1d24bc26968e863d5d7209e4072eeba9adb03795ff0efecfdcb4e544e9c1072b",
+      "standardHash": "sha256:98118c05a55547fc2dc46360b0c6a45f503650ac2054741b223f5cd60b910a55",
+      "hdHash": "sha256:5616a987eb5457c3c26a9ebf624c60d766e77094d8ef9218473232aa85283ea4",
+      "clips": [
+        "Slide promo drawer"
+      ],
+      "riggedParts": [
+        "PromoDrawer"
+      ],
+      "detachableParts": [
+        "GiftTower"
+      ]
+    },
+    "currency-exchange-booth@default": {
+      "template": "currency-exchange-booth",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact concourse foreign-exchange teller kiosk with security counter glass, intercom disc, illuminated rate-board marquee, and sliding stainless pass tray.",
+      "recipeHash": "sha256:6bad9e7f229e7c9c721a566adf1b0c45b1ef1aac5db604469c1dce0902d8ff7b",
+      "standardHash": "sha256:cb648e6aecf93e6cf35bca0f8ee48fbd0fcb93a8d8d812ae62468e307c3274e1",
+      "hdHash": "sha256:82242db7817020dc9b51af5ac87c2d4863622dad24b19f6d6252097f59f6cc50",
+      "clips": [
+        "Slide deal tray"
+      ],
+      "riggedParts": [
+        "PassTray"
+      ],
+      "detachableParts": [
+        "RateEasel"
+      ]
+    },
+    "duty-free-liquor-cabinet@default": {
+      "template": "duty-free-liquor-cabinet",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Illuminated amber-walnut and brass duty-free spirits display cabinet with sculpted bottles, gold price plaques, and hinged glass showcase door.",
+      "recipeHash": "sha256:de7ac9c34c766e19c51aafaa62eac21f756b172f9036c9c961a73b385e23c9f4",
+      "standardHash": "sha256:a29e4c9e5d8350dd41f4b7037b05a68f58f97636634a7d019c4fa95365e808b4",
+      "hdHash": "sha256:373c211dfce1ed1ecdff9fa6e96cd208e48f7faf59a8a1b6a2fcff11ae2902f2",
+      "clips": [
+        "Open spirits door"
+      ],
+      "riggedParts": [
+        "CabinetDoor"
+      ],
+      "detachableParts": [
+        "ReserveBottles"
+      ]
+    },
+    "duty-free-perfume-display@default": {
+      "template": "duty-free-perfume-display",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tiered circular duty-free fragrance island with faceted glass perfume flacons, illuminated boutique header arch, and rotating tester turntable.",
+      "recipeHash": "sha256:c4ea922f81a64af2ee48ec8ea2876a711869a84e56d9098b9df9218bd798c07d",
+      "standardHash": "sha256:c9d7ddb7ac250f1b998ccded25fd4f8adc8b469a0ead1e4e3c8322069ec4a462",
+      "hdHash": "sha256:8c0f80c597448ac18f85d990d0aa9b3d035699b87fcb1fee83f88f97cb82e245",
+      "clips": [
+        "Showcase spin"
+      ],
+      "riggedParts": [
+        "TesterTurntable"
+      ],
+      "detachableParts": [
+        "SampleFlacons"
+      ]
+    },
+    "grab-and-go-cooler@default": {
+      "template": "grab-and-go-cooler",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Open-front refrigerated concourse market cooler stocked with bottled drinks, triangular sandwiches, salad bowls, price rails, and hinged night curtain.",
+      "recipeHash": "sha256:8de3515c4db192cab5376a4a4aba73070c8dbc5b3ec9444fb7f8cbfb1f4d5be5",
+      "standardHash": "sha256:263c5855c6dbbe5ff513bc5be2ba44c9978fe67ebef5ef1f23e75f5e2fce309c",
+      "hdHash": "sha256:ba81a0741a4f62863fe53e85d416a294bb16ac2e38b6dde9db02cb516bfe44f8",
+      "clips": [
+        "Lift night curtain"
+      ],
+      "riggedParts": [
+        "NightCurtain"
+      ],
+      "detachableParts": [
+        "SandwichTrays"
+      ]
+    },
+    "luggage-shop-display-riser@default": {
+      "template": "luggage-shop-display-riser",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Multi-tier concourse luggage boutique stepped plinth displaying sample hardshell carry-ons beneath a portal frame with rotating hero turntable.",
+      "recipeHash": "sha256:25a338490a3faeeb1895f5b3a8d5dac29add8812757dde2af73d441de0fe9349",
+      "standardHash": "sha256:0cae25449b6f8e3e75eb2526461be33f5705694cfcc787251b821a3716193587",
+      "hdHash": "sha256:11fd1e30a638268103a188ee39373cde5549f8439673e8a5a8e9d74d54a56530",
+      "clips": [
+        "Rotate hero luggage"
+      ],
+      "riggedParts": [
+        "ShowcaseTurntable"
+      ],
+      "detachableParts": [
+        "SampleSuitcases"
+      ]
+    },
+    "pharmacy-travel-aisle-rack@default": {
+      "template": "pharmacy-travel-aisle-rack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact airport travel-essentials pharmacy endcap stocked with toiletry bottles, first-aid kits, snacks, medical cross header, and hinged security lockbox.",
+      "recipeHash": "sha256:fd5dab3bcd2bb07e0c8a92fc3fdc29cb841d7dce42c03079e5e6ac6acd675a32",
+      "standardHash": "sha256:d61fd4fc73cd98a761db3eab8c6ff0d851c03d5e9654b6e8713e01167f4bc71a",
+      "hdHash": "sha256:5e35ad8e1b7e4e13c05a1462e407417dd40e7ed702f9863efcb0a93e2d2f7dd4",
+      "clips": [
+        "Open pharmacy lockbox"
+      ],
+      "riggedParts": [
+        "LockBox"
+      ],
+      "detachableParts": [
+        "FirstAidBoxes"
+      ]
+    },
+    "plush-toy-gift-bin@default": {
+      "template": "plush-toy-gift-bin",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rounded wood-and-wire airport souvenir dump bin filled with stylized plush teddy bears and chunky jetliners beneath a pivoting overhead sign header.",
+      "recipeHash": "sha256:f25fa352cde388d19db70cf87434f4e0d82561eaab2e6134395dceeeb369c206",
+      "standardHash": "sha256:0c4d363dd9d27bbcfb81336250a1caf27283dea5003005dd7d9d97f42a515cc6",
+      "hdHash": "sha256:34cdea5e86051e85cdab2b7b7f3baa1e38b090c2015ac03fb427aa71bb3a7cc6",
+      "clips": [
+        "Sway sign header"
+      ],
+      "riggedParts": [
+        "SignHeader"
+      ],
+      "detachableParts": [
+        "PlushToppers"
+      ]
+    },
+    "self-checkout-retail-kiosk@default": {
+      "template": "self-checkout-retail-kiosk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact airport store self-checkout pedestal with angled touchscreen monitor, flatbed barcode scanner, card reader, bagging shelf, and hinged receipt flap.",
+      "recipeHash": "sha256:4ca3f78ddbf2bdcdf309df5ddfd5fdceb523559ffb2a19f3fed236301b7c76a6",
+      "standardHash": "sha256:46fa6607bcf3de64d30163cbc9e22a930f18edbe6d2382194f38921aa7ab7768",
+      "hdHash": "sha256:ae3baed7215f5051d97cf75f8217322cd7861dc2433f2240dde64a4299c3d124",
+      "clips": [
+        "Print receipt"
+      ],
+      "riggedParts": [
+        "ReceiptFlap"
+      ],
+      "detachableParts": [
+        "ShoppingBasket"
+      ]
+    },
+    "shoe-shine-station@default": {
+      "template": "shoe-shine-station",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Classic raised airport concourse shoe-shine throne armchair with tufted upholstery, brass safety rails, polish valet caddy, and pivoting footrest arm.",
+      "recipeHash": "sha256:85df709a036dd47e5809da54df3f325265e0cada4ee83c7daef16daa46ad2d2f",
+      "standardHash": "sha256:83056505c8d789f14ce760c064052825acb1050b57aba2f8aa2827a2da47cabd",
+      "hdHash": "sha256:8bfaab90f6d23486d08616ebc9b0bbd9e568be2d01727dd8117b88018dd46094",
+      "clips": [
+        "Tilt footrest"
+      ],
+      "riggedParts": [
+        "FootrestArm"
+      ],
+      "detachableParts": [
+        "PolishCaddy"
+      ]
+    },
+    "souvenir-gift-carousel@default": {
+      "template": "souvenir-gift-carousel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rotating four-sided airport souvenir merchandising tower with postcard wire pockets, domed snowglobes, keychain pegs, and crown topper.",
+      "recipeHash": "sha256:dd161ab0d13a799c56db067a834c9ff5c1f824038ff4465a26715c74f3311d64",
+      "standardHash": "sha256:93a9082d24bb201d2933eff0fbe7e8c14ee5153194c39ba7af620cf361aaf7be",
+      "hdHash": "sha256:c4e5e1d6122956ff02b54a4cc0cb1c1194ba46c43c1e95b909069ad2b031d042",
+      "clips": [
+        "Spin gift tower"
+      ],
+      "riggedParts": [
+        "CarouselTower"
+      ],
+      "detachableParts": [
+        "SnowglobeSet"
+      ]
+    },
+    "sunglasses-display-tower@default": {
+      "template": "sunglasses-display-tower",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tall rotating duty-free eyewear pedestal pairing vertical vanity mirrors with stacked sunglass display rows on a weighted bronze-trimmed plinth.",
+      "recipeHash": "sha256:289d7d630517518485b35e00a9e0e070f0c5524adbca768db90feb6d2b94008d",
+      "standardHash": "sha256:83ef422c4b8d7ffc4af4ea83f6e6b3ce23ee965fd2c7465f47b9e021ee158969",
+      "hdHash": "sha256:28710bb3eb8ee03b81327b9d21e2659e7460eef3944bbe25f500ff1336b384d8",
+      "clips": [
+        "Spin eyewear tower"
+      ],
+      "riggedParts": [
+        "EyewearStand"
+      ],
+      "detachableParts": [
+        "MirrorTray"
+      ]
+    },
+    "terminal-charging-bar@default": {
+      "template": "terminal-charging-bar",
+      "variation": "default",
+      "label": "Default",
+      "situation": "High-top airport power and USB charging work counter with integrated outlet towers, overhead task-lamp rail, laptop station, and swiveling bar stool.",
+      "recipeHash": "sha256:069f0d74502611cff889be28ae933fdee3076a67b3cbbb199c216f9a850abd31",
+      "standardHash": "sha256:906bff24a83655d9e17bb8d2833aca4bf0e393b558e0e347c5f17b516a66db7b",
+      "hdHash": "sha256:af03d5d20b31fe079bbf9cf375b85ad657aa6b9818038b12094bec9401292021",
+      "clips": [
+        "Swivel bar stool"
+      ],
+      "riggedParts": [
+        "BarStool"
+      ],
+      "detachableParts": [
+        "LaptopSetup"
+      ]
+    },
+    "travel-pillow-stand@default": {
+      "template": "travel-pillow-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Freestanding airport kiosk spinner rack loaded with U-shaped memory-foam neck pillows, hanging sleep eye masks, and rotating carousel column.",
+      "recipeHash": "sha256:536020cd42cb399389f37c47d4c5d79a1c86b07254906d932ad2159e54a6ec65",
+      "standardHash": "sha256:27eb82b6494a7cf67ad57fa3c5cdd1b32c2e75291c58c92cc1f813079241f812",
+      "hdHash": "sha256:2fd43b6f3a0f907bc023a44e1026a599c6bf1f6e3421537ed24df8d32c3a4bd0",
+      "clips": [
+        "Spin pillow rack"
+      ],
+      "riggedParts": [
+        "PillowCarousel"
+      ],
+      "detachableParts": [
+        "NeckPillowSet"
+      ]
+    }
+  },
+  "repairs": []
+}

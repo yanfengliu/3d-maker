@@ -1,3 +1,4 @@
+import { currentVariation } from '../data/model-replacements';
 import '../ui/style.css';
 import '../ui/workspace.css';
 import type * as T from 'three';
@@ -161,9 +162,10 @@ function replaceOriginal(next: Recipe, prevState?: ReturnType<AssetController['g
 function selectVariation(variation: string, template?: string): Promise<void> | void {
   const id = template ?? recipe?.template;
   if (!id) throw new Error('Open a studio original to switch variations.');
+  const next = resolveVariationRecipe(id, variation);
   const applyInit = () => {
-    const init = findVariationMeta(id, variation)?.state;
-    if (!init || !originalController || recipe?.template !== id) return;
+    const init = findVariationMeta(next.template, next.variation)?.state;
+    if (!init || !originalController || recipe?.template !== next.template) return;
     applyOriginalState(originalController, stage, {
       ...(init.pose ? { pose: { ...init.pose } } : {}),
       ...(init.hiddenParts ? { hiddenParts: [...init.hiddenParts] } : {}),
@@ -173,7 +175,7 @@ function selectVariation(variation: string, template?: string): Promise<void> | 
     ui.syncViewportTools();
     ui.refreshRig();
   };
-  const pending = applyRecipe(resolveVariationRecipe(id, variation), false);
+  const pending = applyRecipe(next, false);
   if (pending) return pending.then(applyInit);
   applyInit();
 }
@@ -480,10 +482,11 @@ window.__shotReady = false;
 if (params.get('grid') === '0') { grid = false; stage.showGrid(false); el('grid').setAttribute('aria-pressed', 'false'); }
 const startId = params.get('asset');
 const startVariation = params.get('variation') ?? undefined;
-const startRow = catalog.find(row => row.id === startId);
+const start = startId ? currentVariation(startId, startVariation) : undefined;
+const startRow = catalog.find(row => row.id === start?.template);
 const shotView = parseView(params.get('view'));
 const applyShotView = () => { if (params.get('shot') === '1' && shotView) setView(shotView); };
-const initialLoad = choose(startRow ? resolveVariationRecipe(startRow.id, startVariation) : initial);
+const initialLoad = choose(startRow ? resolveVariationRecipe(startRow.id, start?.variation) : initial);
 if (initialLoad) void initialLoad.then(applyShotView).catch(report);
 else applyShotView();
 if (!document.body.classList.contains('shot-only')) {

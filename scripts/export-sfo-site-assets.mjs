@@ -1,25 +1,33 @@
 // Run with Node 24 and the airport checkout containing the relevant source revision.
 // node scripts/export-sfo-site-assets.mjs <airport checkout> <asset id> [--write]
+// node scripts/export-sfo-site-assets.mjs sfo-family-traveller-distant --version 2 [--write]
 // Verification is the default. --write creates a new release and refuses to replace one.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import * as T from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { distantTraveller } from './sfo-distant-traveller.mjs';
 
-const [, , sourceDir, id, action] = process.argv;
 const character = 'sfo-family-traveller-distant', stair = 'sfo-terminal-stair';
-if (!sourceDir || ![character, stair].includes(id) || (action && action !== '--write')) {
-  throw Error('Expected <airport checkout> <sfo-family-traveller-distant|sfo-terminal-stair> [--write]');
+const { positionals, values: { write, version } } = parseArgs({
+  allowPositionals: true,
+  options: { write: { type: 'boolean', default: false }, version: { type: 'string', default: '1' } },
+});
+const id = positionals.at(-1);
+const portable = version === '2' && id === character && positionals.length === 1;
+if (!portable && !(version === '1' && positionals.length === 2 && [character, stair].includes(id))) {
+  throw Error('Expected <airport checkout> <asset id> for v1, or sfo-family-traveller-distant --version 2');
 }
 const root = fileURLToPath(new URL('../', import.meta.url));
-const src = file => resolve(sourceDir, file);
+const src = file => resolve(positionals[0], file);
 const json = file => JSON.parse(readFileSync(src(file), 'utf8'));
+const retained = file => JSON.parse(readFileSync(new URL('./site-asset-sources/sfo-family-traveller/' + file, import.meta.url), 'utf8'));
 const airportModule = file => import(pathToFileURL(src(file)).href);
-const output = resolve(root, 'public/datasets/site-assets', id, 'v1.glb');
+const output = resolve(root, 'public/datasets/site-assets', id, 'v' + version + '.glb');
 const checksum = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function same(a, b, tolerance, name) {
@@ -46,11 +54,13 @@ async function staircase() {
   return { scene, mesh };
 }
 
-const data = id === character ? json('src/render/dynamic/distant-traveller-v1.json') : undefined;
-const asset = data ? distantTraveller(data, json('src/render/models/claim-motion-v1.json')) : await staircase();
+const data = portable ? retained('v2.json') : id === character ? json('src/render/dynamic/distant-traveller-v1.json') : undefined;
+const asset = data
+  ? distantTraveller(data, portable ? retained('bind.json') : json('src/render/models/claim-motion-v1.json'))
+  : await staircase();
 
 let bytes;
-if (action === '--write') {
+if (write || portable) {
   // The binary Three.js exporter reads a Blob using the browser FileReader contract.
   globalThis.FileReader ??= class {
     async readAsArrayBuffer(blob) { this.result = await blob.arrayBuffer(); this.onloadend?.(); }
@@ -59,6 +69,7 @@ if (action === '--write') {
   exporter.register(writer => ({ afterParse() { writer.json.asset.copyright = asset.scene.userData.credit; } }));
   const result = await exporter.parseAsync(asset.scene, { binary: true, animations: asset.scene.animations });
   bytes = Buffer.from(result);
+  if (!write && !bytes.equals(readFileSync(output))) throw Error('Shipped GLB differs from the retained release source');
 } else {
   bytes = readFileSync(output);
 }
@@ -99,10 +110,10 @@ if (data) {
     play.stop();
   }
 }
-if (action === '--write') {
+if (write) {
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, bytes, { flag: 'wx' });
 }
-console.log(JSON.stringify({ asset: id, bytes: bytes.length, sha256: checksum(bytes), dimensionsMetres: size.toArray(),
+console.log(JSON.stringify({ asset: id, version: Number(version), bytes: bytes.length, sha256: checksum(bytes), dimensionsMetres: size.toArray(),
   triangles: copy.geometry.index.count / 3, vertices: copy.geometry.getAttribute('position').count,
   clips: gltf.animations.map(c => c.name) }));

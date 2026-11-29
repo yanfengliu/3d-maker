@@ -178,9 +178,8 @@ registerVariationModifiers(variationModifiers);
 /**
  * Append-only catalog of named model variations with geometry modifiers attached.
  *
- * Never delete, rename, or silently overwrite an existing variation here:
- * every registered (template, id) pair is protected by src/models/variations.lock.json
- * and enforced by src/models/variations-guard.test.ts. Add a new variation ID instead.
+ * Keep distinct looks and configurations selectable. Retire a version through the
+ * verified replacement process in docs/policies/local-rules.md.
  */
 export const modelVariations: readonly ModelVariationDef[] = modelVariationMeta.map(meta => {
   const modify = variationModifiers[variationKey(meta.template, meta.id)];
