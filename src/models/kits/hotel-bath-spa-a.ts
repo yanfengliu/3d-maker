@@ -2,6 +2,7 @@ import * as T from 'three';
 import { resolveModelParams, type ModelParamValues } from '../../capabilities/param-schema';
 import { hotelBathSpaMeta } from '../expansion/meta/hotel-bath-spa';
 import { createHingeOnFrame, localFrame } from '../kit-frames';
+import { matteMaterial } from '../kit-materials';
 import { mergeStaticParts } from '../merge-static';
 import { box, group, mesh, type Finish, type Point } from '../parts';
 import {
@@ -106,12 +107,13 @@ export function buildFreestandingSoakingTub(root: T.Group, p: Finish, detail: bo
       ];
   buildStadiumLoft(root, tubCx, 0, tubRings, m.primary, arcSegs);
 
-  // Brushed-brass pop-up center floor drain & recessed inner overflow escutcheons
-  hCyl(root, [tubCx, 0.168, 0], 0.044, 0.048, 0.014, m.accent, hd, 16, 8);
+  // Brushed-brass pop-up center floor drain (crisp bronze bezel for clear contrast through water) & overflow plates
+  hCyl(root, [tubCx, 0.168, 0], 0.052, 0.054, 0.012, m.woodDark, hd, 16, 8);
+  hCyl(root, [tubCx, 0.175, 0], 0.040, 0.042, 0.012, m.accent, hd, 16, 8);
   if (detail) {
-    hCyl(root, [tubCx, 0.176, 0], 0.032, 0.032, 0.008, m.brass, hd, 14, 8);
+    hCyl(root, [tubCx, 0.183, 0], 0.026, 0.026, 0.006, m.brass, hd, 14, 8);
     hBox(root, [tubCx + 0.782, 0.545, 0], [0.022, 0.026, 0.086], m.accent, hd, 0.005);
-    hCyl(root, [tubCx - 0.10, 0.545, -0.332], 0.028, 0.028, 0.018, m.accent, hd, 12, 6).rotation.x = Math.PI / 2;
+    hCyl(root, [tubCx - 0.10, 0.545, -0.340], 0.024, 0.024, 0.014, m.accent, hd, 12, 6).rotation.x = Math.PI / 2;
   }
 
   // Calm translucent pale-aqua bath water volume recessed cleanly inside hollow basin
@@ -119,52 +121,76 @@ export function buildFreestandingSoakingTub(root: T.Group, p: Finish, detail: bo
     buildStadiumLoft(root, tubCx, 0, [[0.745, 0.318, 0.452], [0.766, 0.329, 0.495]], m.water, arcSegs);
   }
 
-  // Freestanding floor-mount satin-brass gooseneck tub filler at x = +0.90
+  // Freestanding floor-mount satin-brass gooseneck tub filler at x = +0.90 (peak ~1.03 m, generous inward basin reach)
   const fx = 0.90;
   hCyl(root, [fx, 0.038, 0], 0.068, 0.084, 0.038, m.accent, hd, 20, 8);
-  hCyl(root, [fx, 0.43, 0], 0.024, 0.026, 0.78, m.accent, hd, 16, 8);
-  hCyl(root, [fx, 0.815, 0], 0.032, 0.032, 0.038, m.accent, hd, 16, 8);
-  hCyl(root, [fx, 0.70, 0.026], 0.022, 0.024, 0.046, m.accent, hd, 14, 6).rotation.x = Math.PI / 2;
+  hCyl(root, [fx, 0.405, 0], 0.024, 0.026, 0.74, m.accent, hd, 16, 8);
+  hCyl(root, [fx, 0.775, 0], 0.032, 0.032, 0.038, m.accent, hd, 16, 8);
+  hCyl(root, [fx, 0.67, 0.026], 0.022, 0.024, 0.046, m.accent, hd, 14, 6).rotation.x = Math.PI / 2;
 
-  // Rigged swiveling gooseneck faucet spout
-  const spout = createHingeOnFrame(root, 'FaucetSpout', localFrame({ x: fx, y: 0.82, z: 0 }), { axis: 'y', range: [-28, 28] }).group;
+  // Rigged swiveling gooseneck faucet spout reaching cleanly over the aqua water (nozzle x = 0.56)
+  const spout = createHingeOnFrame(root, 'FaucetSpout', localFrame({ x: fx, y: 0.78, z: 0 }), { axis: 'y', range: [-28, 28] }).group;
   hCyl(spout, [0, 0.015, 0], 0.026, 0.026, 0.05, m.accent, hd, 14, 6);
-  const spoutPts: Point[] = [[0, 0.02, 0], [0, 0.14, 0], [-0.04, 0.23, 0], [-0.14, 0.255, 0], [-0.225, 0.205, 0], [-0.255, 0.105, 0]];
+  const spoutPts: Point[] = [[0, 0.02, 0], [0, 0.135, 0], [-0.06, 0.22, 0], [-0.185, 0.238, 0], [-0.295, 0.19, 0], [-0.34, 0.095, 0]];
   hTubePath(spout, spoutPts, 0.015, m.accent, hd);
-  hCyl(spout, [-0.255, 0.095, 0], 0.018, 0.016, 0.026, m.accent, hd, 12, 6);
+  hCyl(spout, [-0.34, 0.085, 0], 0.018, 0.016, 0.026, m.accent, hd, 12, 6);
   mergeStaticParts(spout, { tone: 0.14, seed: 102 });
 
   // Rigged front temperature mixer lever
-  const lever = createHingeOnFrame(root, 'MixerLever', localFrame({ x: fx, y: 0.70, z: 0.054 }), { axis: 'z', range: [-35, 0] }).group;
+  const lever = createHingeOnFrame(root, 'MixerLever', localFrame({ x: fx, y: 0.67, z: 0.054 }), { axis: 'z', range: [-35, 0] }).group;
   hCyl(lever, [0, 0, -0.008], 0.018, 0.02, 0.026, m.accent, hd, 12, 6).rotation.x = Math.PI / 2;
   hCyl(lever, [0, 0.046, 0.004], 0.007, 0.010, 0.092, m.accent, hd, 10, 6);
   hSphere(lever, [0, 0.092, 0.004], 0.017, m.accent, hd);
   mergeStaticParts(lever, { tone: 0.14, seed: 103 });
 
-  // Optional side-cradled handheld shower wand & looped flex hose
+  // Optional side-cradled handheld shower wand & high-segment smooth rounded U-catenary flex hose
   if (hasWand) {
-    hCyl(root, [fx, 0.69, -0.042], 0.014, 0.014, 0.068, m.accent, hd, 10, 6).rotation.x = Math.PI / 2;
-    hCyl(root, [fx, 0.77, -0.074], 0.016, 0.012, 0.21, m.accent, hd, 12, 6);
-    hCyl(root, [fx, 0.88, -0.074], 0.020, 0.015, 0.024, m.accent, hd, 12, 6);
+    hCyl(root, [fx, 0.66, -0.052], 0.014, 0.014, 0.088, m.accent, hd, 10, 6).rotation.x = Math.PI / 2;
+    hCyl(root, [fx, 0.74, -0.098], 0.016, 0.012, 0.21, m.accent, hd, 12, 6);
+    hCyl(root, [fx, 0.85, -0.098], 0.020, 0.015, 0.024, m.accent, hd, 12, 6);
     if (detail) {
-      const hosePts: Point[] = [[fx, 0.65, -0.022], [fx, 0.42, -0.065], [fx, 0.22, -0.092], [fx, 0.44, -0.092], [fx, 0.665, -0.074]];
-      hTubePath(root, hosePts, 0.0075, m.brass, hd);
+      // Smooth analytical vertical catenary + semicircular bottom U-bend (zero polygonal facets or kinks!)
+      const hoseVecs: T.Vector3[] = [];
+      hoseVecs.push(new T.Vector3(fx, 0.625, -0.022));
+      hoseVecs.push(new T.Vector3(fx, 0.44, -0.032));
+      const uCx = -0.078;
+      const uCy = 0.245;
+      const uRx = 0.052;
+      const uRy = 0.068;
+      for (let i = 0; i <= 10; i++) {
+        const a = (Math.PI * i) / 10; // 0 -> PI: z = uCx + cos(a)*uRx (from -0.026 to -0.130), y = uCy - sin(a)*uRy
+        hoseVecs.push(new T.Vector3(fx, uCy - Math.sin(a) * uRy, uCx + Math.cos(a) * uRx));
+      }
+      hoseVecs.push(new T.Vector3(fx, 0.45, -0.122));
+      hoseVecs.push(new T.Vector3(fx, 0.635, -0.098));
+      const curve = new T.CatmullRomCurve3(hoseVecs, false, 'centripetal');
+      mesh(root, new T.TubeGeometry(curve, hd ? 48 : 16, 0.0075, hd ? 10 : 5, false), m.brass, [0, 0, 0]);
     }
   }
 
   // Detachable slatted teakwood bath caddy bridging across the tub rim
-  const caddy = group(root, 'BathCaddy', [0.08, 0.642, 0]);
+  const terryMat = matteMaterial('#ddd2bc', 0.92);
+  const terryFoldMat = matteMaterial('#bfb29a', 0.94);
+  const caddy = group(root, 'BathCaddy', [0.06, 0.642, 0]);
   for (const sx of [-0.11, 0.11]) hBox(caddy, [sx, 0.015, 0], [0.026, 0.028, 0.90], m.woodLight, hd, 0.006);
   for (const sz of [-0.435, 0.435]) hBox(caddy, [0, 0.015, sz], [0.22, 0.028, 0.026], m.woodLight, hd, 0.006);
   const slats = detail ? 5 : 3;
   for (let i = 0; i < slats; i++) hBox(caddy, [-0.08 + (i * 0.16) / (slats - 1), 0.008, 0], [0.022, 0.014, 0.85], m.woodLight, hd, 0.003);
-  hCyl(caddy, [0, 0.064, 0.18], 0.050, 0.050, 0.165, m.linen, hd, 16, 8).rotation.z = Math.PI / 2;
+  // Soft warm-cream rolled terry towel with tucked resting fold & concentric cloth layers (not a paper tube)
+  const towelRoll = hCyl(caddy, [0, 0.056, 0.19], 0.048, 0.048, 0.168, terryMat, hd, 16, 8);
+  towelRoll.rotation.z = Math.PI / 2;
+  towelRoll.scale.set(0.80, 1, 1);
+  hBox(caddy, [0, 0.024, 0.155], [0.168, 0.016, 0.056], terryMat, hd, 0.006);
   hCyl(caddy, [0, 0.056, -0.05], 0.036, 0.038, 0.082, m.glass, hd, 14, 8);
   hCyl(caddy, [0, 0.098, -0.05], 0.034, 0.036, 0.014, m.woodDark, hd, 12, 6);
   hCyl(caddy, [0, 0.052, -0.23], 0.034, 0.036, 0.074, m.linen, hd, 14, 8);
   if (detail) {
     hCyl(caddy, [0, 0.091, -0.23], 0.026, 0.026, 0.008, m.glow, hd, 10, 6);
-    hCyl(caddy, [0, 0.064, 0.18], 0.026, 0.026, 0.172, m.marble, hd, 10, 6).rotation.z = Math.PI / 2;
+    for (const [r, len, mat] of [[0.036, 0.171, terryFoldMat], [0.028, 0.173, terryMat], [0.017, 0.175, terryFoldMat], [0.011, 0.176, terryMat]] as const) {
+      const layer = hCyl(caddy, [0, 0.056, 0.19], r, r, len, mat, hd, 12, 6);
+      layer.rotation.z = Math.PI / 2;
+      layer.scale.set(0.80, 1, 1);
+    }
   }
   mergeStaticParts(caddy, { tone: 0.24, seed: 104 });
 

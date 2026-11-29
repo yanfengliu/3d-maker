@@ -10,7 +10,8 @@ import {
   type Recipe,
 } from '../data/recipe';
 import { readInventory } from '../data/inventory';
-import { listImports, type ImportedAsset, type ImportEdits } from '../imports';
+import type { ImportedAsset, ImportEdits } from '../imports/asset';
+import { listImports } from '../imports/library';
 import { showPlayback } from '../ui/inspector';
 import { stopPartPreviewAnimation } from '../ui/model-parts';
 import type { ExportOptions } from './export';

@@ -10,10 +10,12 @@ import { readCapabilities } from '../capabilities/schema';
 import { catalog, parseRecipe, resolveVariationRecipe, type Recipe } from '../data/recipe';
 import { findVariationMeta } from '../models/variations-meta';
 import { saveAsset } from '../data/inventory';
+import type { ImportedAsset, ImportEdits } from '../imports/asset';
+import { subscribeImportChanges } from '../imports/changes';
 import {
-  applyImportEdits, listPaintSlots, openLocalGlb, openPolyforkGlb, openSavedImport,
-  saveImport, subscribeImportChanges, type ImportedAsset, type ImportEdits,
-} from '../imports';
+  applyLoadedImportEdits, openLocalGlbLazy, openPolyforkGlbLazy, openSavedImport, saveImport,
+} from '../imports/library';
+import { listPaintSlots } from '../imports/paint';
 import { buildStudioModel, ensureStudioTemplateLoaded, needsExpansionLoad } from '../models/studio-build';
 import { optimizeForGame } from '../models/optimize-game';
 import { el, notify, report } from '../ui/dom';
@@ -202,7 +204,7 @@ function edit(patch: Partial<Recipe & ImportEdits>) {
       return;
     }
     if (imported) {
-      applyImportEdits(imported, { ...imported.edits, ...patch });
+      applyLoadedImportEdits(imported, { ...imported.edits, ...patch });
       if (patch.scale !== undefined || patch.proportion !== undefined) stage.place(false);
       else stage.invalidate(false);
       ui.refreshRig();
@@ -282,7 +284,7 @@ function remix(newName?: string) {
     recipe = parseRecipe({ ...recipe, name: copyName });
     if (stage.model) stage.model.userData.recipe = { ...recipe };
   } else if (imported) {
-    applyImportEdits(imported, { ...imported.edits, name: copyName });
+    applyLoadedImportEdits(imported, { ...imported.edits, name: copyName });
   } else throw new Error('Choose a model to remix.');
   openSequence++;
   selection = newSelection(undefined, true);
@@ -309,7 +311,7 @@ const shelf = setupShelf({
     if (item.source === 'original') await choose(item.recipe, undefined, signal);
     else if (item.source === 'polyfork') {
       const { id, title, category, remixable } = item.asset;
-      await openImport(() => openPolyforkGlb(id, title, signal, category, undefined, remixable), undefined, signal);
+      await openImport(() => openPolyforkGlbLazy(id, title, signal, category, undefined, remixable), undefined, signal);
     } else if ('recipe' in item.entry) await choose(item.entry.recipe, item.entry.id, signal);
     else await openImport(() => openSavedImport(item.entry.id, signal), item.entry.id, signal);
   },
@@ -333,7 +335,7 @@ function applyRecipe(input: unknown, carryPose = true): Promise<void> | void {
 }
 
 const openRemote = (id: string, title: string, signal?: AbortSignal) =>
-  openImport(() => openPolyforkGlb(id, title, signal), undefined, signal);
+  openImport(() => openPolyforkGlbLazy(id, title, signal), undefined, signal);
 const getImportEdits = () => imported ? structuredClone(imported.edits) : null;
 const paintSlots = () => imported ? listPaintSlots(imported) : [];
 
@@ -345,7 +347,7 @@ function setImportEdits(edits: ImportEdits) {
     stage.syncExternalPose();
     showPlayback(false);
   }
-  applyImportEdits(imported, edits);
+  applyLoadedImportEdits(imported, edits);
   if (previous.scale !== edits.scale || previous.proportion !== edits.proportion) stage.place(false);
   else stage.invalidate(false);
   toolbar();
@@ -365,7 +367,7 @@ function loadDialogs(): Promise<DialogController> {
     capabilities: () => activeController()?.syncManifest() ?? null,
     hasClips: () => availableClips().length > 0,
     selectionKey: () => selection,
-    openLocal: (file, signal) => openImport(() => openLocalGlb(file), undefined, signal),
+    openLocal: (file, signal) => openImport(() => openLocalGlbLazy(file), undefined, signal),
     exportGlb: downloadGlb,
   }));
   return dialogsPromise;
@@ -424,7 +426,7 @@ el('reset').onclick = () => {
   } else if (imported) {
     stopPartPreviewAnimation();
     imported.controller.setDecalsVisible(false, {});
-    applyImportEdits(imported, {
+    applyLoadedImportEdits(imported, {
       name: imported.source.kind === 'polyfork'
         ? imported.source.title
         : imported.source.filename.replace(/\.glb$/i, ''),

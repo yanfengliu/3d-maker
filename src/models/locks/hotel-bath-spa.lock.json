@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "entries": {
+    "cantilever-patio-umbrella@default": {
+      "template": "cantilever-patio-umbrella",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Weighted octagonal stone ballast base supporting a swiveling arched satin-brass cantilever mast and tilting wide octagonal matte canvas canopy with wind-relief vent cap and detachable base weights.",
+      "recipeHash": "sha256:4fcc0fff9c9b9d0118c5c5ced6fd8b3cef931885c6f68010ffe60ddafec7d943",
+      "standardHash": "sha256:4a0d2280240d6b1a9651585b1df12f9596ff7026dd228f59e34a596632b3f148",
+      "hdHash": "sha256:72c216b50af4c0493fcf8b29cf8195f1609e5990a99584071452461a2cbaa662",
+      "clips": [
+        "Shade Adjust"
+      ],
+      "riggedParts": [
+        "CanopyTilt",
+        "MastSwivel"
+      ],
+      "detachableParts": [
+        "BaseWeights"
+      ]
+    },
+    "cedar-outdoor-hot-tub@default": {
+      "template": "cedar-outdoor-hot-tub",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Octagonal slatted cedarwood outdoor hydro-spa tub with satin-brass barrel bands, integrated two-tier teak entry steps, molded inner bench ring, swirling aqua jet water, and detachable drink tray.",
+      "recipeHash": "sha256:fec1f70ae1f5e8c766584eb46dbb0d6f6f1a71420d760abe8a6ff3a516b84185",
+      "standardHash": "sha256:e3792eedfb3929500651ef8db1bee305906408324f7f2f6aa9d64c90bc34f959",
+      "hdHash": "sha256:58ecbbe68f56797d49e53a53ae06c8cb26dcf730001e19d575cd408293b06a8b",
+      "clips": [
+        "Spa Jets"
+      ],
+      "riggedParts": [
+        "JetRipples"
+      ],
+      "detachableParts": [
+        "SpaStepTray"
+      ]
+    },
+    "cedar-pergola-daybed@default": {
+      "template": "cedar-pergola-daybed",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Four-post architectural cedar-and-teak poolside cabana pavilion with tilting overhead pergola shade louvers, sliding sheer linen side curtain, wide outdoor mattress, and detachable throw pillows.",
+      "recipeHash": "sha256:f2c7a0feb7a491f94bd073579db00a8f14f1f398d32cc276153cfebb8ecc6b10",
+      "standardHash": "sha256:e1c71e98aba585c12b86e3040d04833457a4ccc14e6821e07934cbcb6d73c2fe",
+      "hdHash": "sha256:863557a1d04c9498e6beb2dbdf3da19f0e4c29f558db9a4c20cd6fabe9c1c2e6",
+      "clips": [
+        "Cabana Shade"
+      ],
+      "riggedParts": [
+        "RoofLouvers",
+        "CabanaCurtain"
+      ],
+      "detachableParts": [
+        "DaybedPillows"
+      ]
+    },
+    "cedar-sauna-cabin@default": {
+      "template": "cedar-sauna-cabin",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Compact architectural Nordic cedarwood dry-sauna booth with framed clear glass front window, outward-swinging glazed cedar door, two-tier slatted benches, basalt stone stove, and detachable bucket and ladle.",
+      "recipeHash": "sha256:e408a39c3672144180981e8e384165f18008526a0c02c90df0811b326abb4055",
+      "standardHash": "sha256:2c9b1afaaa9ec4abe6889b07f10fb86bfc2e85053618493de5ba62fdd9aee52f",
+      "hdHash": "sha256:17d55294501c969e1dc446468c71e1057bed734ab8d60489b1cd2f26b8132f6c",
+      "clips": [
+        "Sauna Door Open"
+      ],
+      "riggedParts": [
+        "SaunaDoor"
+      ],
+      "detachableParts": [
+        "SaunaBucketLadle"
+      ]
+    },
+    "double-marble-vanity@default": {
+      "template": "double-marble-vanity",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Wide fluted walnut bath vanity console topped with honed travertine, twin porcelain vessel basins, curved brass gooseneck faucets, backlit arched dual mirrors, sliding drawers, and detachable countertop soap amenities.",
+      "recipeHash": "sha256:7863ae06b8ea26920146f0d40322cc50b7a8e711c77ea03cd2f95990c9c10526",
+      "standardHash": "sha256:2cb843f7139165d8ef1831e066da253a7f77a8df30b62fb74f3f4b61e07a848c",
+      "hdHash": "sha256:3dc9caa723820dae75d5c5be39a3429c2a9337d922d0d1dfee8ab8d20244e29e",
+      "clips": [
+        "Vanity Drawers"
+      ],
+      "riggedParts": [
+        "VanityDrawerL",
+        "VanityDrawerR"
+      ],
+      "detachableParts": [
+        "VanityAmenities"
+      ]
+    },
+    "dumbbell-rack-weight-bench@default": {
+      "template": "dumbbell-rack-weight-bench",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Matte-rubber gym floor mat uniting an adjustable leather-and-steel incline workout bench and a compact two-tier steel rack stocked with a detachable set of hexagonal brass-grip dumbbells.",
+      "recipeHash": "sha256:8ab7d948859a47fd22c57f1f3fa7e8822a341aa332ed470db5db9de708622af4",
+      "standardHash": "sha256:5a5555cd4094bfae3f8c8b67c0bdeae4e656b087ce58b510a8d81f91592e3c39",
+      "hdHash": "sha256:b7d8897cdf4536cfba8971008117a019cd3dfcdcdfb66e3c79e682b7f665cc5f",
+      "clips": [
+        "Bench Incline"
+      ],
+      "riggedParts": [
+        "BenchBackrest"
+      ],
+      "detachableParts": [
+        "DumbbellSet"
+      ]
+    },
+    "freestanding-soaking-tub@default": {
+      "template": "freestanding-soaking-tub",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Flared matte limestone oval soaking tub on a recessed satin-brass plinth and honed stone hearth with calm aqua water, swiveling floor-mount brass gooseneck filler, handheld wand, and detachable slatted teak bath caddy.",
+      "recipeHash": "sha256:2c6e30798449c0105fa88762ddcfc127fd7acaa578f7609d39e384c7c765778a",
+      "standardHash": "sha256:4eaac1948a65a7c6df8c7cda89f53575d26a99e4dbb152e20d4280adff51c0a1",
+      "hdHash": "sha256:c74b65dd2e69ceccca3bab1dbe7525b2ad2b5773e681a4d832875a48fc30c92c",
+      "clips": [
+        "Bath Fill"
+      ],
+      "riggedParts": [
+        "FaucetSpout",
+        "MixerLever"
+      ],
+      "detachableParts": [
+        "BathCaddy"
+      ]
+    },
+    "heated-towel-warmer@default": {
+      "template": "heated-towel-warmer",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Weighted travertine-and-brass floor plinth supporting a heated satin-brass vertical towel warming ladder with a swiveling upper drying arm and detachable draped cream bath towels.",
+      "recipeHash": "sha256:0d20b42081d630d218f2e814b64ec4cc516d46cc9336972ccfc8604a74ccde9f",
+      "standardHash": "sha256:a81c68d8efa196ff8a51feb22baf4f281a5a971ca8522cd39b663cf234645bec",
+      "hdHash": "sha256:8b0544c4d4f6732f2b6bf906d6647485d2b8a3669a33ab2422b8919f5bb5af37",
+      "clips": [
+        "Swing Drying Rail"
+      ],
+      "riggedParts": [
+        "SwingRail"
+      ],
+      "detachableParts": [
+        "BathTowels"
+      ]
+    },
+    "modern-bidet-toilet@default": {
+      "template": "modern-bidet-toilet",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Monolithic matte ceramic bidet toilet paired with a concealed-tank architectural rear column, brass dual-flush actuator plate, hinged soft-close lid, and detachable side tissue roll stand.",
+      "recipeHash": "sha256:708cc5a2d95dabf9e239edaf48a752d5bf09d0b34de1772c52fd8b6dab805a68",
+      "standardHash": "sha256:17cf2ba295abb4e6aaa95746f2972dc0f546c3c8b23425af22ac9620c52b480c",
+      "hdHash": "sha256:dd4cbe4ecefb9f9e2f3de8aad2f493d0a5e0df5c79dc4ecddacdb4a472463ef6",
+      "clips": [
+        "Lid & Flush"
+      ],
+      "riggedParts": [
+        "ToiletLid",
+        "FlushButton"
+      ],
+      "detachableParts": [
+        "ToiletRollStand"
+      ]
+    },
+    "pool-lifeguard-chair@default": {
+      "template": "pool-lifeguard-chair",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Elevated poolside architectural observation stand with angled teak ladder treads, slatted contoured seat with wide armrests, tilting fabric sun canopy, and detachable side-mounted rescue buoy.",
+      "recipeHash": "sha256:4cfda42a59fbbe3e025dbf98699db8a85c38099af00292ee9e0ea5cbdd66a27a",
+      "standardHash": "sha256:c18960c9e976da02e7ff11eaa10dd03e7aba595367b5fbaf0bb532bba54add3b",
+      "hdHash": "sha256:a823105b68973e0ab22815a3b9d74cb40dd619c3a592c047e064243238124dc4",
+      "clips": [
+        "Canopy Shade"
+      ],
+      "riggedParts": [
+        "SunCanopy"
+      ],
+      "detachableParts": [
+        "RescueBuoy"
+      ]
+    },
+    "poolside-rinse-shower@default": {
+      "template": "poolside-rinse-shower",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slatted square teakwood duckboard floor deck paired with a tall arched brushed-brass outdoor rinse shower column, tilting rain rose, rotating mixing valve, foot-wash tap, and detachable soap tray.",
+      "recipeHash": "sha256:79be2bbd65158bb7dc8e21b9fdea4de9e0240b02b421fe3f8d9401164695ca28",
+      "standardHash": "sha256:2254380b9724268b86f08ca2feb446e2b644b807ea3403b27f97c20332329ad1",
+      "hdHash": "sha256:559db68203109752a26272c24b1cf0404cfb1384f5ba992965a3794d7f02fbe0",
+      "clips": [
+        "Rinse Shower"
+      ],
+      "riggedParts": [
+        "ShowerValve",
+        "ShowerHead"
+      ],
+      "detachableParts": [
+        "SoapDishTray"
+      ]
+    },
+    "spa-aroma-trolley@default": {
+      "template": "spa-aroma-trolley",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-tier brushed-brass and walnut salon treatment cart on four rolling swivel casters with curved push handles, sliding utility drawer, gallery rails, and detachable diffuser and essential oil bottles.",
+      "recipeHash": "sha256:3085e65d445e6cfbee6331941ae755ebb474384c014e66850dfbc61a30ef32c0",
+      "standardHash": "sha256:e1d6b5ca7aab422b817de239bc33507b1202f493c0ad525748b7019357c7da81",
+      "hdHash": "sha256:77283e6d60d570216bcbb92ef1695c85af9f47cfc129cce1876f558bc1d2cb58",
+      "clips": [
+        "Trolley Roll"
+      ],
+      "riggedParts": [
+        "FrontCasterL",
+        "FrontCasterR",
+        "UtilityDrawer"
+      ],
+      "detachableParts": [
+        "AromaJars"
+      ]
+    },
+    "spa-massage-table@default": {
+      "template": "spa-massage-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Architectural walnut H-frame wellness treatment table with slatted lower linen shelf, plush rounded leather-and-linen cushion deck, lifting backrest, tilting face cradle, and detachable towel stack.",
+      "recipeHash": "sha256:961eaeebd859fbf8dff7a754bc3766e80f01b029104a2d319840ad3715aff188",
+      "standardHash": "sha256:4a5b1f16864d2e97056b1d64eaabb3ff31f693524d25f9ad654fbda71ebb8b4a",
+      "hdHash": "sha256:700d5bbf69f41eaf4bb99a189e31f0f0586577eded0cf8902431dc74678cb634",
+      "clips": [
+        "Table Adjust"
+      ],
+      "riggedParts": [
+        "BackLift",
+        "FaceCradle"
+      ],
+      "detachableParts": [
+        "SpaTowelStack"
+      ]
+    },
+    "teak-sun-lounger@default": {
+      "template": "teak-sun-lounger",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slatted teak outdoor chaise lounge on rolling rear teak-and-brass wheels with a plush oatmeal cushion, reclining slatted backrest, sliding side drink tray, and detachable headrest bolster.",
+      "recipeHash": "sha256:2732821d4477f37c947839aa41970ee501ac4c2533171a4b8ddb557fbf97c3d7",
+      "standardHash": "sha256:9b2ea0ed6fa7c58805fad44c9639d17b2ce53b34aebfbb2bc36e695924f0414e",
+      "hdHash": "sha256:49098875502500c63ff45494bb7b9319015ecc6b0f7c9f4ddaab5322a020fa57",
+      "clips": [
+        "Lounger Recline"
+      ],
+      "riggedParts": [
+        "BackrestRecline",
+        "SlideTray"
+      ],
+      "detachableParts": [
+        "HeadrestBolster"
+      ]
+    },
+    "teak-towel-valet-cabinet@default": {
+      "template": "teak-towel-valet-cabinet",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slatted warm teakwood poolside towel station featuring upper open cubbies stacked with neatly rolled aqua and ivory pool towels and a hinged lower drop-in laundry return chute.",
+      "recipeHash": "sha256:17c9894d9214213c2ea74a0ce6308ce9002b22094217c5817a903216ef126b70",
+      "standardHash": "sha256:69f2d7e7ad96bc4b5a38761b356c8f31a50d1ca04ed74cc84a8b53af82762578",
+      "hdHash": "sha256:ec0516bb21d3f10c5579fe46b1adf4ed6f5906b12cf22119fd0f573159fbcd54",
+      "clips": [
+        "Return Chute"
+      ],
+      "riggedParts": [
+        "ReturnFlap"
+      ],
+      "detachableParts": [
+        "RolledTowels"
+      ]
+    },
+    "walk-in-rain-shower@default": {
+      "template": "walk-in-rain-shower",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Architectural corner marble walk-in rain shower with linear brass floor drain, clear framed glass enclosure, outward-swinging glass door, overhead rain rose, built-in corner stone bench, and detachable caddy.",
+      "recipeHash": "sha256:e83a9f0904b89faedec9ed55ed81c91a2cb79e9e8dc836f27e39d6a0d03faaca",
+      "standardHash": "sha256:8d99279a6864fe9fa86f193b10559ddc19df0d98758279022ff4779a7c098083",
+      "hdHash": "sha256:264f425a754f855b6106ea830bce51b617cb30152c4d9a660b53f92ea0ecdf91",
+      "clips": [
+        "Shower Door Open"
+      ],
+      "riggedParts": [
+        "ShowerDoor"
+      ],
+      "detachableParts": [
+        "ShowerCaddy"
+      ]
+    }
+  },
+  "repairs": []
+}

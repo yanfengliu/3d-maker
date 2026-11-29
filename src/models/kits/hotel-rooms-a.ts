@@ -5,6 +5,7 @@ import { matteMaterial } from '../kit-materials';
 import { mergeStaticParts } from '../merge-static';
 import { box, group, type Finish } from '../parts';
 import { hotelRoomsMeta } from '../expansion/meta/hotel-rooms';
+import { addChannelTuftPad, addContouredThrow, addSculptedPillow } from './hotel-curved-geometry';
 import {
   addDrawerUnit,
   addTableLamp,
@@ -32,86 +33,81 @@ export function buildUpholsteredKingBed(root: T.Group, p: Finish, detail: boolea
   const { resolved, tone, m, hd } = resolveRoom('upholstered-king-bed', p, rawParams, 'grand-heritage');
   const tufted = resolved.tuftedHeadboard !== false;
   const crispWhite = matteMaterial('#eeeae2', 0.90);
-  const oatmeal = matteMaterial('#c9bba4', 0.90);
-  const slateThrow = matteMaterial('#6d6863', 0.91);
+  const oatmeal = matteMaterial('#cfc1ab', 0.90);
+  const slateThrow = matteMaterial('#736d67', 0.91);
 
-  // 4 grounded tapered walnut legs with satin-brass ferrule boots (y = 0..0.16)
-  for (const [lx, lz] of [[-0.98, -0.98], [0.98, -0.98], [-0.98, 0.98], [0.98, 0.98]] as const) {
-    addTaperedFoot(root, lx, lz, 0.16, 0.036, m.primary, m.accent, hd);
+  // 4 graceful exposed tapered walnut legs with satin-brass ferrule boots (y = 0..0.20, near corners)
+  for (const [lx, lz] of [[-0.99, -0.99], [0.99, -0.99], [-0.99, 0.99], [0.99, 0.99]] as const) {
+    addTaperedFoot(root, lx, lz, 0.20, 0.036, m.primary, m.accent, hd);
   }
 
-  // Solid beveled walnut platform frame (2.16 x 0.18 x 2.16) + full recessed walnut underside deck
-  box(root, [0, 0.172, -0.02], [2.04, 0.044, 2.13], m.woodDark);
-  box(root, [0, 0.25, 0.04], [1.92, 0.13, 1.94], m.woodDark);
-  hBox(root, [-1.04, 0.23, 0.06], [0.08, 0.18, 2.12], m.primary, hd, 0.012);
-  hBox(root, [0, 0.23, 1.08], [2.16, 0.18, 0.08], m.primary, hd, 0.012);
-  // Right rail framed crisply around the concealed underbed drawer bay (z in [-0.34, +0.46])
-  hBox(root, [1.04, 0.23, -0.68], [0.08, 0.18, 0.68], m.primary, hd, 0.012);
-  hBox(root, [1.04, 0.23, 0.785], [0.08, 0.18, 0.62], m.primary, hd, 0.012);
-  box(root, [1.04, 0.304, 0.06], [0.08, 0.032, 0.88], m.primary);
+  // Sleek beveled walnut bed frame with 100% sealed dark-walnut underside deck (y = 0.182..0.226)
+  box(root, [0, 0.204, -0.015], [2.15, 0.044, 2.15], m.woodDark);
+  box(root, [0, 0.28, 0.04], [1.94, 0.12, 1.96], m.woodDark);
+  hBox(root, [-1.025, 0.27, 0.05], [0.064, 0.14, 2.08], m.primary, hd, 0.01);
+  hBox(root, [0, 0.27, 1.06], [2.11, 0.14, 0.064], m.primary, hd, 0.01);
+  // Right rail framed cleanly around concealed underbed drawer bay (z in [-0.34, +0.46])
+  hBox(root, [1.025, 0.27, -0.66], [0.064, 0.14, 0.68], m.primary, hd, 0.01);
+  hBox(root, [1.025, 0.27, 0.77], [0.064, 0.14, 0.62], m.primary, hd, 0.01);
+  hBox(root, [1.025, 0.324, 0.06], [0.062, 0.024, 0.80], m.primary, hd, 0.005);
 
-  // Tall wingback headboard (y = 0.14..1.36, z = -1.12..-0.80) with solid finished walnut back
-  hBox(root, [0, 0.75, -1.095], [2.20, 1.22, 0.05], m.primary, hd, 0.014);
-  hBox(root, [0, 1.335, -0.965], [2.24, 0.052, 0.30], m.primary, hd, 0.014);
+  // Open-top wingback headboard (y = 0.20..1.385) with flush continuous walnut perimeter crown
+  hBox(root, [0, 0.785, -1.075], [2.16, 1.17, 0.056], m.primary, hd, 0.012);
+  hBox(root, [0, 1.362, -1.045], [2.184, 0.046, 0.116], m.primary, hd, 0.011);
   if (detail) {
-    // Architectural walnut panel framing on rear face (12 mm proud, zero Z-fighting)
-    box(root, [0, 1.30, -1.126], [2.12, 0.05, 0.012], m.woodDark);
-    box(root, [0, 0.19, -1.126], [2.12, 0.05, 0.012], m.woodDark);
-    for (const s of [-1, 1]) box(root, [s * 1.04, 0.745, -1.126], [0.05, 1.06, 0.012], m.woodDark);
+    // Crisp architectural framed walnut paneling on rear elevation (12 mm proud, zero Z-fighting)
+    box(root, [0, 1.33, -1.108], [2.06, 0.046, 0.012], m.woodDark);
+    box(root, [0, 0.23, -1.108], [2.06, 0.046, 0.012], m.woodDark);
+    for (const s of [-1, 1]) box(root, [s * 1.01, 0.78, -1.108], [0.046, 1.06, 0.012], m.woodDark);
   }
 
-  // Flanking walnut-rimmed wingback cheeks with upholstered outer and inner oatmeal panels
+  // Flanking contoured walnut-rimmed side wings (level flush with top crown rail & sealed to underside)
   for (const s of [-1, 1]) {
-    hBox(root, [s * 1.095, 0.74, -0.955], [0.05, 1.20, 0.31], m.primary, hd, 0.012);
-    hBox(root, [s * 1.128, 0.74, -0.97], [0.024, 1.08, 0.22], oatmeal, hd, 0.008);
-    box(root, [s * 1.052, 0.74, -0.93], [0.036, 1.12, 0.23], oatmeal);
-    box(root, [s * 1.095, 0.74, -0.792], [0.034, 1.16, 0.026], m.woodDark);
+    hBox(root, [s * 1.062, 0.78, -0.945], [0.052, 1.16, 0.29], m.primary, hd, 0.012);
+    hBox(root, [s * 1.094, 0.785, -0.955], [0.022, 1.06, 0.22], oatmeal, hd, 0.008);
+    box(root, [s * 1.022, 0.785, -0.925], [0.032, 1.10, 0.22], oatmeal);
+    hBox(root, [s * 1.062, 1.362, -0.945], [0.056, 0.046, 0.296], m.primary, hd, 0.011);
+    box(root, [s * 1.062, 0.785, -0.796], [0.034, 1.12, 0.022], m.woodDark);
   }
 
-  // Main upholstered headboard inner panel, flush satin-brass inlay bar, and vertical channel tufting
-  box(root, [0, 0.75, -1.038], [2.08, 1.12, 0.064], oatmeal);
-  hBox(root, [0, 0.945, -0.992], [2.08, 0.03, 0.026], m.accent, hd, 0.005);
+  // Main upholstered headboard inner panel + flush edge-to-edge satin-brass inlay bar + split pillowed channel rows
+  box(root, [0, 0.785, -1.018], [2.02, 1.12, 0.058], oatmeal);
+  box(root, [0, 0.965, -0.988], [2.024, 0.024, 0.056], m.accent);
   if (tufted && detail) {
     const cols = 7;
-    const span = 2.02;
+    const span = 2.0;
     const colW = span / cols;
     for (let i = 0; i < cols; i++) {
       const cx = -span * 0.5 + (i + 0.5) * colW;
-      // Sculpted rounded vertical channel pads (upper and lower rows split cleanly by the brass bar)
-      const up = hCyl(root, [cx, 1.132, -1.00], colW * 0.46, colW * 0.46, 0.33, oatmeal, hd, 12, 6);
-      up.scale.set(1, 1, 0.32);
-      const lo = hCyl(root, [cx, 0.698, -1.00], colW * 0.46, colW * 0.46, 0.445, oatmeal, hd, 12, 6);
-      lo.scale.set(1, 1, 0.32);
+      // Distinct upper and lower softly beveled cushion pads framing the flush horizontal brass inlay groove
+      addChannelTuftPad(root, [cx, 1.158, -0.986], [colW - 0.012, 0.352, 0.062], oatmeal, hd, 0.02);
+      addChannelTuftPad(root, [cx, 0.754, -0.986], [colW - 0.012, 0.388, 0.062], oatmeal, hd, 0.02);
     }
   }
 
-  // Layered crisp white mattress, draped oatmeal duvet, and folded muted-slate foot throw blanket
-  hBox(root, [0, 0.43, 0.02], [1.98, 0.24, 1.98], crispWhite, hd, 0.038);
-  hBox(root, [0, 0.46, 0.30], [2.02, 0.22, 1.44], oatmeal, hd, 0.044);
-  hBox(root, [0, 0.558, -0.36], [2.00, 0.072, 0.16], oatmeal, hd, 0.026);
-  // Draped slate-taupe throw across lower third with soft overhanging left & right side flaps
-  hBox(root, [0, 0.585, 0.68], [2.08, 0.042, 0.52], slateThrow, hd, 0.018);
-  for (const s of [-1, 1]) {
-    hBox(root, [s * 1.032, 0.445, 0.68], [0.038, 0.28, 0.50], slateThrow, hd, 0.016);
-  }
+  // Layered crisp white mattress, low-draped lofty oatmeal duvet, and smoothly contoured gap-free slate foot throw
+  hBox(root, [0, 0.455, 0.02], [1.96, 0.23, 1.98], crispWhite, hd, 0.038);
+  hBox(root, [0, 0.472, 0.29], [2.03, 0.245, 1.46], oatmeal, hd, 0.058);
+  hBox(root, [0, 0.578, -0.35], [2.00, 0.072, 0.16], oatmeal, hd, 0.032);
+  addContouredThrow(root, { halfW: 1.033, yTop: 0.612, yDrop: 0.412, thickness: 0.028, z0: 0.44, z1: 0.94, mat: slateThrow, hd });
 
   // Rigged concealed sliding underbed storage drawer (+X slide out of right bed rail)
-  const drawer = group(root, 'UnderbedDrawer', [1.05, 0.215, 0.06]);
-  box(drawer, [-0.33, 0, 0], [0.64, 0.125, 0.74], m.woodDark);
-  hBox(drawer, [0.008, 0, 0], [0.028, 0.142, 0.78], m.woodLight, hd, 0.007);
+  const drawer = group(root, 'UnderbedDrawer', [1.03, 0.25, 0.06]);
+  box(drawer, [-0.33, 0, 0], [0.64, 0.11, 0.74], m.woodDark);
+  hBox(drawer, [0.008, 0, 0], [0.026, 0.125, 0.78], m.woodLight, hd, 0.007);
   if (detail) {
-    const pull = hCyl(drawer, [0.042, 0, 0], 0.008, 0.008, 0.22, m.accent, hd, 10, 6);
+    const pull = hCyl(drawer, [0.04, 0, 0], 0.008, 0.008, 0.22, m.accent, hd, 10, 6);
     pull.rotation.x = Math.PI / 2;
     for (const sz of [-0.095, 0.095]) {
-      hCyl(drawer, [0.026, 0, sz], 0.006, 0.006, 0.026, m.accent, hd, 8, 5).rotation.z = Math.PI / 2;
+      hCyl(drawer, [0.024, 0, sz], 0.006, 0.006, 0.026, m.accent, hd, 8, 5).rotation.z = Math.PI / 2;
     }
   }
   mergeStaticParts(drawer, { tone: 0.18, seed: 2102 });
 
   // Rigged pair of articulated brass swing-arm reading sconces on upper inner headboard wings
   const buildSconce = (name: string, side: -1 | 1, seed: number) => {
-    box(root, [side * 1.028, 1.08, -0.885], [0.024, 0.09, 0.072], m.accent);
-    const piv = createHingeOnFrame(root, name, localFrame({ x: side * 1.005, y: 1.08, z: -0.885 }), {
+    box(root, [side * 1.00, 1.13, -0.885], [0.024, 0.09, 0.072], m.accent);
+    const piv = createHingeOnFrame(root, name, localFrame({ x: side * 0.978, y: 1.13, z: -0.885 }), {
       axis: 'y',
       range: [-35, 35],
     }).group;
@@ -124,18 +120,15 @@ export function buildUpholsteredKingBed(root: T.Group, p: Finish, detail: boolea
   buildSconce('ReadingLampL', -1, 2103);
   buildSconce('ReadingLampR', 1, 2104);
 
-  // Detachable 5-pillow layered arrangement (2 white rear + 2 oatmeal front + 1 slate lumbar)
-  const pillows = group(root, 'BedPillows', [0, 0.54, 0]);
+  // Detachable tailored rectangular 5-pillow layered arrangement (stepped widths, grounded bases, tight Z nesting)
+  const pillows = group(root, 'BedPillows', [0, 0.562, 0]);
   for (const s of [-1, 1]) {
-    const rear = hBox(pillows, [s * 0.45, 0.16, -0.82], [0.76, 0.35, 0.155], crispWhite, hd, 0.048);
-    rear.rotation.x = -0.24;
+    addSculptedPillow(pillows, [s * 0.47, 0.175, -0.848], -0.15, 0.88, 0.40, 0.175, crispWhite, hd);
     if (detail) {
-      const front = hBox(pillows, [s * 0.43, 0.13, -0.64], [0.64, 0.29, 0.14], oatmeal, hd, 0.042);
-      front.rotation.x = -0.28;
+      addSculptedPillow(pillows, [s * 0.44, 0.132, -0.718], -0.19, 0.66, 0.30, 0.16, oatmeal, hd);
     }
   }
-  const lumbar = hBox(pillows, [0, 0.10, -0.49], [0.56, 0.22, 0.12], slateThrow, hd, 0.036);
-  lumbar.rotation.x = -0.22;
+  addSculptedPillow(pillows, [0, 0.095, -0.596], -0.17, 0.58, 0.22, 0.14, slateThrow, hd);
   mergeStaticParts(pillows, { tone: 0.22, seed: 2105 });
 
   finalizeHotelModel(root, ['UnderbedDrawer', 'ReadingLampL', 'ReadingLampR', 'BedPillows'], tone, 2101);

@@ -6,7 +6,7 @@ import { normalizeTag } from '../data/tags';
 import { clearPolyforkBackoff, expirePolyforkCooldown } from '../data/polyfork';
 import { catalog } from '../data/recipe';
 import { readInventory, removeAsset } from '../data/inventory';
-import { listImports, deleteImport } from '../imports';
+import { listImports, deleteImport } from '../imports/library';
 import { el, escapeHtml, report, notify } from '../ui/dom';
 import { icon, type Icon } from '../ui/icons';
 import { loadCharacterAnimations } from '../animation/lazy';

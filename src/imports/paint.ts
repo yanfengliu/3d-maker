@@ -323,3 +323,9 @@ export function applyPalette(palette: ImportPalette, tint: Color, previous: Over
     }
   }
 }
+
+export function listPaintSlots(asset: { palette: ImportPalette; edits: { paint?: Record<string, string> } }) {
+  return Array.from(asset.palette.slots.values(), slot => ({
+    ...slot, originalColor: slot.color, color: asset.edits.paint?.[slot.id] ?? slot.color,
+  }));
+}
