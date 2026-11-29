@@ -20,8 +20,8 @@ export function gardenCw(defaultId = 'english-cottage'): ModelParamSpec {
   };
 }
 
-export function gardenTog(name: string, label: string, describe: string, def = true): ModelParamSpec {
-  return { name, label, type: 'toggle', default: def, describe };
+export function gardenTog(name: string, label: string, describe?: string, def = true): ModelParamSpec {
+  return { name, label, type: 'toggle', default: def, describe: describe ?? `Toggle ${label.toLowerCase()}` };
 }
 
 export function gardenTone(defaultValue = 0.34): ModelParamSpec {
@@ -37,7 +37,7 @@ export function gardenTone(defaultValue = 0.34): ModelParamSpec {
   };
 }
 
-export type GardenToggleRow = readonly [name: string, label: string, describe: string];
+export type GardenToggleRow = readonly [name: string, label: string, describe?: string];
 
 export type CompactGardenRow = readonly [
   id: string,
