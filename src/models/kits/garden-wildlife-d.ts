@@ -3,10 +3,11 @@ import { resolveModelParams, type ModelParamValues } from '../../capabilities/pa
 import { createHingeOnFrame, localFrame } from '../kit-frames';
 import { upwardBlendShader } from '../kit-materials';
 import { mergeStaticParts } from '../merge-static';
-import { box, group, mesh, type Finish, type Point } from '../parts';
+import { group, mesh, type Finish, type Point } from '../parts';
 import { gardenWildlifeWaterMeta } from '../expansion/meta/garden-wildlife-water';
 import {
   addFoliageCluster,
+  addGnarledTrunk,
   addGrassTuft,
   addSoilMound,
   addWaterDisc,
@@ -301,46 +302,55 @@ export function buildWoodenGardenDuckDecoy(root: T.Group, p: Finish, detail: boo
   gSphere(root, [0, 0.148, 0.072], [0.132, 0.115, 0.132], m.terracotta, hd, 12, 6);
   const collar = gTorus(root, [0, 0.212, 0.105], 0.038, 0.011, m.fabric, hd, 8, 16, 4, 8);
   collar.rotation.x = Math.PI * 0.45;
-  // Folded carved left/right wing pads with slate speculum bar
+  // Folded carved left/right wing pads with contoured flush speculum feather patch
   for (const sx of [-1, 1]) {
     const wing = gSphere(root, [sx * 0.076, 0.148, -0.025], [0.044, 0.088, 0.215], m.woodDark, hd, 12, 6);
     wing.rotation.set(0.08, sx * 0.12, sx * -0.14);
     if (detail) {
-      box(root, [sx * 0.095, 0.145, -0.045], [0.012, 0.026, 0.075], m.water);
+      const spec = gSphere(root, [sx * 0.089, 0.144, -0.04], [0.022, 0.03, 0.082], m.water, hd, 10, 5);
+      spec.rotation.set(0.08, sx * 0.12, sx * -0.14);
     }
   }
 
-  // Rigged bobbing sculpted emerald drake head (`m.accent`) & golden-yellow duck bill
+  // Rigged bobbing sculpted emerald drake curved S-neck, head (`m.accent`) & golden-yellow duck bill
   const head = createHingeOnFrame(root, 'DuckHead', localFrame({ x: 0, y: 0.212, z: 0.105 }), {
     axis: 'x',
     range: [-16, 14],
   }).group;
-  const neck = gCyl(head, [0, 0.034, 0.008], 0.034, 0.042, 0.078, m.accent, hd, 12, 6);
-  neck.rotation.x = 0.15;
-  gSphere(head, [0, 0.078, 0.018], [0.078, 0.076, 0.096], m.accent, hd, 14, 6);
+  addGnarledTrunk(head, {
+    points: [[0, -0.008, -0.006], [0, 0.026, -0.012], [0, 0.056, 0.004], [0, 0.076, 0.018]],
+    baseRadius: 0.042,
+    topRadius: 0.031,
+    mat: m.accent,
+    hd,
+    rootFlare: false,
+    segsHd: 10,
+    segsStd: 4,
+  });
+  gSphere(head, [0, 0.078, 0.02], [0.078, 0.076, 0.096], m.accent, hd, 14, 6);
   // Broad sculpted mallard duck bill
-  const bill = gSphere(head, [0, 0.068, 0.084], [0.048, 0.024, 0.076], m.brass, hd, 10, 5);
+  const bill = gSphere(head, [0, 0.068, 0.086], [0.048, 0.024, 0.076], m.brass, hd, 10, 5);
   bill.rotation.x = 0.14;
   if (detail) {
-    for (const sx of [-1, 1]) gSphere(head, [sx * 0.035, 0.088, 0.038], 0.012, m.iron, hd, 8, 4);
+    for (const sx of [-1, 1]) gSphere(head, [sx * 0.035, 0.088, 0.04], 0.012, m.iron, hd, 8, 4);
   }
   mergeStaticParts(head, { tone: 0.16, seed: 1902 });
 
-  // Rigged gently fanning upturned duck tail feathers & drake curl plume
-  const tail = createHingeOnFrame(root, 'DuckTail', localFrame({ x: 0, y: 0.158, z: -0.148 }), {
+  // Rigged gently fanning upturned duck tail feathers & drake curl plume (embedded smoothly into rump)
+  const tail = createHingeOnFrame(root, 'DuckTail', localFrame({ x: 0, y: 0.155, z: -0.132 }), {
     axis: 'x',
     range: [-14, 16],
   }).group;
-  const tailPlume = gCone(tail, [0, 0.024, -0.048], 0.046, 0.105, m.woodDark, hd, 10, 5);
+  const tailPlume = gCone(tail, [0, 0.022, -0.04], 0.048, 0.11, m.woodDark, hd, 10, 5);
   tailPlume.rotation.x = -Math.PI * 0.36;
   if (detail) {
-    gSphere(tail, [0, 0.048, -0.056], [0.026, 0.026, 0.034], m.iron, hd, 8, 4);
+    gSphere(tail, [0, 0.048, -0.048], [0.026, 0.026, 0.034], m.iron, hd, 8, 4);
   }
   mergeStaticParts(tail, { tone: 0.2, seed: 1903 });
 
-  // Detachable waterside cattail reed tuft anchored cleanly on rear-right shore stone
-  const reeds = group(root, 'CattailTuft', [0.135, 0.044, -0.105]);
-  addGrassTuft(reeds, { pos: [0, 0, 0], radius: 0.062, height: 0.26, bladeCount: detail ? 9 : 5, spread: 0.38, mat: m.foliage, tipMat: m.foliageDark, hd, seed: 1908 });
+  // Detachable waterside cattail reed tuft seated strictly inside the shore stone top rim (r <= 0.176 <= 0.205)
+  const reeds = group(root, 'CattailTuft', [0.105, 0.044, -0.085]);
+  addGrassTuft(reeds, { pos: [0, 0, 0], radius: 0.052, height: 0.26, bladeCount: detail ? 9 : 5, spread: 0.36, mat: m.foliage, tipMat: m.foliageDark, hd, seed: 1908 });
   for (const [rx, rz, h] of [[0.012, -0.01, 0.34], [-0.018, 0.015, 0.29]] as const) {
     gCyl(reeds, [rx, h * 0.5, rz], 0.006, 0.008, h, m.foliageDark, hd, 8, 4);
     gCyl(reeds, [rx, h - 0.055, rz], 0.016, 0.016, 0.088, m.woodDark, hd, 10, 5);

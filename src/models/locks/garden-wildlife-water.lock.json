@@ -152,8 +152,8 @@
       "label": "Default",
       "situation": "Matte brown woodland hedgehog with layered quill ridges, snuffing hinged snout, grounded paws on mossy turf, and oak leaves.",
       "recipeHash": "sha256:4d351aeb31788965ab86da22a5a8accbfa73f8421928c7faf37b87386283a73d",
-      "standardHash": "sha256:b155c22a787b52a271e498a703fd3a12ed7878488671a3eb0c042686249db843",
-      "hdHash": "sha256:b1f1273c152fc3a2b427fb6079829fe8fc0734664ecca9a3b37ade5d1014e5ce",
+      "standardHash": "sha256:92b9ad532676f4977f274cccda0c5766d4138d9555839ee1fa4bc8e291f45592",
+      "hdHash": "sha256:d7a07a0a956e68a49e2b3ed2c0e549ef3a5f859dd17dc8459ec2feeb41a41d1c",
       "clips": [
         "Hedgehog Forage"
       ],
@@ -353,8 +353,8 @@
       "label": "Default",
       "situation": "Painted pond mallard resting on a mossy shore stone with emerald head, bobbing head, fanning tail, and detachable cattail reed tuft.",
       "recipeHash": "sha256:306933d6f2edb6b51e6cdbf0352e31ab202552e8a6a909308495a75edba9dff3",
-      "standardHash": "sha256:90216877883e809076a24c449ee307e466115cb4e08fc78243ccf2609b30a62e",
-      "hdHash": "sha256:f90ae864d17adf11c0398856edc21553fd32c7d1d0529e79c1497c4419146ae4",
+      "standardHash": "sha256:8851d4155d6c822f49026c9e2a3f08e20379599b90591cdafdcb28f8c296400e",
+      "hdHash": "sha256:40f8550baecdb0a099b83998093360e64e83969d53fe4868f158c251a21a87b9",
       "clips": [
         "Mallard Rest"
       ],
@@ -367,5 +367,28 @@
       ]
     }
   },
-  "repairs": []
+  "repairs": [
+    {
+      "key": "garden-hedgehog-forager@default",
+      "date": "2026-11-29",
+      "reason": "Wrap staggered back-swept quills down flanks and rump and keep oak leaves on turf disc",
+      "fromRecipeHash": "sha256:4d351aeb31788965ab86da22a5a8accbfa73f8421928c7faf37b87386283a73d",
+      "toRecipeHash": "sha256:4d351aeb31788965ab86da22a5a8accbfa73f8421928c7faf37b87386283a73d",
+      "fromStandardHash": "sha256:b155c22a787b52a271e498a703fd3a12ed7878488671a3eb0c042686249db843",
+      "toStandardHash": "sha256:92b9ad532676f4977f274cccda0c5766d4138d9555839ee1fa4bc8e291f45592",
+      "fromHdHash": "sha256:b1f1273c152fc3a2b427fb6079829fe8fc0734664ecca9a3b37ade5d1014e5ce",
+      "toHdHash": "sha256:d7a07a0a956e68a49e2b3ed2c0e549ef3a5f859dd17dc8459ec2feeb41a41d1c"
+    },
+    {
+      "key": "wooden-garden-duck-decoy@default",
+      "date": "2026-11-29",
+      "reason": "Contour flush wing speculum patch, pull cattail tuft inside stone rim, curve neck and seat tail",
+      "fromRecipeHash": "sha256:306933d6f2edb6b51e6cdbf0352e31ab202552e8a6a909308495a75edba9dff3",
+      "toRecipeHash": "sha256:306933d6f2edb6b51e6cdbf0352e31ab202552e8a6a909308495a75edba9dff3",
+      "fromStandardHash": "sha256:90216877883e809076a24c449ee307e466115cb4e08fc78243ccf2609b30a62e",
+      "toStandardHash": "sha256:8851d4155d6c822f49026c9e2a3f08e20379599b90591cdafdcb28f8c296400e",
+      "fromHdHash": "sha256:f90ae864d17adf11c0398856edc21553fd32c7d1d0529e79c1497c4419146ae4",
+      "toHdHash": "sha256:40f8550baecdb0a099b83998093360e64e83969d53fe4868f158c251a21a87b9"
+    }
+  ]
 }

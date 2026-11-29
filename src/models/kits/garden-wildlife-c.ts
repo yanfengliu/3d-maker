@@ -57,19 +57,42 @@ export function buildGardenHedgehogForager(root: T.Group, p: Finish, detail: boo
   gSphere(root, [0, 0.105, -0.01], [0.175, 0.115, 0.235], m.accent, hd, 14, 6);
   gSphere(root, [0, 0.132, -0.025], [0.198, 0.138, 0.245], m.primary, hd, 16, 7);
 
-  // Layered quill-ridge tiers wrapping cleanly across back and flanks
-  const quillRows: [number, number, number, number][] = detail
-    ? [[0.04, 0.172, 7, 0.065], [-0.03, 0.185, 9, 0.088], [-0.10, 0.17, 7, 0.072]]
-    : [[0.02, 0.178, 5, 0.07], [-0.07, 0.175, 5, 0.075]];
-  for (const [qz, qy, count, spread] of quillRows) {
+  // Layered back-swept quill ridges wrapping shoulders, full flanks, crown, and rear rump
+  const rx = 0.099;
+  const ry = 0.069;
+  const rz = 0.1225;
+  const up = new T.Vector3(0, 1, 0);
+  const dir = new T.Vector3();
+  const rows: readonly [number, number, number][] = detail
+    ? [[0.56, 7, 1.24], [0.24, 9, 1.32], [-0.08, 9, 1.34], [-0.40, 9, 1.32], [-0.70, 7, 1.22]]
+    : [[0.42, 5, 1.2], [-0.08, 7, 1.28], [-0.58, 5, 1.18]];
+  for (let r = 0; r < rows.length; r++) {
+    const [tz, count, maxPhi] = rows[r] ?? [0, 5, 1.2];
+    const radialScale = Math.sqrt(Math.max(0.08, 1 - tz * tz));
+    const zPos = -0.025 + tz * rz;
+    const stag = (r % 2) * 0.07;
     for (let i = 0; i < count; i++) {
       const frac = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
-      const angle = frac * 1.15;
-      const qx = Math.sin(angle) * spread;
-      const qyOff = Math.cos(angle) * 0.025;
-      const quill = gCone(root, [qx, qy + qyOff, qz], 0.022, 0.068, i % 2 === 0 ? m.primary : m.woodDark, hd, 8, 5);
-      quill.rotation.set(-0.62, 0, -angle * 0.65);
+      const phi = frac * maxPhi + stag * (frac >= 0 ? -1 : 1);
+      const nx = Math.sin(phi) * radialScale;
+      const ny = Math.cos(phi) * radialScale;
+      // Embed cone base ~1.4 cm inside carapace dome so spines emerge organically
+      const qx = nx * rx * 0.96;
+      const qy = 0.132 + ny * ry * 0.96;
+      dir.set(nx * 0.62, ny * 0.48 + 0.12, -1.05).normalize();
+      const quill = gCone(root, [qx, qy, zPos], 0.021, 0.066, (r + i) % 2 === 0 ? m.primary : m.woodDark, hd, 6, 4);
+      quill.quaternion.setFromUnitVectors(up, dir);
     }
+  }
+  // Rear rump rosette covering the back of the carapace so back.png is densely spined
+  const rumpCount = detail ? 7 : 4;
+  for (let i = 0; i < rumpCount; i++) {
+    const a = (i / rumpCount) * Math.PI * 1.4 - Math.PI * 0.7;
+    const qx = Math.sin(a) * 0.046;
+    const qy = 0.126 + Math.cos(a) * 0.032;
+    dir.set(Math.sin(a) * 0.45, Math.cos(a) * 0.35, -1.0).normalize();
+    const quill = gCone(root, [qx, qy, -0.136], 0.02, 0.062, i % 2 === 0 ? m.woodDark : m.primary, hd, 6, 4);
+    quill.quaternion.setFromUnitVectors(up, dir);
   }
   if (turfMushrooms && detail) {
     for (const [mx, mz, s] of [[-0.145, -0.09, 1], [-0.125, -0.125, 0.78]] as const) {
@@ -95,10 +118,10 @@ export function buildGardenHedgehogForager(root: T.Group, p: Finish, detail: boo
   }
   mergeStaticParts(head, { tone: 0.18, seed: 1102 });
 
-  // Detachable fallen woodland oak leaves resting beside right flank on turf disc
-  const leaves = group(root, 'OakLeaves', [0.135, 0.048, 0.055]);
-  for (const [yaw, len, mat] of [[0.4, 0.095, m.terracotta], [1.4, 0.082, m.cedar], [-0.5, 0.075, m.terracotta]] as const) {
-    addLeafFrond(leaves, { pos: [0, 0.004, 0], length: len, width: 0.044, thickness: 0.01, arch: 0.012, yaw, pitch: -0.08, mat, hd });
+  // Detachable fallen woodland oak leaves resting fully inside the mossy turf disc (r <= 0.185 m)
+  const leaves = group(root, 'OakLeaves', [0.128, 0.044, 0.052]);
+  for (const [yaw, len, mat] of [[-0.25, 0.062, m.terracotta], [0.22, 0.056, m.cedar], [2.95, 0.06, m.terracotta]] as const) {
+    addLeafFrond(leaves, { pos: [0, 0.004, 0], length: len, width: 0.036, thickness: 0.009, arch: 0.009, yaw, pitch: -0.06, mat, hd });
   }
   mergeStaticParts(leaves, { tone: 0.25, seed: 1103 });
 
