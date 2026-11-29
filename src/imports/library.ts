@@ -1,7 +1,31 @@
 import type { AssetCapabilities } from '../capabilities/schema';
-import { applyImportEdits, openPolyforkGlb, openStoredFile, reconcileSavedEdits, validateEdits } from './asset';
+import type * as ImportAsset from './asset';
 import type { ImportEdits, ImportedAsset, ImportSource } from './asset';
 import { publishImportChange } from './changes';
+
+type ImportAssetModule = typeof ImportAsset;
+let assetModule: ImportAssetModule | null = null;
+let assetPromise: Promise<ImportAssetModule> | null = null;
+
+function loadAssetModule(): Promise<ImportAssetModule> {
+  assetPromise ??= import('./asset').then(mod => { assetModule = mod; return mod; });
+  return assetPromise;
+}
+
+export function openLocalGlbLazy(file: File): Promise<ImportedAsset> {
+  return loadAssetModule().then(mod => mod.openLocalGlb(file));
+}
+
+export function openPolyforkGlbLazy(
+  ...args: Parameters<ImportAssetModule['openPolyforkGlb']>
+): Promise<ImportedAsset> {
+  return loadAssetModule().then(mod => mod.openPolyforkGlb(...args));
+}
+
+export function applyLoadedImportEdits(asset: ImportedAsset, next: ImportEdits): void {
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  assetModule.applyImportEdits(asset, next);
+}
 
 export interface ImportEntry {
   id: string;
@@ -68,6 +92,7 @@ export async function saveImport(asset: ImportedAsset, id?: string): Promise<Imp
     ...(carried.night || asset.edits.night ? { night: true } : {}),
     ...(carried.decalText || asset.edits.decalText ? { decalText: { ...(carried.decalText ?? {}), ...(asset.edits.decalText ?? {}) } } : {}),
   } : asset.edits;
+  const { validateEdits } = await loadAssetModule();
   const edits = validateEdits(mergedEdits);
   const capabilities = capabilitySnapshot(asset);
   const knownRiggedParts = asset.capabilities.riggedParts.map(p => p.name);
@@ -125,16 +150,17 @@ export async function openSavedImport(id: string, signal?: AbortSignal): Promise
   });
   if (!entry) throw new Error('This imported asset is no longer in your inventory.');
   const { source } = entry;
+  const mod = await loadAssetModule();
   let asset: ImportedAsset;
   if (source.kind === 'polyfork') {
-    asset = await openPolyforkGlb(source.assetId, source.title, signal, source.category, entry.capabilities);
+    asset = await mod.openPolyforkGlb(source.assetId, source.title, signal, source.category, entry.capabilities);
   } else {
     if (!file) throw new Error('The saved GLB file is missing.');
-    asset = await openStoredFile(file, source.filename);
+    asset = await mod.openStoredFile(file, source.filename);
   }
   const knownRigged = entry.knownRiggedParts ?? entry.capabilities?.riggedParts.map(p => p.name);
-  const { edits, dropped } = reconcileSavedEdits(asset, entry.edits, knownRigged);
-  applyImportEdits(asset, edits);
+  const { edits, dropped } = mod.reconcileSavedEdits(asset, entry.edits, knownRigged);
+  mod.applyImportEdits(asset, edits);
   if (dropped.length) asset.droppedPaintSlots = dropped;
   return asset;
 }

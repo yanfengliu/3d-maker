@@ -13,7 +13,8 @@ import {
 import { abortableDelay } from '../data/polyfork';
 import { buildPolyforkCapabilities, fetchPolyforkDetail } from '../data/polyfork-detail';
 import { cacheGlb, downloadPolyforkGlb, getCachedGlb } from './glb-cache';
-import { applyPalette, buildPalette, validatePaint, type ImportPalette } from './paint';
+import { applyPalette, buildPalette, listPaintSlots, validatePaint, type ImportPalette } from './paint';
+export { listPaintSlots };
 
 let gltfLoaderPromise: Promise<{ GLTFLoader: typeof GltfLoaderClass }> | null = null;
 function loadGltfLoader() {
@@ -139,12 +140,6 @@ export function reconcileSavedEdits(
   if (Object.keys(preserved).length) asset.preservedUnavailableEdits = preserved;
   else delete asset.preservedUnavailableEdits;
   return { edits: base, dropped };
-}
-
-export function listPaintSlots(asset: ImportedAsset) {
-  return Array.from(asset.palette.slots.values(), slot => ({
-    ...slot, originalColor: slot.color, color: asset.edits.paint?.[slot.id] ?? slot.color,
-  }));
 }
 
 /** Only binaries from the official free catalogue are fetched. */

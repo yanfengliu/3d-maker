@@ -1,7 +1,8 @@
 import type { AssetController } from '../capabilities/runtime';
 import type { ColorwayPresetSpec } from '../capabilities/schema';
 import { catalog, getModelParamSpecs, type Recipe } from '../data/recipe';
-import { colorwayPaintPatch, listPaintSlots, pickPaintSlot, type ImportedAsset, type ImportEdits } from '../imports';
+import type { ImportedAsset, ImportEdits } from '../imports/asset';
+import { colorwayPaintPatch, listPaintSlots, pickPaintSlot } from '../imports/paint';
 import { el, notify } from '../ui/dom';
 import { showAnimation, showPlayback, showProperties } from '../ui/inspector';
 import { showModelPaint } from '../ui/model-paint';
