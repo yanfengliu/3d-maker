@@ -211,7 +211,7 @@ describe('SSE math, SpatialHashGrid, SceneBatchManager, HLOD, and SceneLodContro
       clusterMembers.push(h);
       clusterItems.push({ object: assetA, matrix: cm.clone() });
     }
-    const hlod = buildHlodCluster(clusterItems, { name: 'HLOD_FarBlock', targetTriangles: 140 });
+    const hlod = buildHlodCluster(clusterItems, { name: 'HLOD_FarBlock', targetTriangles: 240 });
     lod.registerHlodCluster(hlod, clusterMembers, { zone: 'exterior', maxErrorPx: 4.5 });
 
     let extStates = 0;

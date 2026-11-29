@@ -13,6 +13,7 @@ interface SpatialEntry {
   radius: number;
   zone: string | undefined;
   cellKeys: string[];
+  isLarge: boolean;
 }
 
 interface SpatialCell {
@@ -29,14 +30,17 @@ export interface SpatialFrustumStats {
   candidateCount: number;
 }
 
+const MAX_CELLS_PER_ENTRY = 64;
+
 /**
- * Zero-allocation 2D XZ spatial hash grid with tight per-cell 3D AABBs and O(1) semantic zone toggles.
- * Frustum-culls entire tiles first so zoomed-in cameras skip off-screen world regions before touching instances.
+ * Zero-allocation 2D XZ spatial hash grid with tight per-cell 3D AABBs, oversized-object overflow storage,
+ * and O(1) semantic zone toggles. Frustum-culls entire tiles first before testing individual bounding spheres.
  */
 export class SpatialHashGrid {
   readonly cellSize: number;
   private readonly invCellSize: number;
   private readonly cells = new Map<string, SpatialCell>();
+  private readonly largeEntries = new Set<number>();
   private readonly entries = new Map<number, SpatialEntry>();
   private readonly hiddenZones = new Set<string>();
   private readonly querySeen = new Map<number, number>();
@@ -102,6 +106,10 @@ export class SpatialHashGrid {
   }
 
   private removeFromCells(entry: SpatialEntry): void {
+    if (entry.isLarge) {
+      this.largeEntries.delete(entry.id);
+      entry.isLarge = false;
+    }
     for (const key of entry.cellKeys) {
       const cell = this.cells.get(key);
       if (!cell) continue;
@@ -136,14 +144,37 @@ export class SpatialHashGrid {
     cell.boxDirty = false;
   }
 
-  /** Insert or update an item's bounding sphere and optional semantic zone. */
+  private indexIntoStorage(entry: SpatialEntry, minX: number, maxX: number, minZ: number, maxZ: number): void {
+    const spanX = maxX - minX + 1;
+    const spanZ = maxZ - minZ + 1;
+    if (spanX * spanZ > MAX_CELLS_PER_ENTRY) {
+      entry.isLarge = true;
+      this.largeEntries.add(entry.id);
+      return;
+    }
+    entry.isLarge = false;
+    for (let gx = minX; gx <= maxX; gx++) {
+      for (let gz = minZ; gz <= maxZ; gz++) {
+        this.addToCell(`${String(gx)},${String(gz)}`, entry);
+      }
+    }
+  }
+
+  /** Insert or update an item's bounding sphere and optional semantic zone. Ignores non-finite bounds safely. */
   upsert(id: number, cx: number, cy: number, cz: number, radius: number, zone?: string): void {
-    const r = Math.max(0, Number.isFinite(radius) ? radius : 0);
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cz) || !Number.isFinite(radius)) {
+      throw new RangeError(`SpatialHashGrid.upsert: bounds must be finite (got center=[${String(cx)}, ${String(cy)}, ${String(cz)}], radius=${String(radius)}).`);
+    }
+    const r = Math.max(0, radius);
+    const [newMinX, newMaxX, newMinZ, newMaxZ] = this.cellRange(cx, cz, r);
+    const nextIsLarge = (newMaxX - newMinX + 1) * (newMaxZ - newMinZ + 1) > MAX_CELLS_PER_ENTRY;
     const existing = this.entries.get(id);
+
     if (existing) {
       const [oldMinX, oldMaxX, oldMinZ, oldMaxZ] = this.cellRange(existing.cx, existing.cz, existing.radius);
-      const [newMinX, newMaxX, newMinZ, newMaxZ] = this.cellRange(cx, cz, r);
-      const sameCells = oldMinX === newMinX && oldMaxX === newMaxX && oldMinZ === newMinZ && oldMaxZ === newMaxZ;
+      const sameCells =
+        existing.isLarge === nextIsLarge
+        && (nextIsLarge || (oldMinX === newMinX && oldMaxX === newMaxX && oldMinZ === newMinZ && oldMaxZ === newMaxZ));
       existing.cx = cx;
       existing.cy = cy;
       existing.cz = cz;
@@ -157,22 +188,13 @@ export class SpatialHashGrid {
         return;
       }
       this.removeFromCells(existing);
-      for (let gx = newMinX; gx <= newMaxX; gx++) {
-        for (let gz = newMinZ; gz <= newMaxZ; gz++) {
-          this.addToCell(`${String(gx)},${String(gz)}`, existing);
-        }
-      }
+      this.indexIntoStorage(existing, newMinX, newMaxX, newMinZ, newMaxZ);
       return;
     }
 
-    const entry: SpatialEntry = { id, cx, cy, cz, radius: r, zone, cellKeys: [] };
+    const entry: SpatialEntry = { id, cx, cy, cz, radius: r, zone, cellKeys: [], isLarge: false };
     this.entries.set(id, entry);
-    const [minX, maxX, minZ, maxZ] = this.cellRange(cx, cz, r);
-    for (let gx = minX; gx <= maxX; gx++) {
-      for (let gz = minZ; gz <= maxZ; gz++) {
-        this.addToCell(`${String(gx)},${String(gz)}`, entry);
-      }
-    }
+    this.indexIntoStorage(entry, newMinX, newMaxX, newMinZ, newMaxZ);
   }
 
   remove(id: number): boolean {
@@ -186,7 +208,9 @@ export class SpatialHashGrid {
 
   clear(): void {
     this.cells.clear();
+    this.largeEntries.clear();
     this.entries.clear();
+    this.hiddenZones.clear();
     this.querySeen.clear();
   }
 
@@ -200,6 +224,15 @@ export class SpatialHashGrid {
     const sphere = this.tempSphere;
     let testedCells = 0;
     let visibleCells = 0;
+
+    for (const id of this.largeEntries) {
+      const entry = this.entries.get(id);
+      if (!entry || (entry.zone && this.hiddenZones.has(entry.zone))) continue;
+      this.querySeen.set(id, stamp);
+      sphere.center.set(entry.cx, entry.cy, entry.cz);
+      sphere.radius = entry.radius;
+      if (frustum.intersectsSphere(sphere)) outIds.push(id);
+    }
 
     for (const cell of this.cells.values()) {
       testedCells++;
@@ -231,9 +264,35 @@ export class SpatialHashGrid {
   /** Collect IDs within horizontal radius `radius` of `(cx, cz)` whose semantic zone is visible. */
   queryRadius(cx: number, cz: number, radius: number, outIds: number[]): number {
     outIds.length = 0;
+    if (!Number.isFinite(cx) || !Number.isFinite(cz) || !Number.isFinite(radius)) return 0;
     const r = Math.max(0, radius);
     const stamp = ++this.queryStamp;
+
+    for (const id of this.largeEntries) {
+      const entry = this.entries.get(id);
+      if (!entry || (entry.zone && this.hiddenZones.has(entry.zone))) continue;
+      this.querySeen.set(id, stamp);
+      const dx = entry.cx - cx;
+      const dz = entry.cz - cz;
+      const limit = r + entry.radius;
+      if (dx * dx + dz * dz <= limit * limit) outIds.push(id);
+    }
+
     const [minX, maxX, minZ, maxZ] = this.cellRange(cx, cz, r);
+    const spanX = maxX - minX + 1;
+    const spanZ = maxZ - minZ + 1;
+
+    if (spanX * spanZ > this.cells.size * 2) {
+      for (const entry of this.entries.values()) {
+        if (this.querySeen.get(entry.id) === stamp) continue;
+        if (entry.zone && this.hiddenZones.has(entry.zone)) continue;
+        const dx = entry.cx - cx;
+        const dz = entry.cz - cz;
+        const limit = r + entry.radius;
+        if (dx * dx + dz * dz <= limit * limit) outIds.push(entry.id);
+      }
+      return outIds.length;
+    }
 
     for (let gx = minX; gx <= maxX; gx++) {
       for (let gz = minZ; gz <= maxZ; gz++) {

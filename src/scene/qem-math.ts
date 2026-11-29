@@ -1,3 +1,5 @@
+import * as T from 'three';
+
 export interface HeapItem {
   u: number;
   v: number;
@@ -61,6 +63,16 @@ export class MinHeap {
       arr[i] = last;
     }
     return top;
+  }
+
+  /** Remove stale records in O(N) when high-valence vertices accumulate superseded heap entries. */
+  compact(isValid: (item: HeapItem) => boolean): void {
+    const kept: HeapItem[] = [];
+    for (const item of this.items) {
+      if (isValid(item)) kept.push(item);
+    }
+    this.items.length = 0;
+    for (const item of kept) this.push(item);
   }
 }
 
@@ -199,4 +211,117 @@ export function solveOptimalPoint(
 
 export function edgeKey(a: number, b: number, stride: number): number {
   return a < b ? a * stride + b : b * stride + a;
+}
+
+export function buildEmptyIndexedGeometry(source: T.BufferGeometry): {
+  geometry: T.BufferGeometry;
+  inputTriangles: number;
+  outputTriangles: number;
+  inputVertices: number;
+  outputVertices: number;
+  errorMeters: number;
+  ratio: number;
+} {
+  const srcPos = source.getAttribute('position') as T.BufferAttribute | undefined;
+  const srcIdx = source.getIndex();
+  const inVerts = srcPos?.count ?? 0;
+  const inTris = Math.floor((srcIdx ? srcIdx.count : inVerts) / 3);
+  const out = new T.BufferGeometry();
+  out.setAttribute('position', new T.BufferAttribute(new Float32Array(0), 3));
+  out.setAttribute('normal', new T.BufferAttribute(new Float32Array(0), 3));
+  if (source.hasAttribute('color')) out.setAttribute('color', new T.BufferAttribute(new Float32Array(0), 3));
+  if (source.hasAttribute('uv')) out.setAttribute('uv', new T.BufferAttribute(new Float32Array(0), 2));
+  out.setIndex(new T.BufferAttribute(new Uint16Array(0), 1));
+  out.boundingBox = new T.Box3(new T.Vector3(), new T.Vector3());
+  out.boundingSphere = new T.Sphere(new T.Vector3(), 0);
+  return {
+    geometry: out,
+    inputTriangles: inTris,
+    outputTriangles: 0,
+    inputVertices: inVerts,
+    outputVertices: 0,
+    errorMeters: 0,
+    ratio: 0,
+  };
+}
+
+export function buildPassthroughGeometry(source: T.BufferGeometry): {
+  geometry: T.BufferGeometry;
+  inputTriangles: number;
+  outputTriangles: number;
+  inputVertices: number;
+  outputVertices: number;
+  errorMeters: number;
+  ratio: number;
+} {
+  const pos = source.getAttribute('position') as T.BufferAttribute | undefined;
+  if (!pos || pos.count < 3) return buildEmptyIndexedGeometry(source);
+  const idx = source.getIndex();
+  const verts = pos.count;
+  const tris = Math.floor((idx ? idx.count : verts) / 3);
+  if (tris <= 0) return buildEmptyIndexedGeometry(source);
+  const cloned = source.clone();
+  if (!cloned.hasAttribute('normal')) cloned.computeVertexNormals();
+  if (!cloned.getIndex()) {
+    const triIdxCount = tris * 3;
+    const flatIdx = verts > 65535 ? new Uint32Array(triIdxCount) : new Uint16Array(triIdxCount);
+    for (let i = 0; i < triIdxCount; i++) flatIdx[i] = i;
+    cloned.setIndex(new T.BufferAttribute(flatIdx, 1));
+  }
+  cloned.computeBoundingBox();
+  cloned.computeBoundingSphere();
+  return {
+    geometry: cloned,
+    inputTriangles: tris,
+    outputTriangles: tris,
+    inputVertices: verts,
+    outputVertices: verts,
+    errorMeters: 0,
+    ratio: 1,
+  };
+}
+
+/** Verify edge `(u, v)` collapse does not merge incompatible material groups or drag a group seam into an interior. */
+export function canCollapseMaterialGroups(
+  u: number,
+  v: number,
+  px: number,
+  py: number,
+  pz: number,
+  pos: Float64Array,
+  vertTris: readonly (readonly number[])[],
+  triAlive: Uint8Array,
+  triMatIdx: Int32Array,
+): boolean {
+  const matsU = new Set<number>();
+  const matsV = new Set<number>();
+  for (const t of vertTris[u] ?? []) {
+    if (triAlive[t]) matsU.add(triMatIdx[t] ?? 0);
+  }
+  for (const t of vertTris[v] ?? []) {
+    if (triAlive[t]) matsV.add(triMatIdx[t] ?? 0);
+  }
+  let uInV = true;
+  for (const m of matsU) {
+    if (!matsV.has(m)) {
+      uInV = false;
+      break;
+    }
+  }
+  let vInU = true;
+  for (const m of matsV) {
+    if (!matsU.has(m)) {
+      vInU = false;
+      break;
+    }
+  }
+  if (uInV && vInU) return true;
+  if (!uInV && !vInU) return false;
+  const anchor = vInU ? u : v;
+  const dist = Math.hypot(
+    px - (pos[anchor * 3] ?? 0),
+    py - (pos[anchor * 3 + 1] ?? 0),
+    pz - (pos[anchor * 3 + 2] ?? 0),
+  );
+  return dist < 1e-3;
 }

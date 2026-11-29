@@ -34,11 +34,26 @@ interface InternalInstance {
   currentLod: number;
   visible: boolean;
   shadowAllowed: boolean;
+  shadowDesired: boolean;
   shadowCasting: boolean;
 }
 
 function isLodBundle(value: AssetLodBundle | T.Object3D): value is AssetLodBundle {
   return !(value instanceof T.Object3D) && 'tiers' in value && Array.isArray(value.tiers);
+}
+
+/**
+ * Work around Three.js `BatchedMesh.setGeometryIdAt` not setting `_visibilityChanged` when both
+ * `perObjectFrustumCulled` and `sortObjects` are false: force cache rebuild via a public visibility toggle.
+ */
+function swapGeometryDirtySafe(mesh: T.BatchedMesh, id: number, geoId: number, visible: boolean): void {
+  mesh.setGeometryIdAt(id, geoId);
+  if (visible && !mesh.perObjectFrustumCulled && !mesh.sortObjects) {
+    mesh.setVisibleAt(id, false);
+    mesh.setVisibleAt(id, true);
+  } else {
+    mesh.setVisibleAt(id, visible);
+  }
 }
 
 /**
@@ -96,13 +111,8 @@ export class SceneBatchManager {
 
   private ensureEmissiveBucket(): DynamicBatchBucket {
     if (!this.emissiveBucket) {
-      const mat = this.customEmissiveMat ?? new T.MeshStandardMaterial({
-        vertexColors: true,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.85,
-        roughness: 0.45,
-        metalness: 0.05,
-      });
+      // Unlit vertex-colored basic material preserves each baked emissive hue and honors per-instance RGB tints cleanly.
+      const mat = this.customEmissiveMat ?? new T.MeshBasicMaterial({ vertexColors: true });
       this.emissiveBucket = new DynamicBatchBucket(
         'Batch_Emissive',
         mat,
@@ -147,7 +157,6 @@ export class SceneBatchManager {
 
   private ensureShadowBucket(): DynamicBatchBucket {
     if (!this.shadowBucket) {
-      // Cast crisp shadows via Three.js built-in depth material while discarding main-pass writes.
       const mat = new T.MeshBasicMaterial({
         colorWrite: false,
         depthWrite: false,
@@ -170,7 +179,7 @@ export class SceneBatchManager {
     return this.shadowBucket;
   }
 
-  /** Register an `AssetLodBundle` or arbitrary Three.js `Object3D` (auto-building LODs if needed). */
+  /** Register an `AssetLodBundle` or arbitrary Three.js `Object3D` (auto-building LODs if needed without disposing caller resources). */
   registerAsset(
     assetId: string,
     source: AssetLodBundle | T.Object3D,
@@ -184,7 +193,8 @@ export class SceneBatchManager {
     const tiers: RegisteredBatchTier[] = [];
 
     for (const tier of bundle.tiers) {
-      const baked = bakeObjectToUnifiedGeometry(tier.object, { rootRelative: true });
+      // Ignore tier-root visibility so previously rendered THREE.LOD bundles still bake inactive tiers.
+      const baked = bakeObjectToUnifiedGeometry(tier.object, { rootRelative: true, ignoreRootVisibility: true });
       const opaqueGeoId = baked.opaque ? this.opaqueBucket.addGeometry(baked.opaque) : -1;
       const emissiveGeoId = baked.emissive ? this.ensureEmissiveBucket().addGeometry(baked.emissive) : -1;
       const transparentGeoId = baked.transparent ? this.ensureTransparentBucket().addGeometry(baked.transparent) : -1;
@@ -231,8 +241,11 @@ export class SceneBatchManager {
     return this.assets.get(assetId);
   }
 
-  /** Spawn a placed instance of a registered asset into the shared `BatchedMesh` buckets. */
+  /** Spawn a placed instance of a registered asset into the shared `BatchedMesh` buckets. Rejects mirrored matrices. */
   addInstance(assetId: string, matrix: T.Matrix4, options: BatchInstanceOptions = {}): number {
+    if (matrix.determinant() < 0) {
+      throw new RangeError('SceneBatchManager: negatively scaled (mirrored) matrices are not supported by THREE.BatchedMesh; bake mirrored assets before registration.');
+    }
     const asset = this.assets.get(assetId);
     if (!asset || !asset.tiers.length) throw new Error(`SceneBatchManager: asset "${assetId}" is not registered.`);
 
@@ -275,7 +288,9 @@ export class SceneBatchManager {
     }
 
     let shadowId = -1;
-    const shadowCasting = visible && shadowAllowed && asset.shadowGeoId >= 0;
+    const shadowCasting = this.useShadowProxy
+      ? visible && shadowAllowed && asset.shadowGeoId >= 0
+      : visible && opaqueId >= 0;
     if (asset.shadowGeoId >= 0 && this.shadowBucket) {
       shadowId = this.shadowBucket.addInstance(asset.shadowGeoId);
       this.shadowBucket.mesh.setMatrixAt(shadowId, matrix);
@@ -298,12 +313,16 @@ export class SceneBatchManager {
       currentLod: lodIdx,
       visible,
       shadowAllowed,
+      shadowDesired: shadowAllowed,
       shadowCasting,
     });
     return handle;
   }
 
   setInstanceTransform(handle: number, matrix: T.Matrix4): boolean {
+    if (matrix.determinant() < 0) {
+      throw new RangeError('SceneBatchManager: negatively scaled (mirrored) matrices are not supported by THREE.BatchedMesh.');
+    }
     const inst = this.instances.get(handle);
     if (!inst) return false;
     inst.matrix.copy(matrix);
@@ -325,7 +344,7 @@ export class SceneBatchManager {
     return true;
   }
 
-  /** Switch an instance's active LOD tier in O(1) via `BatchedMesh.setGeometryIdAt`. */
+  /** Switch an instance's active LOD tier in O(1) via `BatchedMesh.setGeometryIdAt` (invalidating draw-range cache safely). */
   setInstanceLod(handle: number, tierIndex: number): boolean {
     const inst = this.instances.get(handle);
     if (!inst) return false;
@@ -335,16 +354,16 @@ export class SceneBatchManager {
     if (!tier) return false;
     inst.currentLod = clamped;
     if (inst.opaqueId >= 0) {
-      if (tier.opaqueGeoId >= 0) this.opaqueBucket.mesh.setGeometryIdAt(inst.opaqueId, tier.opaqueGeoId);
-      this.opaqueBucket.mesh.setVisibleAt(inst.opaqueId, inst.visible && tier.opaqueGeoId >= 0);
+      if (tier.opaqueGeoId >= 0) swapGeometryDirtySafe(this.opaqueBucket.mesh, inst.opaqueId, tier.opaqueGeoId, inst.visible);
+      else this.opaqueBucket.mesh.setVisibleAt(inst.opaqueId, false);
     }
     if (inst.emissiveId >= 0 && this.emissiveBucket) {
-      if (tier.emissiveGeoId >= 0) this.emissiveBucket.mesh.setGeometryIdAt(inst.emissiveId, tier.emissiveGeoId);
-      this.emissiveBucket.mesh.setVisibleAt(inst.emissiveId, inst.visible && tier.emissiveGeoId >= 0);
+      if (tier.emissiveGeoId >= 0) swapGeometryDirtySafe(this.emissiveBucket.mesh, inst.emissiveId, tier.emissiveGeoId, inst.visible);
+      else this.emissiveBucket.mesh.setVisibleAt(inst.emissiveId, false);
     }
     if (inst.transparentId >= 0 && this.transparentBucket) {
-      if (tier.transparentGeoId >= 0) this.transparentBucket.mesh.setGeometryIdAt(inst.transparentId, tier.transparentGeoId);
-      this.transparentBucket.mesh.setVisibleAt(inst.transparentId, inst.visible && tier.transparentGeoId >= 0);
+      if (tier.transparentGeoId >= 0) swapGeometryDirtySafe(this.transparentBucket.mesh, inst.transparentId, tier.transparentGeoId, inst.visible);
+      else this.transparentBucket.mesh.setVisibleAt(inst.transparentId, false);
     }
     return true;
   }
@@ -359,14 +378,25 @@ export class SceneBatchManager {
     if (inst.opaqueId >= 0) this.opaqueBucket.mesh.setVisibleAt(inst.opaqueId, visible && tier.opaqueGeoId >= 0);
     if (inst.emissiveId >= 0 && this.emissiveBucket) this.emissiveBucket.mesh.setVisibleAt(inst.emissiveId, visible && tier.emissiveGeoId >= 0);
     if (inst.transparentId >= 0 && this.transparentBucket) this.transparentBucket.mesh.setVisibleAt(inst.transparentId, visible && tier.transparentGeoId >= 0);
-    if (!visible && inst.shadowCasting) this.setInstanceShadow(handle, false);
+    const nextShadow = this.useShadowProxy
+      ? visible && inst.shadowDesired && inst.shadowAllowed && inst.shadowId >= 0
+      : visible && inst.opaqueId >= 0;
+    if (inst.shadowCasting !== nextShadow) {
+      inst.shadowCasting = nextShadow;
+      if (inst.shadowId >= 0 && this.shadowBucket) {
+        this.shadowBucket.mesh.setVisibleAt(inst.shadowId, nextShadow);
+      }
+    }
     return true;
   }
 
   setInstanceShadow(handle: number, castShadow: boolean): boolean {
     const inst = this.instances.get(handle);
     if (!inst) return false;
-    const next = castShadow && inst.visible && inst.shadowAllowed && inst.shadowId >= 0;
+    inst.shadowDesired = castShadow;
+    const next = this.useShadowProxy
+      ? castShadow && inst.visible && inst.shadowAllowed && inst.shadowId >= 0
+      : inst.visible && inst.opaqueId >= 0;
     if (inst.shadowCasting === next) return true;
     inst.shadowCasting = next;
     if (inst.shadowId >= 0 && this.shadowBucket) {
@@ -407,6 +437,9 @@ export class SceneBatchManager {
     let activeTriangles = 0;
     let fullDetailTriangles = 0;
     let shadowCasters = 0;
+    let visibleOpaque = 0;
+    let visibleEmissive = 0;
+    let visibleTransparent = 0;
     const lodCounts: number[] = [];
 
     for (const inst of this.instances.values()) {
@@ -417,15 +450,18 @@ export class SceneBatchManager {
         const tier = inst.asset.tiers[inst.currentLod];
         activeTriangles += tier?.triangles ?? 0;
         lodCounts[inst.currentLod] = (lodCounts[inst.currentLod] ?? 0) + 1;
+        if (tier && tier.opaqueGeoId >= 0 && inst.opaqueId >= 0) visibleOpaque++;
+        if (tier && tier.emissiveGeoId >= 0 && inst.emissiveId >= 0) visibleEmissive++;
+        if (tier && tier.transparentGeoId >= 0 && inst.transparentId >= 0) visibleTransparent++;
       }
       if (inst.shadowCasting) shadowCasters++;
     }
 
     let drawCalls = 0;
-    if (this.opaqueBucket.instanceCount > 0) drawCalls++;
-    if (this.emissiveBucket && this.emissiveBucket.instanceCount > 0) drawCalls++;
-    if (this.transparentBucket && this.transparentBucket.instanceCount > 0) drawCalls++;
-    if (this.shadowBucket && shadowCasters > 0) drawCalls++;
+    if (visibleOpaque > 0) drawCalls++;
+    if (visibleEmissive > 0) drawCalls++;
+    if (visibleTransparent > 0) drawCalls++;
+    if (this.useShadowProxy && this.shadowBucket && shadowCasters > 0) drawCalls++;
 
     return {
       registeredAssets: this.assets.size,
@@ -442,10 +478,14 @@ export class SceneBatchManager {
   }
 
   dispose(): void {
+    this.group.clear();
     this.opaqueBucket.dispose();
     this.emissiveBucket?.dispose();
     this.transparentBucket?.dispose();
     this.shadowBucket?.dispose();
+    this.emissiveBucket = null;
+    this.transparentBucket = null;
+    this.shadowBucket = null;
     this.assets.clear();
     this.instances.clear();
   }

@@ -2,11 +2,15 @@ import * as T from 'three';
 import {
   addPlaneQuadric,
   addPointPenaltyQuadric,
+  buildEmptyIndexedGeometry,
+  buildPassthroughGeometry,
+  canCollapseMaterialGroups,
   edgeKey,
   MinHeap,
   solveOptimalPoint,
 } from './qem-math';
 import { emitSimplifiedGeometry, pruneTinyComponents, weldSourceGeometry } from './qem-weld';
+import { estimateSymmetricSurfaceError } from './surface-error';
 
 export interface SimplifyOptions {
   /** Target fraction of input triangles in `(0, 1]`. Ignored when `targetTriangles` is explicitly provided. Default `0.35`. */
@@ -15,7 +19,7 @@ export interface SimplifyOptions {
   targetTriangles?: number;
   /** Minimum triangle floor so low-poly silhouettes never collapse into slivers. Default `12`. */
   minTriangles?: number;
-  /** Optional maximum allowed geometric surface error in meters; stops collapsing before exceeding it. */
+  /** Optional maximum allowed geometric surface error in meters; skips collapses exceeding it. */
   maxErrorMeters?: number;
   /** Spatial welding tolerance in meters for building the topological edge graph. Default `1e-5`. */
   weldEpsilon?: number;
@@ -27,7 +31,9 @@ export interface SimplifyOptions {
   preserveColorSeams?: boolean;
   /** Drop tiny disconnected detail shells when manifold edge collapses alone cannot meet `targetTriangles`. Default `true`. */
   pruneSmallComponents?: boolean;
-  /** Output flat per-triangle normals (with split corners so color seams and sharp faces stay crisp). Default `false`. */
+  /** Dihedral crease angle threshold in degrees for splitting hard vs smooth output normals. Default `45`. */
+  creaseAngleDeg?: number;
+  /** Output flat per-triangle normals (split per face). Default `false`. */
   flatShading?: boolean;
 }
 
@@ -43,39 +49,13 @@ export interface SimplifyResult {
   ratio: number;
 }
 
-function buildPassthrough(source: T.BufferGeometry): SimplifyResult {
-  const pos = source.getAttribute('position') as T.BufferAttribute | undefined;
-  const idx = source.getIndex();
-  const verts = pos?.count ?? 0;
-  const tris = Math.floor((idx ? idx.count : verts) / 3);
-  const cloned = source.clone();
-  if (!cloned.hasAttribute('normal') && verts >= 3) cloned.computeVertexNormals();
-  if (!cloned.getIndex() && verts >= 3) {
-    const triIdxCount = tris * 3;
-    const flatIdx = verts > 65535 ? new Uint32Array(triIdxCount) : new Uint16Array(triIdxCount);
-    for (let i = 0; i < triIdxCount; i++) flatIdx[i] = i;
-    cloned.setIndex(new T.BufferAttribute(flatIdx, 1));
-  }
-  cloned.computeBoundingBox();
-  cloned.computeBoundingSphere();
-  return {
-    geometry: cloned,
-    inputTriangles: tris,
-    outputTriangles: tris,
-    inputVertices: verts,
-    outputVertices: verts,
-    errorMeters: 0,
-    ratio: tris > 0 ? 1 : 0,
-  };
-}
-
 /**
  * Deterministic Garland-Heckbert QEM edge-collapse simplifier for arbitrary Three.js BufferGeometries.
- * Preserves open boundaries, sharp silhouette corners, and vertex-color zones while rejecting normal flips.
+ * Preserves open boundaries, sharp silhouette corners, UV/color seams, and material groups while preventing topology fold-overs.
  */
 export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOptions = {}): SimplifyResult {
   const srcPos = source.getAttribute('position') as T.BufferAttribute | undefined;
-  if (!srcPos || srcPos.count < 3) return buildPassthrough(source);
+  if (!srcPos || srcPos.count < 3) return buildEmptyIndexedGeometry(source);
 
   const srcIdx = source.getIndex();
   const inputTriangles = Math.floor((srcIdx ? srcIdx.count : srcPos.count) / 3);
@@ -85,12 +65,12 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
     ? Math.floor(options.targetTriangles)
     : Math.floor(inputTriangles * targetRatio);
   const targetTriangles = Math.max(minTriangles, rawTarget);
-  if (inputTriangles <= targetTriangles) return buildPassthrough(source);
 
   const weldEps = Math.max(1e-7, options.weldEpsilon ?? 1e-5);
   const data = weldSourceGeometry(source, weldEps);
-  const { numVerts, numTris, pos, vCol, vUv, hasColor, weldSeam, tv, diag } = data;
-  if (numTris <= targetTriangles) return buildPassthrough(source);
+  const { numVerts, numTris, pos, vCol, vUv, hasColor, weldSeam, tv, triMatIdx, diag } = data;
+  if (numTris === 0) return buildEmptyIndexedGeometry(source);
+  if (numTris <= targetTriangles) return buildPassthroughGeometry(source);
 
   const triAlive = new Uint8Array(numTris).fill(1);
   const triNormals = new Float64Array(numTris * 4);
@@ -150,7 +130,20 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
   const preserveBoundaries = options.preserveBoundaries ?? true;
   const boundaryWeight = options.boundaryWeight ?? 100;
   const preserveColorSeams = options.preserveColorSeams ?? true;
+  const origTriNormals = triNormals.slice();
+  const vertOrigTris: number[][] = vertTris.map(list => list.slice(0, 16));
   const boundary = new Uint8Array(numVerts);
+  const vertBoundaryPlanes: number[][] = Array.from({ length: numVerts }, () => []);
+
+  const addBoundaryPlane = (vid: number, bx: number, by: number, bz: number, bd: number): void => {
+    const planes = vertBoundaryPlanes[vid];
+    if (!planes || planes.length >= 48) return;
+    for (let i = 0; i < planes.length; i += 4) {
+      const dot = Math.abs((planes[i] ?? 0) * bx + (planes[i + 1] ?? 0) * by + (planes[i + 2] ?? 0) * bz);
+      if (dot > 1 - 1e-6 && Math.abs(Math.abs(planes[i + 3] ?? 0) - Math.abs(bd)) < 1e-5) return;
+    }
+    planes.push(bx, by, bz, bd);
+  };
 
   if (preserveBoundaries) {
     for (const [key, count] of edgeCounts) {
@@ -178,6 +171,8 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
         const bw = (ex * ex + ey * ey + ez * ez) * boundaryWeight;
         addPlaneQuadric(quadrics, u, bx, by, bz, bd, bw);
         addPlaneQuadric(quadrics, v, bx, by, bz, bd, bw);
+        addBoundaryPlane(u, bx, by, bz, bd);
+        addBoundaryPlane(v, bx, by, bz, bd);
       }
     }
   }
@@ -229,34 +224,61 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
   let maxSurfaceError = 0;
   const neighborMark = new Int32Array(numVerts);
   let markStamp = 0;
+  const uOppositeEdges = new Set<number>();
 
-  const wouldPinchOrFlip = (u: number, v: number, px: number, py: number, pz: number): boolean => {
+  /** Validate manifold link condition, opposite-edge duplicate-face prevention (tetrahedron guard), and normal flips. */
+  const checkCollapse = (u: number, v: number, px: number, py: number, pz: number): number => {
     markStamp++;
     let sharedTris = 0;
     let commonNeighbors = 0;
+    uOppositeEdges.clear();
+
     for (const t of vertTris[u] ?? []) {
       if (!triAlive[t]) continue;
       const a = tv[t * 3] ?? 0;
       const b = tv[t * 3 + 1] ?? 0;
       const c = tv[t * 3 + 2] ?? 0;
-      if (a === v || b === v || c === v) sharedTris++;
+      if (a === v || b === v || c === v) {
+        sharedTris++;
+      } else {
+        const o1 = a === u ? b : a;
+        const o2 = a === u ? c : b === u ? c : b;
+        uOppositeEdges.add(edgeKey(o1, o2, stride));
+      }
       if (a !== u && a !== v) neighborMark[a] = markStamp;
       if (b !== u && b !== v) neighborMark[b] = markStamp;
       if (c !== u && c !== v) neighborMark[c] = markStamp;
     }
-    if (sharedTris === 0) return true;
-    if (preserveBoundaries && boundary[u] === 1 && boundary[v] === 1 && sharedTris >= 2) return true;
+    if (sharedTris === 0) return -1;
+    if (aliveTris - sharedTris < minTriangles) return -1;
+    if (preserveBoundaries && boundary[u] === 1 && boundary[v] === 1 && sharedTris >= 2) return -1;
+
     const seenStamp = ++markStamp;
     for (const t of vertTris[v] ?? []) {
       if (!triAlive[t]) continue;
-      for (const nb of [tv[t * 3] ?? 0, tv[t * 3 + 1] ?? 0, tv[t * 3 + 2] ?? 0]) {
+      const a = tv[t * 3] ?? 0;
+      const b = tv[t * 3 + 1] ?? 0;
+      const c = tv[t * 3 + 2] ?? 0;
+      if (a !== u && b !== u && c !== u) {
+        const o1 = a === v ? b : a;
+        const o2 = a === v ? c : b === v ? c : b;
+        // Reject collapse that merges two surviving triangles onto the same opposite edge (tetrahedron/fin collapse).
+        if (uOppositeEdges.has(edgeKey(o1, o2, stride))) return -1;
+      }
+      for (const nb of [a, b, c]) {
         if (nb !== u && nb !== v && neighborMark[nb] === seenStamp - 1) {
           neighborMark[nb] = seenStamp;
           commonNeighbors++;
         }
       }
     }
-    if (commonNeighbors > sharedTris) return true;
+    if (commonNeighbors > sharedTris) return -1;
+
+    // Preserve material-group seams without locking straight edges shared by two adjacent groups.
+    if (data.hasGroups && !canCollapseMaterialGroups(u, v, px, py, pz, pos, vertTris, triAlive, triMatIdx)) {
+      return -1;
+    }
+
     for (const vid of [u, v]) {
       for (const t of vertTris[vid] ?? []) {
         if (!triAlive[t]) continue;
@@ -277,12 +299,12 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
         const ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
         const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
         const len = Math.hypot(nx, ny, nz);
-        if (len < 1e-12) return true;
+        if (len < 1e-12) return -1;
         const dot = (nx * (triNormals[t * 4] ?? 0) + ny * (triNormals[t * 4 + 1] ?? 0) + nz * (triNormals[t * 4 + 2] ?? 0)) / len;
-        if (dot < 0.2) return true;
+        if (dot < 0.2) return -1;
       }
     }
-    return false;
+    return sharedTris;
   };
 
   while (aliveTris > targetTriangles && heap.size > 0) {
@@ -294,21 +316,46 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
 
     let localErr = 0;
     for (const vid of [u, v]) {
-      for (const t of vertTris[vid] ?? []) {
-        if (!triAlive[t]) continue;
+      for (const t of vertOrigTris[vid] ?? []) {
         const dist = Math.abs(
-          (triNormals[t * 4] ?? 0) * px
-          + (triNormals[t * 4 + 1] ?? 0) * py
-          + (triNormals[t * 4 + 2] ?? 0) * pz
-          + (triNormals[t * 4 + 3] ?? 0),
+          (origTriNormals[t * 4] ?? 0) * px
+          + (origTriNormals[t * 4 + 1] ?? 0) * py
+          + (origTriNormals[t * 4 + 2] ?? 0) * pz
+          + (origTriNormals[t * 4 + 3] ?? 0),
         );
         if (dist > localErr) localErr = dist;
       }
+      const bPlanes = vertBoundaryPlanes[vid];
+      if (bPlanes && bPlanes.length) {
+        for (let i = 0; i < bPlanes.length; i += 4) {
+          const bDist = Math.abs(
+            (bPlanes[i] ?? 0) * px
+            + (bPlanes[i + 1] ?? 0) * py
+            + (bPlanes[i + 2] ?? 0) * pz
+            + (bPlanes[i + 3] ?? 0),
+          );
+          if (bDist > localErr) localErr = bDist;
+        }
+      }
     }
-    if (maxErrorMeters !== undefined && localErr > maxErrorMeters) break;
-    if (wouldPinchOrFlip(u, v, px, py, pz)) continue;
+    if (maxErrorMeters !== undefined && localErr > maxErrorMeters) continue;
+    if (checkCollapse(u, v, px, py, pz) < 0) continue;
 
     if (localErr > maxSurfaceError) maxSurfaceError = localErr;
+    const uOrig = vertOrigTris[u];
+    const vOrig = vertOrigTris[v];
+    if (uOrig && vOrig) {
+      for (let i = 0; i < vOrig.length && uOrig.length < 24; i++) {
+        const ot = vOrig[i];
+        if (ot !== undefined && !uOrig.includes(ot)) uOrig.push(ot);
+      }
+    }
+    const vBPlanes = vertBoundaryPlanes[v];
+    if (vBPlanes && vBPlanes.length) {
+      for (let i = 0; i < vBPlanes.length; i += 4) {
+        addBoundaryPlane(u, vBPlanes[i] ?? 0, vBPlanes[i + 1] ?? 0, vBPlanes[i + 2] ?? 0, vBPlanes[i + 3] ?? 0);
+      }
+    }
     pos[u * 3] = px;
     pos[u * 3 + 1] = py;
     pos[u * 3 + 2] = pz;
@@ -389,15 +436,31 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
         }
       }
     }
+
+    if (heap.size > Math.max(4096, aliveTris * 8)) {
+      heap.compact(h => Boolean(vertAlive[h.u] && vertAlive[h.v] && h.verU === vertVersion[h.u] && h.verV === vertVersion[h.v]));
+    }
   }
 
-  if ((options.pruneSmallComponents ?? true) && aliveTris > targetTriangles && maxErrorMeters === undefined) {
-    const pruned = pruneTinyComponents(data, triAlive, aliveTris, targetTriangles, minTriangles);
+  if ((options.pruneSmallComponents ?? true) && aliveTris > targetTriangles) {
+    const pruned = pruneTinyComponents(data, triAlive, aliveTris, targetTriangles, minTriangles, maxErrorMeters);
     if (pruned.prunedErrorMeters > maxSurfaceError) maxSurfaceError = pruned.prunedErrorMeters;
   }
 
-  const useFlatSplit = options.flatShading === true || (hasColor && weldSeam.some(s => s === 1));
-  const { geometry, outTris, outVerts } = emitSimplifiedGeometry(data, triAlive, triNormals, useFlatSplit);
+  const creaseCos = Math.cos(T.MathUtils.degToRad(Math.max(1, Math.min(179, options.creaseAngleDeg ?? 45))));
+  const { geometry, outTris, outVerts } = emitSimplifiedGeometry(
+    data,
+    triAlive,
+    triNormals,
+    options.flatShading === true,
+    creaseCos,
+  );
+
+  let measuredError = maxSurfaceError;
+  if (outTris < numTris) {
+    const hausdorff = estimateSymmetricSurfaceError(source, geometry, 96);
+    if (hausdorff > measuredError) measuredError = hausdorff;
+  }
 
   return {
     geometry,
@@ -405,7 +468,7 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
     outputTriangles: outTris,
     inputVertices: srcPos.count,
     outputVertices: outVerts,
-    errorMeters: maxSurfaceError,
+    errorMeters: measuredError,
     ratio: inputTriangles > 0 ? outTris / inputTriangles : 0,
   };
 }

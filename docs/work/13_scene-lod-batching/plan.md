@@ -7,7 +7,7 @@ Updated: 2026-11-29
 
 ## Problem and outcome
 
-Form Foundry assets currently ship only two authored quality switches (`standard` and `hd`) plus per-asset static batching (`optimizeForGame()`), with no automatic geometric LOD cascade, no screen-space error (SSE) distance metric, no `THREE.BatchedMesh` multi-asset/multi-LOD scene packer, no spatial frustum/zone culling index, no Hierarchical LOD (HLOD) cluster merger, and no self-describing `lods` manifest in exported GLBs. As Three.js game scenes grow to hundreds of distinct models and thousands of placed objects (such as large airports, cities, or hospitality spaces), drawing full-detail meshes regardless of camera distance wastes draw calls, CPU traversal, shadow-map throughput, and sub-pixel rasterization. Deliver a zero-dependency, deterministic multi-LOD generation and scalable Three.js scene runtime toolkit in Form Foundry—exposed via a dedicated catalog-free modular entrypoint (`dist/sdk/scene.js`), re-exported from `dist/studio-sdk.js` and `dist/sdk/core.js`, carried in `extras.formFoundry.lods`, and verified by unit invariants, bundle gates, independent review, and a full-resolution WebGL 2 headless-Chrome dense-scene benchmark.
+Form Foundry assets currently ship only two authored quality switches (`standard` and `hd`) plus per-asset static batching (`optimizeForGame()`), with no automatic geometric LOD cascade, no screen-space error (SSE) distance metric, no `THREE.BatchedMesh` multi-asset/multi-LOD scene packer, no spatial frustum/zone culling index, no Hierarchical LOD (HLOD) cluster merger, and no self-describing `lods` manifest in exported GLBs. As Three.js game scenes grow to hundreds of distinct models and thousands of placed objects (such as large airports, cities, or hospitality spaces), drawing full-detail meshes regardless of camera distance wastes draw calls, CPU traversal, shadow-map throughput, and sub-pixel rasterization. Deliver a zero-dependency, deterministic multi-LOD generation and scalable Three.js scene runtime toolkit in Form Foundry—exposed via a dedicated catalog-free modular entrypoint (`dist/sdk/scene.js`) and re-exported from `dist/studio-sdk.js`, carried in `extras.formFoundry.lods`, and verified by unit invariants, bundle gates, independent review, and a full-resolution WebGL 2 headless-Chrome dense-scene benchmark.
 
 ## Scope
 
@@ -20,7 +20,7 @@ Included:
 - Unified multi-LOD `BatchedMesh` packer (`src/scene/batch-manager.ts`): `SceneBatchManager` packing diverse static/rigid assets and all their LOD tiers into shared vertex-colored `THREE.BatchedMesh` buckets (opaque matte/PBR, emissive, transparent, plus optional coarse shadow-proxy bucket) with O(1) `setGeometryIdAt` LOD swaps and per-instance tinting/visibility.
 - Hierarchical LOD (HLOD) merger (`src/scene/hlod.ts`): `buildHlodCluster` merging spatially grouped objects into a single simplified proxy mesh with conservative `errorMeters` and world bounds.
 - Unified runtime controller (`src/scene/lod-controller.ts`): `SceneLodController` orchestrating `SpatialHashGrid`, `SceneBatchManager`, HLOD clusters, standalone `THREE.LOD` / custom callbacks, shadow eligibility, and distance-based dynamic update-rate throttling (`shouldUpdateDynamic`).
-- Modular SDK, documentation, and verification (`src/sdk-scene.ts`, `src/sdk.ts`, `src/sdk-core.ts`, `vite.config.ts`, `scripts/check-bundle.mjs`, `public/llms.txt`, `src/contracts.test.ts`, `docs/design/scene-scaling.md`, `src/scene/*.test.ts`, `scripts/check-scene-scaling.mjs`, `scripts/check-studio.mjs`).
+- Modular SDK, documentation, and verification (`src/sdk-scene.ts`, `src/sdk.ts`, `vite.config.ts`, `scripts/check-bundle.mjs`, `public/llms.txt`, `src/contracts.test.ts`, `docs/design/scene-scaling.md`, `src/scene/*.test.ts`, `scripts/check-scene-scaling.mjs`, `scripts/check-studio.mjs`).
 
 Excluded:
 - Editing the sibling `../airport` repository directly (remains separate; `dist/sdk/scene.js` is built as a standalone Three.js module ready for `airport` and any other Three.js game to import).
@@ -45,9 +45,9 @@ Implement all new scene-scaling code inside an isolated worktree (`/Users/yanfen
 - [x] Allocate work unit `13_scene-lod-batching` and isolated worktree `/Users/yanfengliu/worktrees/scene-lod-batching`.
 - [ ] Implement `src/capabilities/lod-schema.ts`, `src/scene/simplify.ts`, and `src/scene/asset-lod.ts` with unit tests.
 - [ ] Implement `src/scene/sse.ts`, `src/scene/spatial-grid.ts`, `src/scene/hlod.ts`, `src/scene/batch-manager.ts`, and `src/scene/lod-controller.ts` with unit tests.
-- [ ] Wire `src/sdk-scene.ts`, `src/sdk.ts`, `src/sdk-core.ts`, `src/capabilities/schema.ts`, `src/studio/export.ts`, `vite.config.ts`, `scripts/check-bundle.mjs`, `public/llms.txt`, `src/contracts.test.ts`, and `docs/design/scene-scaling.md`.
+- [ ] Wire `src/sdk-scene.ts`, `src/sdk.ts`, `src/capabilities/schema.ts`, `src/studio/export.ts`, `vite.config.ts`, `scripts/check-bundle.mjs`, `public/llms.txt`, `src/contracts.test.ts`, and `docs/design/scene-scaling.md`.
 - [ ] Build and run headless-Chrome visual & performance benchmark (`scripts/check-scene-scaling.mjs`), inspect full-resolution PNG captures across views, wire SDK check into `scripts/check-studio.mjs`, and run full `npm run verify` + `npm run check:studio`.
-- [ ] Run independent multi-CLI review (`reviews/0_implementation.md`), fix material findings with regression tests, update `docs/devlog/summary.md`, merge to `main`, push, follow CI to green, and clean up worktree & branch.
+- [ ] Run independent multi-CLI review (`reviews/0_implementation.md`), fix material findings with regression tests, run repair review (`reviews/1_implementation.md`), merge to `main` with an outcome-first commit message, push, follow CI to green, and clean up worktree & branch.
 
 ## Outcome
 

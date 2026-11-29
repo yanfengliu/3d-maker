@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { bakeObjectToUnifiedGeometry } from './geometry-normalize';
 import { simplifyGeometry } from './simplify';
+import { estimateSymmetricSurfaceError } from './surface-error';
 
 export interface HlodClusterItem {
   /** Source Three.js Object3D placed inside the cluster. */
@@ -141,7 +142,23 @@ function makeTwoToneProxyBox(
     cols[i * 3 + 2] = c[2];
   }
   geo.setAttribute('color', new T.BufferAttribute(cols, 3));
-  if (matrix) geo.applyMatrix4(matrix);
+  if (matrix) {
+    geo.applyMatrix4(matrix);
+    // Preserve outward CCW winding on mirrored (negative-determinant) placements.
+    if (matrix.determinant() < 0) {
+      const idx = geo.getIndex();
+      if (idx) {
+        for (let i = 0; i < idx.count; i += 3) {
+          const b = idx.getX(i + 1);
+          const c = idx.getX(i + 2);
+          idx.setX(i + 1, c);
+          idx.setX(i + 2, b);
+        }
+        idx.needsUpdate = true;
+      }
+      geo.computeVertexNormals();
+    }
+  }
   return geo;
 }
 
@@ -197,10 +214,32 @@ function mergeGeometriesCentered(parts: readonly T.BufferGeometry[], centroid: T
   return out;
 }
 
+/** Allocate integer per-item triangle budgets summing strictly to `<= cap`, each `>= floorPerItem`. */
+function allocateBudgets(areas: readonly number[], cap: number, floorPerItem: number): number[] {
+  const n = areas.length;
+  const budgets = new Array<number>(n).fill(floorPerItem);
+  let remaining = Math.max(0, cap - n * floorPerItem);
+  const sumArea = areas.reduce((s, a) => s + a, 0);
+  if (remaining > 0 && sumArea > 0) {
+    for (let i = 0; i < n; i++) {
+      const extra = Math.floor(remaining * ((areas[i] ?? 0) / sumArea));
+      budgets[i] = (budgets[i] ?? floorPerItem) + extra;
+    }
+    const used = budgets.reduce((s, b) => s + b, 0);
+    remaining = Math.max(0, cap - used);
+    // Distribute any rounding remainder to the largest-area items first.
+    const order = areas.map((a, i) => ({ a, i })).sort((x, y) => y.a - x.a);
+    for (let k = 0; k < remaining && k < order.length; k++) {
+      const idx = order[k]?.i ?? 0;
+      budgets[idx] = (budgets[idx] ?? floorPerItem) + 1;
+    }
+  }
+  return budgets;
+}
+
 /**
  * Merge a spatially grouped set of static objects into one silhouette-preserving Hierarchical LOD (HLOD)
- * proxy mesh. Automatically allocates per-object QEM budgets for small clusters, oriented two-tone proxy
- * boxes for dense multi-building blocks, and voxelized cell blocks when object counts exceed triangle budgets.
+ * proxy mesh with measured symmetric Hausdorff `errorMeters`.
  */
 export function buildHlodCluster(
   items: readonly HlodClusterItem[],
@@ -212,9 +251,9 @@ export function buildHlodCluster(
   const minTriangles = Math.max(12, Math.min(targetTriangles, Math.floor(options.minTriangles ?? 24)));
 
   const prepared: PreparedItem[] = [];
+  const worldGeosForError: T.BufferGeometry[] = [];
   const worldBox = new T.Box3();
   let inputTriangles = 0;
-  let totalArea = 0;
 
   for (const item of items) {
     const baked = bakeObjectToUnifiedGeometry(item.object, {
@@ -231,7 +270,19 @@ export function buildHlodCluster(
     const itemWorldBox = localBox.clone().applyMatrix4(worldMatrix);
     worldBox.union(itemWorldBox);
     const { area, topColor, sideColor } = measureSurfaceAndColors(baked.opaque);
-    totalArea += area;
+    const worldGeo = baked.opaque.clone().applyMatrix4(worldMatrix);
+    if (worldMatrix.determinant() < 0) {
+      const idx = worldGeo.getIndex();
+      if (idx) {
+        for (let i = 0; i < idx.count; i += 3) {
+          const b = idx.getX(i + 1);
+          const c = idx.getX(i + 2);
+          idx.setX(i + 1, c);
+          idx.setX(i + 2, b);
+        }
+      }
+    }
+    worldGeosForError.push(worldGeo);
     prepared.push({
       localGeo: baked.opaque,
       worldMatrix,
@@ -280,30 +331,26 @@ export function buildHlodCluster(
   let maxErr = 0;
 
   if (desiredTris >= prepared.length * 28) {
-    // Enough budget to preserve individual simplified silhouettes via proportional per-object QEM.
-    for (const p of prepared) {
-      const share = totalArea > 0 ? p.area / totalArea : 1 / prepared.length;
-      const itemBudget = Math.max(12, Math.round(desiredTris * share));
-      const worldGeo = p.localGeo.clone().applyMatrix4(p.worldMatrix);
-      const simplified = simplifyGeometry(worldGeo, {
+    const budgets = allocateBudgets(prepared.map(p => p.area), desiredTris, 12);
+    for (let i = 0; i < prepared.length; i++) {
+      const wg = worldGeosForError[i];
+      if (!wg) continue;
+      const itemBudget = budgets[i] ?? 12;
+      const simplified = simplifyGeometry(wg, {
         targetTriangles: itemBudget,
-        minTriangles: 12,
+        minTriangles: Math.min(12, itemBudget),
         flatShading: true,
       });
-      worldGeo.dispose();
       if (simplified.errorMeters > maxErr) maxErr = simplified.errorMeters;
       proxyParts.push(simplified.geometry);
     }
-  } else if (prepared.length * 12 <= Math.max(desiredTris, targetTriangles)) {
-    // Dense multi-object cluster: represent every object with an exact oriented two-tone proxy box (12 tris/object).
+  } else if (prepared.length * 12 <= targetTriangles) {
     for (const p of prepared) {
-      const proxy = makeTwoToneProxyBox(p.localBox, p.topColor, p.sideColor, p.worldMatrix);
-      proxyParts.push(proxy);
+      proxyParts.push(makeTwoToneProxyBox(p.localBox, p.topColor, p.sideColor, p.worldMatrix));
       const itemDiag = p.worldBox.getSize(new T.Vector3()).length();
       if (itemDiag * 0.08 > maxErr) maxErr = itemDiag * 0.08;
     }
   } else {
-    // Ultra-dense cluster (> targetTriangles/12 objects): merge spatially adjacent objects into coarse cell blocks.
     const maxCells = Math.max(1, Math.floor(targetTriangles / 12));
     const side = Math.max(1, Math.floor(Math.sqrt(maxCells)));
     const span = worldBox.getSize(new T.Vector3());
@@ -358,6 +405,12 @@ export function buildHlodCluster(
   const mergedGeo = mergeGeometriesCentered(proxyParts, centroid);
   for (const part of proxyParts) part.dispose();
 
+  // Measure real two-way symmetric surface deviation between the merged source items and the centered HLOD proxy.
+  const sourceCentered = mergeGeometriesCentered(worldGeosForError, centroid);
+  for (const wg of worldGeosForError) wg.dispose();
+  const surfErr = estimateSymmetricSurfaceError(sourceCentered, mergedGeo, 128);
+  sourceCentered.dispose();
+
   const outputTriangles = Math.floor((mergedGeo.getIndex()?.count ?? 0) / 3);
   const material = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   const mesh = new T.Mesh(mergedGeo, material);
@@ -368,7 +421,7 @@ export function buildHlodCluster(
   mesh.updateMatrix();
   mesh.updateMatrixWorld(true);
 
-  const conservativeError = Math.max(maxErr, worldSphere.radius * 0.04);
+  const conservativeError = Math.max(maxErr, surfErr, worldSphere.radius * 0.04);
 
   return {
     name,

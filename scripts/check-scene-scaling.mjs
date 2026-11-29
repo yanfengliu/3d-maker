@@ -201,20 +201,38 @@ try {
       lod.registerHlodCluster(hlod, memberHandles, { zone: 'exterior', maxErrorPx: 4.5 });
     }
 
-    const measureView = (name, eye, target, targetScene, runLod) => {
+    const readRgba = () => {
+      const gl = renderer.getContext();
+      const px = new Uint8Array(1440 * 900 * 4);
+      gl.readPixels(0, 0, 1440, 900, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return px;
+    };
+
+    const measureView = (name, eye, target, targetScene, runLod, capturePixels = false) => {
       camera.position.set(eye[0], eye[1], eye[2]);
       camera.lookAt(target[0], target[1], target[2]);
       camera.updateMatrixWorld();
       let lodStats = null;
-      if (runLod) lodStats = lod.update(camera, 900);
       renderer.info.reset();
       const t0 = performance.now();
+      if (runLod) lodStats = lod.update(camera, 900);
+      const tLod = performance.now();
       renderer.render(targetScene, camera);
-      const renderMs = performance.now() - t0;
+      const tEnd = performance.now();
       const calls = renderer.info.render.calls;
       const triangles = renderer.info.render.triangles;
+      const pixels = capturePixels ? readRgba() : null;
       const shot = canvas.toDataURL('image/png');
-      return { name, calls, triangles, renderMs, lodStats, shot };
+      return {
+        name,
+        calls,
+        triangles,
+        lodMs: tLod - t0,
+        renderMs: tEnd - t0,
+        lodStats,
+        pixels,
+        shot,
+      };
     };
 
     const views = {
@@ -228,10 +246,61 @@ try {
     const optClose = measureView('close', views.close.slice(0, 3), views.close.slice(3), optScene, true);
     const optMid = measureView('mid', views.mid.slice(0, 3), views.mid.slice(3), optScene, true);
     const baseMid = measureView('baseline-mid', views.mid.slice(0, 3), views.mid.slice(3), baseScene, false);
-    const optWide = measureView('wide', views.wide.slice(0, 3), views.wide.slice(3), optScene, true);
-    const baseWide = measureView('baseline-wide', views.wide.slice(0, 3), views.wide.slice(3), baseScene, false);
+    const optWide = measureView('wide', views.wide.slice(0, 3), views.wide.slice(3), optScene, true, true);
+    const baseWide = measureView('baseline-wide', views.wide.slice(0, 3), views.wide.slice(3), baseScene, false, true);
     const optOrbit = measureView('orbit', views.orbit.slice(0, 3), views.orbit.slice(3), optScene, true);
     const optHlodClose = measureView('hlod-close', views.hlodClose.slice(0, 3), views.hlodClose.slice(3), optScene, true);
+
+    // Compare rendered pixels between optimized wide view and full-detail baseline wide view.
+    let diffSum = 0;
+    let baseForeground = 0;
+    let optForeground = 0;
+    const totalPx = 1440 * 900;
+    for (let i = 0; i < totalPx * 4; i += 4) {
+      const br = baseWide.pixels[i];
+      const bg = baseWide.pixels[i + 1];
+      const bb = baseWide.pixels[i + 2];
+      const or = optWide.pixels[i];
+      const og = optWide.pixels[i + 1];
+      const ob = optWide.pixels[i + 2];
+      diffSum += (Math.abs(br - or) + Math.abs(bg - og) + Math.abs(bb - ob)) / 3;
+      const baseNotSkyOrFlatGround = (Math.abs(br - 200) + Math.abs(bg - 217) + Math.abs(bb - 234) > 36)
+        && (Math.abs(br - 141) + Math.abs(bg - 151) + Math.abs(bb - 140) > 42);
+      const optNotSkyOrFlatGround = (Math.abs(or - 200) + Math.abs(og - 217) + Math.abs(ob - 234) > 36)
+        && (Math.abs(or - 141) + Math.abs(og - 151) + Math.abs(ob - 140) > 42);
+      if (baseNotSkyOrFlatGround) baseForeground++;
+      if (optNotSkyOrFlatGround) optForeground++;
+    }
+    const wideMeanPixelDiff = diffSum / totalPx;
+    const wideForegroundRatio = optForeground / Math.max(1, baseForeground);
+
+    // Verify real WebGL2 draw-range update when swapping BatchedMesh LOD with perObjectFrustumCulled=false & sortObjects=false.
+    const swapScene = new T.Scene();
+    const swapBatch = new sceneSdk.SceneBatchManager({
+      useShadowProxy: false,
+      perObjectFrustumCulled: false,
+      sortObjects: false,
+    });
+    const swapSphere = new T.Mesh(
+      new T.SphereGeometry(2, 24, 16),
+      new T.MeshStandardMaterial({ color: 0x4488cc }),
+    );
+    swapBatch.registerAsset('sphere', swapSphere);
+    const swapHandle = swapBatch.addInstance('sphere', new T.Matrix4().makeTranslation(0, 0, -12));
+    swapScene.add(swapBatch.group);
+    camera.position.set(0, 0, 0);
+    camera.lookAt(0, 0, -12);
+    camera.updateMatrixWorld();
+    renderer.info.reset();
+    renderer.render(swapScene, camera);
+    const swapTrisLod0 = renderer.info.render.triangles;
+    swapBatch.setInstanceLod(swapHandle, 2);
+    renderer.info.reset();
+    renderer.render(swapScene, camera);
+    const swapTrisLod2 = renderer.info.render.triangles;
+    swapBatch.dispose();
+    swapSphere.geometry.dispose();
+    swapSphere.material.dispose();
 
     lod.setZoneVisible('interior', false);
     const zoneHidden = lod.update(camera, 900);
@@ -241,6 +310,7 @@ try {
       name: r.name,
       calls: r.calls,
       triangles: r.triangles,
+      lodMs: Number(r.lodMs.toFixed(2)),
       renderMs: Number(r.renderMs.toFixed(2)),
       lodStats: r.lodStats,
     });
@@ -255,6 +325,10 @@ try {
         optOrbit: summarize(optOrbit),
         optHlodClose: summarize(optHlodClose),
         zoneCulled: zoneHidden.zoneCulled,
+        wideMeanPixelDiff: Number(wideMeanPixelDiff.toFixed(2)),
+        wideForegroundRatio: Number(wideForegroundRatio.toFixed(3)),
+        swapTrisLod0,
+        swapTrisLod2,
       },
       shots: {
         close: optClose.shot,
@@ -273,7 +347,18 @@ try {
   }
 
   assert.deepEqual(failures, [], `Browser errors: ${failures.join('; ')}`);
-  const { optMid, baseMid, optWide, baseWide, optHlodClose, zoneCulled } = report.metrics;
+  const {
+    optMid,
+    baseMid,
+    optWide,
+    baseWide,
+    optHlodClose,
+    zoneCulled,
+    wideMeanPixelDiff,
+    wideForegroundRatio,
+    swapTrisLod0,
+    swapTrisLod2,
+  } = report.metrics;
   const wideCallReduction = 1 - optWide.calls / Math.max(1, baseWide.calls);
   const wideTriReduction = 1 - optWide.triangles / Math.max(1, baseWide.triangles);
   const midCallReduction = 1 - optMid.calls / Math.max(1, baseMid.calls);
@@ -287,6 +372,9 @@ try {
   assert.ok(optWide.lodStats.hlodActiveClusters >= 4, `Expected 4 HLOD clusters active in wide view, got ${optWide.lodStats.hlodActiveClusters}`);
   assert.equal(optHlodClose.lodStats.hlodActiveClusters, 0, 'Expected nearby HLOD district to expand when camera approaches it');
   assert.ok(zoneCulled > 50, `Expected semantic zone occlusion to cull interior items, got ${zoneCulled}`);
+  assert.ok(wideMeanPixelDiff <= 14, `Expected optimized wide view pixel diff <= 14/255 vs baseline, got ${wideMeanPixelDiff}`);
+  assert.ok(wideForegroundRatio >= 0.75 && wideForegroundRatio <= 1.25, `Expected optimized wide foreground coverage ratio near baseline (0.75..1.25), got ${wideForegroundRatio}`);
+  assert.ok(swapTrisLod0 > 400 && swapTrisLod2 > 0 && swapTrisLod2 < swapTrisLod0 * 0.4, `Expected unculled/unsorted BatchedMesh LOD swap to drop GPU triangles (${swapTrisLod0} -> ${swapTrisLod2})`);
 
   console.log(
     `Scene scaling WebGL2 check passed (${report.placed} instances): `
@@ -294,6 +382,8 @@ try {
     + `wide tris ${baseWide.triangles} -> ${optWide.triangles} (-${(wideTriReduction * 100).toFixed(1)}%), `
     + `mid calls ${baseMid.calls} -> ${optMid.calls} (-${(midCallReduction * 100).toFixed(1)}%), `
     + `mid tris ${baseMid.triangles} -> ${optMid.triangles} (-${(midTriReduction * 100).toFixed(1)}%), `
+    + `wide diff=${wideMeanPixelDiff}/255 fgRatio=${wideForegroundRatio}, `
+    + `gpuSwap=${swapTrisLod0}->${swapTrisLod2} tris, `
     + `HLOD clusters active=${optWide.lodStats.hlodActiveClusters}, zoneCulled=${zoneCulled}. Captures in output/scene-scaling/.`,
   );
 } finally {

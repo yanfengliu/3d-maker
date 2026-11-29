@@ -1,6 +1,6 @@
 # Scalable Three.js Scene Rendering: Multi-LOD, `BatchedMesh`, Spatial SSE Culling, and HLOD
 
-Form Foundry ships a zero-dependency Three.js scene-scaling runtime in `dist/sdk/scene.js` (also re-exported from `dist/studio-sdk.js` and `dist/sdk/core.js`) that works equally with Form Foundry procedural recipes, exported GLBs, and arbitrary Three.js game scenes (such as large airports, cities, or interior campuses).
+Form Foundry ships a zero-dependency Three.js scene-scaling runtime in `dist/sdk/scene.js` (also re-exported from `dist/studio-sdk.js`, while `dist/sdk/core.js` stays dedicated to core asset creation/control without scene-scaling weight) that works equally with Form Foundry procedural recipes, exported GLBs, and arbitrary Three.js game scenes (such as large airports, cities, or interior campuses).
 
 ## Architecture
 
@@ -38,3 +38,9 @@ const handle = lod.addBatchedInstance('hangar', matrix, { zone: 'airside' });
 // Inside requestAnimationFrame:
 const stats = lod.update(camera, renderer.domElement.clientHeight);
 ```
+
+## Runtime Notes and Contracts
+
+- **Mirrored placements**: `THREE.BatchedMesh` selects front-face winding once per bucket and does not support negative-determinant per-instance matrices; `SceneBatchManager` throws a `RangeError` if given a mirrored matrix. Bake mirrored variants before registration (or let `buildHlodCluster` bake mirrored member matrices, which automatically reverses winding).
+- **Shadows**: Per-instance shadow gating (`castShadow`, `shadowMinPx`) and low-poly shadow proxies require `useShadowProxy: true` with `PCFShadowMap` / `PCFSoftShadowMap` (under `VSMShadowMap`, Three.js also submits `receiveShadow` buckets to the shadow pass). With `useShadowProxy: false`, the opaque bucket casts shadows as a whole for all visible opaque instances. Main-camera frustum culling hides off-screen instances; keep `castShadow` beacons or tall sun-facing landmarks in separate always-active casters if their shadows must extend far onto the screen from behind the camera.
+- **GLB `lods` manifest**: `exportGLB({ includeLods: true })` computes fresh `extras.formFoundry.lods` tiers from the exported mesh geometry (omitting `node` when only LOD0 geometry is serialized in the GLB). Re-exporting a scaled/edited asset without `includeLods` drops stale cached `lods` specs if the bounding radius drifted by more than 2%.

@@ -16,7 +16,7 @@ const MAX_INITIAL_JS_GZIP_KIB = 315;
 const MAX_MOTION_PACK_KIB = 320;
 const MAX_SDK_CORE_GZIP_KIB = 165;
 const MAX_SDK_MOTIONS_GZIP_KIB = 25;
-const MAX_SDK_SCENE_GZIP_KIB = 20;
+const MAX_SDK_SCENE_GZIP_KIB = 30;
 const REQUIRED_LAZY_CHUNKS = [
   { prefix: 'pack-format-', label: 'binary motion pack decoder (fflate)' },
   { prefix: 'hydrate-', label: 'lazy character clip hydrator' },
@@ -191,6 +191,16 @@ assert.ok(
   !sdkSceneClosure.some(p => p.includes('/packs/') || p.endsWith('/core.js') || p.endsWith('/motions.js')),
   `dist/sdk/scene.js must remain catalog-free; closure imported: ${sdkSceneClosure.join(', ')}`,
 );
+const forbiddenSceneTokens = ['relay-drone', 'bakery-shopfront', 'yellow-school-bus', 'humanoid-motions'];
+for (const closureFile of sdkSceneClosure) {
+  const code = readFileSync(closureFile, 'utf8');
+  for (const token of forbiddenSceneTokens) {
+    assert.ok(
+      !code.includes(token),
+      `dist/sdk/scene.js closure file ${closureFile} appears to inline catalog/motion code (matched "${token}").`,
+    );
+  }
+}
 for (const pack of EXPECTED_SDK_PACKS) {
   const packPath = join(distDir, `sdk/packs/${pack}.js`);
   assert.ok(existsSync(packPath), `Missing modular SDK pack dist/sdk/packs/${pack}.js.`);

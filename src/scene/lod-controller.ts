@@ -1,8 +1,13 @@
 import * as T from 'three';
 import type { BatchInstanceOptions, SceneBatchManager } from './batch-manager';
 import type { HlodCluster } from './hlod';
+import { HlodClusterTracker } from './hlod-tracker';
 import {
   buildScaledTiers,
+  computeViewDepth,
+  extractCameraFrustum,
+  matrixMaxScale,
+  type ManagedItem,
   type ManagedLodObjectDescriptor,
   type ManagedLodState,
   type RegisterHlodOptions,
@@ -11,12 +16,10 @@ import {
 } from './lod-types';
 import { SpatialHashGrid } from './spatial-grid';
 import {
-  computeProjectedErrorPx,
   computeProjectedPixels,
   computeProjectionScale,
   selectLodLevel,
   shouldCastShadow,
-  type LodSelectionTier,
 } from './sse';
 
 export type {
@@ -27,35 +30,6 @@ export type {
   SceneLodFrameStats,
 } from './lod-types';
 
-interface ManagedItem {
-  handle: number;
-  batchHandle: number;
-  cx: number;
-  cy: number;
-  cz: number;
-  radius: number;
-  worldScale: number;
-  tiers: readonly (LodSelectionTier & { triangles?: number })[];
-  scaledTiers: readonly LodSelectionTier[];
-  zone: string | undefined;
-  shadowAllowed: boolean;
-  visible: boolean;
-  lodLevel: number;
-  castShadow: boolean;
-  projectedPx: number;
-  updateStride: number;
-  onStateChange?: (state: ManagedLodState) => void;
-}
-
-interface ManagedHlodCluster {
-  id: number;
-  cluster: HlodCluster;
-  members: number[];
-  zone: string | undefined;
-  maxErrorPx: number;
-  active: boolean;
-}
-
 /**
  * Unified per-frame Nanite-inspired SSE LOD, spatial tile culling, zone occlusion,
  * HLOD cluster collapse, shadow tiering, and dynamic update-rate throttling controller.
@@ -63,7 +37,7 @@ interface ManagedHlodCluster {
 export class SceneLodController {
   readonly grid: SpatialHashGrid;
   readonly batchManager: SceneBatchManager | null;
-  readonly hlodGroup = new T.Group();
+  readonly hlodGroup: T.Group;
   maxErrorPx: number;
   cullBelowPx: number;
   hysteresis: number;
@@ -72,11 +46,10 @@ export class SceneLodController {
   midUpdatePx: number;
   farUpdatePx: number;
 
+  private readonly hlodTracker = new HlodClusterTracker();
   private readonly items = new Map<number, ManagedItem>();
-  private readonly clusters = new Map<number, ManagedHlodCluster>();
   private readonly zoneCounts = new Map<string, number>();
   private readonly hiddenZones = new Set<string>();
-  private readonly collapsedStamp = new Map<number, number>();
   private readonly seenStamp = new Map<number, number>();
   private readonly candidateIds: number[] = [];
   private prevVisibleIds: number[] = [];
@@ -85,14 +58,16 @@ export class SceneLodController {
   private readonly frustum = new T.Frustum();
   private readonly projScreen = new T.Matrix4();
   private readonly camPos = new T.Vector3();
-  private readonly tempSphere = new T.Sphere();
+  private readonly camForward = new T.Vector3();
+  private readonly tempVec = new T.Vector3();
+  private readonly lastBatchWorld = new T.Matrix4();
+  private hasBatchWorld = false;
   private totalFullDetailTriangles = 0;
   private nextHandle = 1;
-  private nextClusterId = 1;
   private frameStamp = 0;
 
   constructor(options: SceneLodControllerOptions = {}) {
-    this.hlodGroup.name = 'SceneHlodClusters';
+    this.hlodGroup = this.hlodTracker.group;
     this.grid = new SpatialHashGrid({ cellSize: options.cellSize ?? 64 });
     this.batchManager = options.batchManager ?? null;
     this.maxErrorPx = options.maxErrorPx ?? 1.5;
@@ -111,6 +86,21 @@ export class SceneLodController {
     this.grid.setZoneVisible(zone, visible);
   }
 
+  private syncBatchWorld(item: ManagedItem): void {
+    if (!this.batchManager || item.batchHandle < 0) return;
+    const bm = this.batchManager.group.matrixWorld;
+    this.tempVec.set(item.localCx, item.localCy, item.localCz).applyMatrix4(bm);
+    item.cx = this.tempVec.x;
+    item.cy = this.tempVec.y;
+    item.cz = this.tempVec.z;
+    item.radius = item.localRadius * matrixMaxScale(bm);
+  }
+
+  private onMemberDetached = (h: number): void => {
+    const m = this.items.get(h);
+    if (m) this.grid.upsert(h, m.cx, m.cy, m.cz, m.radius, m.zone);
+  };
+
   /** Spawn a batched asset instance and automatically register it for spatial + SSE LOD management. */
   addBatchedInstance(
     assetId: string,
@@ -120,6 +110,7 @@ export class SceneLodController {
     if (!this.batchManager) {
       throw new Error('SceneLodController: cannot call addBatchedInstance without a batchManager.');
     }
+    this.batchManager.group.updateWorldMatrix(true, false);
     const batchHandle = this.batchManager.addInstance(assetId, matrix, options);
     const info = this.batchManager.getInstanceInfo(batchHandle);
     const reg = this.batchManager.getRegisteredAsset(assetId);
@@ -127,11 +118,16 @@ export class SceneLodController {
       throw new Error(`SceneLodController: failed to index registered asset "${assetId}".`);
     }
     const baseR = Math.max(1e-6, reg.boundingSphere.radius);
-    const worldScale = info.worldRadius / baseR;
+    const groupScale = matrixMaxScale(this.batchManager.group.matrixWorld);
+    const worldScale = (info.worldRadius * groupScale) / baseR;
     const handle = this.nextHandle++;
     const item: ManagedItem = {
       handle,
       batchHandle,
+      localCx: info.worldCenter.x,
+      localCy: info.worldCenter.y,
+      localCz: info.worldCenter.z,
+      localRadius: info.worldRadius,
       cx: info.worldCenter.x,
       cy: info.worldCenter.y,
       cz: info.worldCenter.z,
@@ -147,6 +143,7 @@ export class SceneLodController {
       projectedPx: 0,
       updateStride: 1,
     };
+    this.syncBatchWorld(item);
     this.items.set(handle, item);
     this.totalFullDetailTriangles += item.tiers[0]?.triangles ?? 0;
     if (item.zone) this.zoneCounts.set(item.zone, (this.zoneCounts.get(item.zone) ?? 0) + 1);
@@ -162,6 +159,10 @@ export class SceneLodController {
     const item: ManagedItem = {
       handle,
       batchHandle: -1,
+      localCx: desc.center.x,
+      localCy: desc.center.y,
+      localCz: desc.center.z,
+      localRadius: Math.max(0, desc.radius),
       cx: desc.center.x,
       cy: desc.center.y,
       cz: desc.center.z,
@@ -186,62 +187,76 @@ export class SceneLodController {
     return handle;
   }
 
-  /** Register a pre-built HLOD proxy cluster that collapses `memberHandles` at far viewing distances. */
+  /** Register a pre-built HLOD proxy cluster that collapses live `memberHandles` at far viewing distances. */
   registerHlodCluster(
     cluster: HlodCluster,
     memberHandles: readonly number[],
     options: RegisterHlodOptions = {},
   ): number {
-    const id = this.nextClusterId++;
-    cluster.mesh.visible = false;
-    this.hlodGroup.add(cluster.mesh);
-    this.clusters.set(id, {
-      id,
-      cluster,
-      members: [...memberHandles],
-      zone: options.zone,
-      maxErrorPx: options.maxErrorPx ?? this.hlodMaxErrorPx,
-      active: false,
-    });
-    return id;
+    const valid: { handle: number; zone: string | undefined }[] = [];
+    for (const h of memberHandles) {
+      const m = this.items.get(h);
+      if (m) valid.push({ handle: h, zone: m.zone });
+    }
+    return this.hlodTracker.register(cluster, valid, options.zone, options.maxErrorPx ?? this.hlodMaxErrorPx);
   }
 
-  /** Update a batched instance's transform and spatial index position. */
+  /** Update a batched instance's transform and spatial index position (detaching from stale static HLOD clusters if moved outside). */
   updateBatchedTransform(handle: number, matrix: T.Matrix4): boolean {
     const item = this.items.get(handle);
     if (!item || item.batchHandle < 0 || !this.batchManager) return false;
+    this.batchManager.group.updateWorldMatrix(true, false);
     this.batchManager.setInstanceTransform(item.batchHandle, matrix);
     const info = this.batchManager.getInstanceInfo(item.batchHandle);
     const reg = info ? this.batchManager.getRegisteredAsset(info.assetId) : undefined;
     if (!info || !reg) return false;
-    item.cx = info.worldCenter.x;
-    item.cy = info.worldCenter.y;
-    item.cz = info.worldCenter.z;
-    item.radius = info.worldRadius;
-    const nextScale = info.worldRadius / Math.max(1e-6, reg.boundingSphere.radius);
+    item.localCx = info.worldCenter.x;
+    item.localCy = info.worldCenter.y;
+    item.localCz = info.worldCenter.z;
+    item.localRadius = info.worldRadius;
+    this.syncBatchWorld(item);
+    const nextScale = item.radius / Math.max(1e-6, reg.boundingSphere.radius);
     if (Math.abs(nextScale - item.worldScale) > 1e-6) {
       item.worldScale = nextScale;
       item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
     }
-    this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
+    this.hlodTracker.detachIfOutside(handle, item.zone, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
+    if (!this.hlodTracker.isMemberCollapsed(handle)) {
+      this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
+    }
     return true;
   }
 
-  /** Update a custom registered object's world bounding sphere. */
-  updateObjectBounds(handle: number, center: T.Vector3, radius: number): boolean {
+  /** Update a custom registered object's world bounding sphere and optional world scale for SSE tier errors. */
+  updateObjectBounds(handle: number, center: T.Vector3, radius: number, worldScale?: number): boolean {
     const item = this.items.get(handle);
     if (!item) return false;
+    item.localCx = center.x;
+    item.localCy = center.y;
+    item.localCz = center.z;
+    item.localRadius = Math.max(0, radius);
     item.cx = center.x;
     item.cy = center.y;
     item.cz = center.z;
-    item.radius = Math.max(0, radius);
-    this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
+    item.radius = item.localRadius;
+    if (worldScale !== undefined && Number.isFinite(worldScale)) {
+      const nextScale = Math.max(1e-4, worldScale);
+      if (Math.abs(nextScale - item.worldScale) > 1e-6) {
+        item.worldScale = nextScale;
+        item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
+      }
+    }
+    this.hlodTracker.detachIfOutside(handle, item.zone, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
+    if (!this.hlodTracker.isMemberCollapsed(handle)) {
+      this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
+    }
     return true;
   }
 
   remove(handle: number): boolean {
     const item = this.items.get(handle);
     if (!item) return false;
+    this.hlodTracker.removeMember(handle, item.zone);
     if (item.batchHandle >= 0 && this.batchManager) {
       this.batchManager.removeInstance(item.batchHandle);
     }
@@ -253,15 +268,10 @@ export class SceneLodController {
     }
     this.grid.remove(handle);
     this.items.delete(handle);
-    this.collapsedStamp.delete(handle);
     this.seenStamp.delete(handle);
     return true;
   }
 
-  /**
-   * Distance-throttled update helper for dynamic entities (crowds, vehicles, mixers):
-   * near items update every frame, mid every 2nd, far every 4th, off-screen/HLOD skipped.
-   */
   shouldUpdateDynamic(handle: number, frameIndex: number): boolean {
     const item = this.items.get(handle);
     if (!item || !item.visible || item.updateStride <= 0) return false;
@@ -316,17 +326,36 @@ export class SceneLodController {
     }
   }
 
-  /**
-   * Run one visibility, SSE LOD, HLOD collapse, and shadow-eligibility pass for `camera`.
-   * Executes in O(occupiedCells + visibleObjects) with zero heap allocations on steady frames.
-   */
-  update(camera: T.Camera, viewportHeightPx: number): SceneLodFrameStats {
-    camera.updateMatrixWorld();
-    this.projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    this.frustum.setFromProjectionMatrix(this.projScreen);
-    camera.getWorldPosition(this.camPos);
+  private syncBatchGroupTransformIfMoved(): void {
+    if (!this.batchManager) return;
+    this.batchManager.group.updateWorldMatrix(true, false);
+    const mw = this.batchManager.group.matrixWorld;
+    if (this.hasBatchWorld && mw.equals(this.lastBatchWorld)) return;
+    this.lastBatchWorld.copy(mw);
+    this.hasBatchWorld = true;
+    const groupScale = matrixMaxScale(mw);
+    for (const item of this.items.values()) {
+      if (item.batchHandle < 0) continue;
+      this.syncBatchWorld(item);
+      const info = this.batchManager.getInstanceInfo(item.batchHandle);
+      const reg = info ? this.batchManager.getRegisteredAsset(info.assetId) : undefined;
+      if (reg) {
+        const nextScale = (item.localRadius * groupScale) / Math.max(1e-6, reg.boundingSphere.radius);
+        if (Math.abs(nextScale - item.worldScale) > 1e-6) {
+          item.worldScale = nextScale;
+          item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
+        }
+      }
+      if (!this.hlodTracker.isMemberCollapsed(item.handle)) {
+        this.grid.upsert(item.handle, item.cx, item.cy, item.cz, item.radius, item.zone);
+      }
+    }
+  }
 
-    const isOrtho = camera instanceof T.OrthographicCamera;
+  /** Run one visibility, SSE LOD, HLOD collapse, and shadow-eligibility pass for `camera`. */
+  update(camera: T.Camera, viewportHeightPx: number): SceneLodFrameStats {
+    this.syncBatchGroupTransformIfMoved();
+    const { isOrtho, nearDist } = extractCameraFrustum(camera, this.projScreen, this.frustum, this.camPos, this.camForward);
     const projScale = computeProjectionScale(camera, viewportHeightPx);
     const stamp = ++this.frameStamp;
 
@@ -335,63 +364,41 @@ export class SceneLodController {
       this.pendingInitIds.length = 0;
     }
 
-    // 1. Evaluate HLOD clusters first; active clusters collapse all member objects in O(1).
-    let hlodActiveClusters = 0;
-    let hlodCollapsedObjects = 0;
-    let hlodTriangles = 0;
-
-    for (const entry of this.clusters.values()) {
-      const zoneOk = this.grid.isZoneVisible(entry.zone);
-      const sphere = entry.cluster.boundingSphere;
-      this.tempSphere.copy(sphere);
-      const inFrustum = zoneOk && this.frustum.intersectsSphere(this.tempSphere);
-      let shouldCollapse = false;
-
-      if (inFrustum) {
-        const dist = Math.max(0.01, this.camPos.distanceTo(sphere.center) - sphere.radius * 0.5);
-        const errPx = computeProjectedErrorPx(entry.cluster.errorMeters, dist, projScale, isOrtho);
-        const budget = entry.active
-          ? entry.maxErrorPx * (1 + this.hysteresis)
-          : entry.maxErrorPx * (1 - this.hysteresis);
-        const screenPx = computeProjectedPixels(sphere.radius, dist, projScale, isOrtho);
-        shouldCollapse = errPx <= budget && screenPx >= this.cullBelowPx;
-      }
-
-      entry.active = shouldCollapse;
-      entry.cluster.mesh.visible = shouldCollapse;
-      if (shouldCollapse) {
-        hlodActiveClusters++;
-        hlodTriangles += entry.cluster.outputTriangles;
-        for (const mid of entry.members) {
-          this.collapsedStamp.set(mid, stamp);
-          const m = this.items.get(mid);
-          if (m) {
-            hlodCollapsedObjects++;
-            this.applyItemState(m, false, m.lodLevel, false, 0, 0);
-          }
+    const hlodRes = this.hlodTracker.evaluate({
+      frustum: this.frustum,
+      camPos: this.camPos,
+      camForward: this.camForward,
+      nearDist,
+      projScale,
+      isOrtho,
+      hysteresis: this.hysteresis,
+      cullBelowPx: this.cullBelowPx,
+      hasHiddenZones: this.hiddenZones.size > 0,
+      isZoneVisible: z => this.grid.isZoneVisible(z),
+      onMemberCollapsed: h => {
+        const m = this.items.get(h);
+        if (m) {
+          this.grid.remove(h);
+          this.applyItemState(m, false, m.lodLevel, false, 0, 0);
         }
-      }
-    }
+      },
+      onMemberExpanded: this.onMemberDetached,
+    });
 
-    // 2. Spatial grid tile-level frustum + zone query.
     const gridStats = this.grid.queryFrustum(this.frustum, this.candidateIds);
     this.currVisibleIds.length = 0;
 
     let visibleObjects = 0;
     let sizeCulled = 0;
     let shadowCasters = 0;
-    let activeTriangles = hlodTriangles;
+    let activeTriangles = hlodRes.triangles;
     const lodCounts: number[] = [];
 
     for (const id of this.candidateIds) {
-      if (this.collapsedStamp.get(id) === stamp) continue;
       const item = this.items.get(id);
       if (!item) continue;
 
-      const dx = item.cx - this.camPos.x;
-      const dy = item.cy - this.camPos.y;
-      const dz = item.cz - this.camPos.z;
-      const dist = Math.max(0.01, Math.hypot(dx, dy, dz));
+      const dist = computeViewDepth(item, this.camPos, this.camForward, nearDist, isOrtho);
       const screenPx = computeProjectedPixels(item.radius, dist, projScale, isOrtho);
 
       const currentForSelect = item.visible ? item.lodLevel : -1;
@@ -415,8 +422,11 @@ export class SceneLodController {
         continue;
       }
 
-      const castShadow = item.shadowAllowed
-        && shouldCastShadow(item.radius, dist, projScale, this.shadowMinPx, item.castShadow, this.hysteresis, isOrtho);
+      const castShadow =
+        item.batchHandle >= 0 && this.batchManager && !this.batchManager.useShadowProxy
+          ? (this.batchManager.getInstanceInfo(item.batchHandle)?.tiers[nextLod]?.opaqueGeoId ?? -1) >= 0
+          : item.shadowAllowed
+            && shouldCastShadow(item.radius, dist, projScale, this.shadowMinPx, item.castShadow, this.hysteresis, isOrtho);
       const stride = screenPx >= this.midUpdatePx ? 1 : screenPx >= this.farUpdatePx ? 2 : 4;
 
       this.applyItemState(item, true, nextLod, castShadow, screenPx, stride);
@@ -428,9 +438,8 @@ export class SceneLodController {
       activeTriangles += item.tiers[nextLod]?.triangles ?? 0;
     }
 
-    // 3. Hide only items that were visible on the previous frame (or newly added) and left visibility.
     for (const id of this.prevVisibleIds) {
-      if (this.seenStamp.get(id) === stamp || this.collapsedStamp.get(id) === stamp) continue;
+      if (this.seenStamp.get(id) === stamp || this.hlodTracker.isMemberCollapsed(id)) continue;
       const item = this.items.get(id);
       if (item && item.visible) {
         this.applyItemState(item, false, item.lodLevel, false, 0, 0);
@@ -446,7 +455,7 @@ export class SceneLodController {
     for (const z of this.hiddenZones) zoneCulled += this.zoneCounts.get(z) ?? 0;
 
     const totalObjects = this.items.size;
-    const frustumCulled = Math.max(0, totalObjects - visibleObjects - sizeCulled - zoneCulled - hlodCollapsedObjects);
+    const frustumCulled = Math.max(0, totalObjects - visibleObjects - sizeCulled - zoneCulled - hlodRes.collapsedObjects);
 
     return {
       totalObjects,
@@ -454,8 +463,8 @@ export class SceneLodController {
       frustumCulled,
       sizeCulled,
       zoneCulled,
-      hlodActiveClusters,
-      hlodCollapsedObjects,
+      hlodActiveClusters: hlodRes.activeClusters,
+      hlodCollapsedObjects: hlodRes.collapsedObjects,
       lodCounts,
       activeTriangles,
       fullDetailTriangles,
@@ -467,20 +476,19 @@ export class SceneLodController {
   }
 
   dispose(): void {
-    for (const entry of this.clusters.values()) {
-      this.hlodGroup.remove(entry.cluster.mesh);
-      entry.cluster.dispose();
+    if (this.batchManager) {
+      for (const item of this.items.values()) {
+        if (item.batchHandle >= 0) this.batchManager.removeInstance(item.batchHandle);
+      }
     }
-    this.clusters.clear();
+    this.hlodTracker.dispose();
     this.grid.clear();
     this.items.clear();
     this.zoneCounts.clear();
     this.hiddenZones.clear();
-    this.totalFullDetailTriangles = 0;
-    this.collapsedStamp.clear();
     this.seenStamp.clear();
-    this.prevVisibleIds.length = 0;
-    this.currVisibleIds.length = 0;
-    this.pendingInitIds.length = 0;
+    this.totalFullDetailTriangles = 0;
+    this.prevVisibleIds.length = this.currVisibleIds.length = this.pendingInitIds.length = 0;
+    this.hasBatchWorld = false;
   }
 }

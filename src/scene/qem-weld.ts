@@ -4,17 +4,21 @@ export interface WeldedMeshData {
   numVerts: number;
   numTris: number;
   pos: Float64Array;
+  origPos: Float64Array;
   vCol: Float32Array | null;
   vUv: Float32Array | null;
   hasColor: boolean;
   hasUv: boolean;
+  hasGroups: boolean;
   weldSeam: Uint8Array;
   tv: Int32Array;
-  triFaceCol: Float32Array | null;
+  triMatIdx: Int32Array;
+  triCornerCol: Float32Array | null;
+  triCornerUv: Float32Array | null;
   diag: number;
 }
 
-/** Weld coincident vertices within `weldEps` and collect non-degenerate triangles + per-face colors. */
+/** Weld coincident vertices within `weldEps` and collect non-degenerate triangles, material groups, and corner seams. */
 export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): WeldedMeshData {
   const srcPos = source.getAttribute('position') as T.BufferAttribute;
   const srcIdx = source.getIndex();
@@ -23,13 +27,26 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
   const hasColor = Boolean(srcCol && srcCol.itemSize >= 3);
   const hasUv = Boolean(srcUv && srcUv.itemSize >= 2);
   const invEps = 1 / weldEps;
-  const inputTriangles = Math.floor((srcIdx ? srcIdx.count : srcPos.count) / 3);
+  const totalIndexCount = srcIdx ? srcIdx.count : srcPos.count;
+  const drawStart = Math.max(0, source.drawRange.start);
+  const drawEnd = Math.min(totalIndexCount, drawStart + Math.max(0, source.drawRange.count));
+  const startTri = Math.floor(drawStart / 3);
+  const endTri = Math.floor(drawEnd / 3);
+
+  const hasGroups = source.groups.length > 0;
+  const groupForIndex = (idxOffset: number): number => {
+    if (!hasGroups) return 0;
+    for (const g of source.groups) {
+      if (idxOffset >= g.start && idxOffset < g.start + g.count) return g.materialIndex ?? 0;
+    }
+    return -1;
+  };
 
   const weldMap = new Map<string, number>();
   const srcToWeld = new Int32Array(srcPos.count);
   const weldPosArr: number[] = [];
-  const weldColArr: number[] = [];
-  const weldUvArr: number[] = [];
+  const weldColFirst: number[] = [];
+  const weldUvFirst: number[] = [];
   const weldColSum: number[] = [];
   const weldCount: number[] = [];
   const weldSeamArr: number[] = [];
@@ -50,10 +67,10 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
         const r = srcCol.getX(i);
         const g = srcCol.getY(i);
         const b = srcCol.getZ(i);
-        weldColArr.push(r, g, b);
+        weldColFirst.push(r, g, b);
         weldColSum.push(r, g, b);
       }
-      if (hasUv && srcUv) weldUvArr.push(srcUv.getX(i), srcUv.getY(i));
+      if (hasUv && srcUv) weldUvFirst.push(srcUv.getX(i), srcUv.getY(i));
     } else {
       const c = (weldCount[wi] ?? 0) + 1;
       weldCount[wi] = c;
@@ -65,13 +82,17 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
         const g = srcCol.getY(i);
         const b = srcCol.getZ(i);
         const dCol =
-          Math.abs(r - (weldColArr[wi * 3] ?? 0))
-          + Math.abs(g - (weldColArr[wi * 3 + 1] ?? 0))
-          + Math.abs(b - (weldColArr[wi * 3 + 2] ?? 0));
+          Math.abs(r - (weldColFirst[wi * 3] ?? 0))
+          + Math.abs(g - (weldColFirst[wi * 3 + 1] ?? 0))
+          + Math.abs(b - (weldColFirst[wi * 3 + 2] ?? 0));
         if (dCol > 0.08) weldSeamArr[wi] = 1;
         weldColSum[wi * 3] = (weldColSum[wi * 3] ?? 0) + r;
         weldColSum[wi * 3 + 1] = (weldColSum[wi * 3 + 1] ?? 0) + g;
         weldColSum[wi * 3 + 2] = (weldColSum[wi * 3 + 2] ?? 0) + b;
+      }
+      if (hasUv && srcUv) {
+        const dUv = Math.abs(srcUv.getX(i) - (weldUvFirst[wi * 2] ?? 0)) + Math.abs(srcUv.getY(i) - (weldUvFirst[wi * 2 + 1] ?? 0));
+        if (dUv > 0.01) weldSeamArr[wi] = 1;
       }
     }
     srcToWeld[i] = wi;
@@ -79,6 +100,7 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
 
   const numVerts = weldCount.length;
   const pos = Float64Array.from(weldPosArr);
+  const origPos = Float64Array.from(weldPosArr);
   const vCol = hasColor ? new Float32Array(numVerts * 3) : null;
   if (vCol) {
     for (let i = 0; i < numVerts; i++) {
@@ -88,12 +110,17 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
       vCol[i * 3 + 2] = (weldColSum[i * 3 + 2] ?? 0) / c;
     }
   }
-  const vUv = hasUv ? Float32Array.from(weldUvArr) : null;
+  const vUv = hasUv ? Float32Array.from(weldUvFirst) : null;
   const weldSeam = Uint8Array.from(weldSeamArr);
 
   const triVerts: number[] = [];
-  const triFaceColArr: number[] = [];
-  for (let t = 0; t < inputTriangles; t++) {
+  const triMatArr: number[] = [];
+  const triCornerColArr: number[] = [];
+  const triCornerUvArr: number[] = [];
+
+  for (let t = startTri; t < endTri; t++) {
+    const matIdx = groupForIndex(t * 3);
+    if (matIdx < 0) continue;
     const s0 = srcIdx ? srcIdx.getX(t * 3) : t * 3;
     const s1 = srcIdx ? srcIdx.getX(t * 3 + 1) : t * 3 + 1;
     const s2 = srcIdx ? srcIdx.getX(t * 3 + 2) : t * 3 + 2;
@@ -115,11 +142,19 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
     const nz = ex * fy - ey * fx;
     if (nx * nx + ny * ny + nz * nz < 1e-20) continue;
     triVerts.push(a, b, c);
+    triMatArr.push(matIdx);
     if (hasColor && srcCol) {
-      triFaceColArr.push(
-        (srcCol.getX(s0) + srcCol.getX(s1) + srcCol.getX(s2)) / 3,
-        (srcCol.getY(s0) + srcCol.getY(s1) + srcCol.getY(s2)) / 3,
-        (srcCol.getZ(s0) + srcCol.getZ(s1) + srcCol.getZ(s2)) / 3,
+      triCornerColArr.push(
+        srcCol.getX(s0), srcCol.getY(s0), srcCol.getZ(s0),
+        srcCol.getX(s1), srcCol.getY(s1), srcCol.getZ(s1),
+        srcCol.getX(s2), srcCol.getY(s2), srcCol.getZ(s2),
+      );
+    }
+    if (hasUv && srcUv) {
+      triCornerUvArr.push(
+        srcUv.getX(s0), srcUv.getY(s0),
+        srcUv.getX(s1), srcUv.getY(s1),
+        srcUv.getX(s2), srcUv.getY(s2),
       );
     }
   }
@@ -146,113 +181,164 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
     numVerts,
     numTris: triVerts.length / 3,
     pos,
+    origPos,
     vCol,
     vUv,
     hasColor,
     hasUv,
+    hasGroups,
     weldSeam,
     tv: Int32Array.from(triVerts),
-    triFaceCol: hasColor ? Float32Array.from(triFaceColArr) : null,
-    diag: Math.max(1e-4, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ)),
+    triMatIdx: Int32Array.from(triMatArr),
+    triCornerCol: hasColor ? Float32Array.from(triCornerColArr) : null,
+    triCornerUv: hasUv ? Float32Array.from(triCornerUvArr) : null,
+    diag: Number.isFinite(maxX - minX) ? Math.max(1e-4, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ)) : 1,
   };
 }
 
-/** Emit a compact indexed BufferGeometry from surviving simplified triangles. */
+/**
+ * Emit a compact indexed BufferGeometry from surviving simplified triangles, splitting only across
+ * hard crease edges, UV islands, or color seams while preserving material groups.
+ */
 export function emitSimplifiedGeometry(
   data: WeldedMeshData,
   triAlive: Uint8Array,
   triNormals: Float64Array,
-  useFlatSplit: boolean,
+  flatShading: boolean,
+  creaseCos = 0.7071,
 ): { geometry: T.BufferGeometry; outTris: number; outVerts: number } {
-  const { numVerts, numTris, pos, vCol, vUv, hasColor, hasUv, tv, triFaceCol } = data;
-  const outGeo = new T.BufferGeometry();
-  let outTris = 0;
-  let outVerts = 0;
+  const { numTris, pos, hasColor, hasUv, hasGroups, tv, triMatIdx, triCornerCol, triCornerUv } = data;
+  const surviving: number[] = [];
+  for (let t = 0; t < numTris; t++) {
+    if (triAlive[t]) surviving.push(t);
+  }
+  if (hasGroups) {
+    surviving.sort((a, b) => (triMatIdx[a] ?? 0) - (triMatIdx[b] ?? 0));
+  }
 
-  if (useFlatSplit) {
-    const surviving: number[] = [];
-    for (let t = 0; t < numTris; t++) {
-      if (triAlive[t]) surviving.push(t);
-    }
-    outTris = surviving.length;
-    outVerts = outTris * 3;
-    const outPos = new Float32Array(outVerts * 3);
-    const outNorm = new Float32Array(outVerts * 3);
-    const outCol = hasColor ? new Float32Array(outVerts * 3) : null;
-    const outUv = hasUv ? new Float32Array(outVerts * 2) : null;
-    for (let i = 0; i < outTris; i++) {
-      const t = surviving[i] ?? 0;
-      const nx = triNormals[t * 4] ?? 0;
-      const ny = triNormals[t * 4 + 1] ?? 1;
-      const nz = triNormals[t * 4 + 2] ?? 0;
-      for (let k = 0; k < 3; k++) {
-        const vi = tv[t * 3 + k] ?? 0;
-        const dst = i * 3 + k;
-        outPos[dst * 3] = pos[vi * 3] ?? 0;
-        outPos[dst * 3 + 1] = pos[vi * 3 + 1] ?? 0;
-        outPos[dst * 3 + 2] = pos[vi * 3 + 2] ?? 0;
-        outNorm[dst * 3] = nx;
-        outNorm[dst * 3 + 1] = ny;
-        outNorm[dst * 3 + 2] = nz;
-        if (outCol && triFaceCol) {
-          outCol[dst * 3] = triFaceCol[t * 3] ?? 1;
-          outCol[dst * 3 + 1] = triFaceCol[t * 3 + 1] ?? 1;
-          outCol[dst * 3 + 2] = triFaceCol[t * 3 + 2] ?? 1;
+  const outTris = surviving.length;
+  const outGeo = new T.BufferGeometry();
+  if (outTris === 0) {
+    outGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(0), 3));
+    outGeo.setAttribute('normal', new T.BufferAttribute(new Float32Array(0), 3));
+    if (hasColor) outGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(0), 3));
+    if (hasUv) outGeo.setAttribute('uv', new T.BufferAttribute(new Float32Array(0), 2));
+    outGeo.setIndex(new T.BufferAttribute(new Uint16Array(0), 1));
+    outGeo.boundingBox = new T.Box3(new T.Vector3(), new T.Vector3());
+    outGeo.boundingSphere = new T.Sphere(new T.Vector3(), 0);
+    return { geometry: outGeo, outTris: 0, outVerts: 0 };
+  }
+
+  // Group corners per welded vertex into smooth clusters respecting crease angle, color seams, and UV islands.
+  interface CornerCluster {
+    outIdx: number;
+    refNx: number;
+    refNy: number;
+    refNz: number;
+    sumNx: number;
+    sumNy: number;
+    sumNz: number;
+    r: number;
+    g: number;
+    b: number;
+    u: number;
+    v: number;
+  }
+  const vertClusters = new Map<number, CornerCluster[]>();
+  const outPosArr: number[] = [];
+  const outColArr: number[] = [];
+  const outUvArr: number[] = [];
+  const clustersFlat: CornerCluster[] = [];
+  const outIdxArr = new Int32Array(outTris * 3);
+
+  for (let i = 0; i < outTris; i++) {
+    const t = surviving[i] ?? 0;
+    const nx = triNormals[t * 4] ?? 0;
+    const ny = triNormals[t * 4 + 1] ?? 1;
+    const nz = triNormals[t * 4 + 2] ?? 0;
+
+    for (let k = 0; k < 3; k++) {
+      const vi = tv[t * 3 + k] ?? 0;
+      const r = triCornerCol ? (triCornerCol[t * 9 + k * 3] ?? 1) : 1;
+      const g = triCornerCol ? (triCornerCol[t * 9 + k * 3 + 1] ?? 1) : 1;
+      const b = triCornerCol ? (triCornerCol[t * 9 + k * 3 + 2] ?? 1) : 1;
+      const u = triCornerUv ? (triCornerUv[t * 6 + k * 2] ?? 0) : 0;
+      const v = triCornerUv ? (triCornerUv[t * 6 + k * 2 + 1] ?? 0) : 0;
+
+      let chosen: CornerCluster | undefined;
+      if (!flatShading) {
+        const list = vertClusters.get(vi);
+        if (list) {
+          for (const cl of list) {
+            const dot = cl.refNx * nx + cl.refNy * ny + cl.refNz * nz;
+            if (dot < creaseCos) continue;
+            if (hasColor && Math.abs(cl.r - r) + Math.abs(cl.g - g) + Math.abs(cl.b - b) > 0.05) continue;
+            if (hasUv && Math.abs(cl.u - u) + Math.abs(cl.v - v) > 0.01) continue;
+            chosen = cl;
+            break;
+          }
         }
-        if (outUv && vUv) {
-          outUv[dst * 2] = vUv[vi * 2] ?? 0;
-          outUv[dst * 2 + 1] = vUv[vi * 2 + 1] ?? 0;
+      }
+
+      if (!chosen) {
+        const outIdx = clustersFlat.length;
+        chosen = { outIdx, refNx: nx, refNy: ny, refNz: nz, sumNx: nx, sumNy: ny, sumNz: nz, r, g, b, u, v };
+        clustersFlat.push(chosen);
+        outPosArr.push(pos[vi * 3] ?? 0, pos[vi * 3 + 1] ?? 0, pos[vi * 3 + 2] ?? 0);
+        if (hasColor) outColArr.push(r, g, b);
+        if (hasUv) outUvArr.push(u, v);
+        if (!flatShading) {
+          let list = vertClusters.get(vi);
+          if (!list) {
+            list = [];
+            vertClusters.set(vi, list);
+          }
+          list.push(chosen);
         }
+      } else {
+        chosen.sumNx += nx;
+        chosen.sumNy += ny;
+        chosen.sumNz += nz;
+      }
+
+      outIdxArr[i * 3 + k] = chosen.outIdx;
+    }
+  }
+
+  const outVerts = clustersFlat.length;
+  const outNorm = new Float32Array(outVerts * 3);
+  for (let i = 0; i < outVerts; i++) {
+    const cl = clustersFlat[i];
+    if (!cl) continue;
+    const len = Math.hypot(cl.sumNx, cl.sumNy, cl.sumNz);
+    if (len > 1e-12) {
+      outNorm[i * 3] = cl.sumNx / len;
+      outNorm[i * 3 + 1] = cl.sumNy / len;
+      outNorm[i * 3 + 2] = cl.sumNz / len;
+    } else {
+      outNorm[i * 3 + 1] = 1;
+    }
+  }
+
+  outGeo.setAttribute('position', new T.BufferAttribute(Float32Array.from(outPosArr), 3));
+  outGeo.setAttribute('normal', new T.BufferAttribute(outNorm, 3));
+  if (hasColor) outGeo.setAttribute('color', new T.BufferAttribute(Float32Array.from(outColArr), 3));
+  if (hasUv) outGeo.setAttribute('uv', new T.BufferAttribute(Float32Array.from(outUvArr), 2));
+  const idxBuf = outVerts > 65535 ? Uint32Array.from(outIdxArr) : Uint16Array.from(outIdxArr);
+  outGeo.setIndex(new T.BufferAttribute(idxBuf, 1));
+
+  if (hasGroups) {
+    let runStart = 0;
+    let runMat = triMatIdx[surviving[0] ?? 0] ?? 0;
+    for (let i = 1; i < outTris; i++) {
+      const mat = triMatIdx[surviving[i] ?? 0] ?? 0;
+      if (mat !== runMat) {
+        outGeo.addGroup(runStart * 3, (i - runStart) * 3, runMat);
+        runStart = i;
+        runMat = mat;
       }
     }
-    outGeo.setAttribute('position', new T.BufferAttribute(outPos, 3));
-    outGeo.setAttribute('normal', new T.BufferAttribute(outNorm, 3));
-    if (outCol) outGeo.setAttribute('color', new T.BufferAttribute(outCol, 3));
-    if (outUv) outGeo.setAttribute('uv', new T.BufferAttribute(outUv, 2));
-    const flatIdx = outVerts > 65535 ? new Uint32Array(outVerts) : new Uint16Array(outVerts);
-    for (let i = 0; i < outVerts; i++) flatIdx[i] = i;
-    outGeo.setIndex(new T.BufferAttribute(flatIdx, 1));
-  } else {
-    const remap = new Int32Array(numVerts).fill(-1);
-    const outIdxArr: number[] = [];
-    for (let t = 0; t < numTris; t++) {
-      if (!triAlive[t]) continue;
-      for (let k = 0; k < 3; k++) {
-        const vi = tv[t * 3 + k] ?? 0;
-        let mapped = remap[vi] ?? -1;
-        if (mapped === -1) {
-          mapped = outVerts++;
-          remap[vi] = mapped;
-        }
-        outIdxArr.push(mapped);
-      }
-      outTris++;
-    }
-    const outPos = new Float32Array(outVerts * 3);
-    const outCol = hasColor && vCol ? new Float32Array(outVerts * 3) : null;
-    const outUv = hasUv && vUv ? new Float32Array(outVerts * 2) : null;
-    for (let vi = 0; vi < numVerts; vi++) {
-      const m = remap[vi] ?? -1;
-      if (m === -1) continue;
-      outPos[m * 3] = pos[vi * 3] ?? 0;
-      outPos[m * 3 + 1] = pos[vi * 3 + 1] ?? 0;
-      outPos[m * 3 + 2] = pos[vi * 3 + 2] ?? 0;
-      if (outCol && vCol) {
-        outCol[m * 3] = vCol[vi * 3] ?? 1;
-        outCol[m * 3 + 1] = vCol[vi * 3 + 1] ?? 1;
-        outCol[m * 3 + 2] = vCol[vi * 3 + 2] ?? 1;
-      }
-      if (outUv && vUv) {
-        outUv[m * 2] = vUv[vi * 2] ?? 0;
-        outUv[m * 2 + 1] = vUv[vi * 2 + 1] ?? 0;
-      }
-    }
-    outGeo.setAttribute('position', new T.BufferAttribute(outPos, 3));
-    if (outCol) outGeo.setAttribute('color', new T.BufferAttribute(outCol, 3));
-    if (outUv) outGeo.setAttribute('uv', new T.BufferAttribute(outUv, 2));
-    const idxArray = outVerts > 65535 ? new Uint32Array(outIdxArr) : new Uint16Array(outIdxArr);
-    outGeo.setIndex(new T.BufferAttribute(idxArray, 1));
-    outGeo.computeVertexNormals();
+    outGeo.addGroup(runStart * 3, (outTris - runStart) * 3, runMat);
   }
 
   outGeo.computeBoundingBox();
@@ -261,9 +347,8 @@ export function emitSimplifiedGeometry(
 }
 
 /**
- * When QEM edge collapses exhaust valid manifold moves across disconnected sub-parts (common in procedural
- * assemblies with many small bolts/trim/handles), drop the smallest disconnected shells first until
- * `targetTriangles` is reached while always preserving the primary silhouette and reporting conservative error.
+ * Drop tiny disconnected detail shells when manifold edge collapses alone cannot meet `targetTriangles`,
+ * measuring true separation distance from each pruned shell to surviving geometry.
  */
 export function pruneTinyComponents(
   data: WeldedMeshData,
@@ -271,6 +356,7 @@ export function pruneTinyComponents(
   aliveTris: number,
   targetTriangles: number,
   minTriangles: number,
+  maxErrorMeters?: number,
 ): { aliveTris: number; prunedErrorMeters: number } {
   if (aliveTris <= targetTriangles) return { aliveTris, prunedErrorMeters: 0 };
   const { numVerts, numTris, pos, tv } = data;
@@ -295,11 +381,8 @@ export function pruneTinyComponents(
 
   for (let t = 0; t < numTris; t++) {
     if (!triAlive[t]) continue;
-    const a = tv[t * 3] ?? 0;
-    const b = tv[t * 3 + 1] ?? 0;
-    const c = tv[t * 3 + 2] ?? 0;
-    union(a, b);
-    union(b, c);
+    union(tv[t * 3] ?? 0, tv[t * 3 + 1] ?? 0);
+    union(tv[t * 3 + 1] ?? 0, tv[t * 3 + 2] ?? 0);
   }
 
   interface Comp {
@@ -321,16 +404,7 @@ export function pruneTinyComponents(
     const root = find(a);
     let comp = comps.get(root);
     if (!comp) {
-      comp = {
-        tris: [],
-        area: 0,
-        minX: Infinity,
-        minY: Infinity,
-        minZ: Infinity,
-        maxX: -Infinity,
-        maxY: -Infinity,
-        maxZ: -Infinity,
-      };
+      comp = { tris: [], area: 0, minX: Infinity, minY: Infinity, minZ: Infinity, maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity };
       comps.set(root, comp);
     }
     comp.tris.push(t);
@@ -359,16 +433,35 @@ export function pruneTinyComponents(
 
   if (comps.size <= 1) return { aliveTris, prunedErrorMeters: 0 };
   const sorted = [...comps.values()].sort((a, b) => a.area - b.area);
+  const dropped = new Uint8Array(sorted.length);
   let remaining = aliveTris;
   let prunedError = 0;
+
+  const boxSeparation = (a: Comp, b: Comp): number => {
+    const dx = a.maxX < b.minX ? b.minX - a.maxX : b.maxX < a.minX ? a.minX - b.maxX : 0;
+    const dy = a.maxY < b.minY ? b.minY - a.maxY : b.maxY < a.minY ? a.minY - b.maxY : 0;
+    const dz = a.maxZ < b.minZ ? b.minZ - a.maxZ : b.maxZ < a.minZ ? a.minZ - b.maxZ : 0;
+    return Math.hypot(dx, dy, dz);
+  };
 
   for (let i = 0; i < sorted.length - 1 && remaining > targetTriangles; i++) {
     const comp = sorted[i];
     if (!comp || remaining - comp.tris.length < minTriangles) continue;
+    const compRadius = 0.5 * Math.hypot(comp.maxX - comp.minX, comp.maxY - comp.minY, comp.maxZ - comp.minZ);
+    let nearestSep = Infinity;
+    for (let j = 0; j < sorted.length; j++) {
+      if (j === i || dropped[j] === 1) continue;
+      const other = sorted[j];
+      if (!other) continue;
+      const sep = boxSeparation(comp, other);
+      if (sep < nearestSep) nearestSep = sep;
+    }
+    const err = compRadius + (Number.isFinite(nearestSep) ? nearestSep : 0);
+    if (maxErrorMeters !== undefined && err > maxErrorMeters) continue;
+    dropped[i] = 1;
     for (const t of comp.tris) triAlive[t] = 0;
     remaining -= comp.tris.length;
-    const compRadius = 0.5 * Math.hypot(comp.maxX - comp.minX, comp.maxY - comp.minY, comp.maxZ - comp.minZ);
-    if (compRadius > prunedError) prunedError = compRadius;
+    if (err > prunedError) prunedError = err;
   }
 
   return { aliveTris: remaining, prunedErrorMeters: prunedError };

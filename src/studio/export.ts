@@ -7,6 +7,7 @@ import { axisTuple, parseAxisSpec, type RiggedPartSpec } from '../capabilities/r
 import { inspectAsset, isSynthesizedClip, synthesizeRigClips, type AssetController } from '../capabilities/runtime';
 import { readCapabilities, writeCapabilities } from '../capabilities/schema';
 import { buildAssetLodBundle } from '../scene/asset-lod';
+import { measureObjectGeometryStats } from '../scene/geometry-normalize';
 
 export interface ExportOptions {
   includePartClips?: boolean;
@@ -337,10 +338,28 @@ export function cloneForExport(
       }
     });
   }
-  if (options?.includeLods && !capabilities.lods?.length) {
+  if (options?.includeLods) {
     const lodBundle = buildAssetLodBundle(root, { includeShadowProxy: false, writeManifest: false });
-    capabilities.lods = lodBundle.specs;
+    // Metadata-only GLB export omits sibling LOD nodes; never publish unresolved node names.
+    capabilities.lods = lodBundle.specs.map(spec => {
+      const copy = { ...spec };
+      delete copy.node;
+      return copy;
+    });
     lodBundle.dispose();
+  } else if (capabilities.lods?.length) {
+    const measuredRadius = measureObjectGeometryStats(root).boundingSphere.radius;
+    const priorRadius = capabilities.lods[0]?.boundingRadius ?? 0;
+    if (priorRadius > 1e-4 && Math.abs(measuredRadius - priorRadius) / priorRadius > 0.02) {
+      // Scale or geometry edits invalidated cached LOD radii/errors; drop stale metadata rather than exporting lies.
+      delete capabilities.lods;
+    } else {
+      capabilities.lods = capabilities.lods.map(spec => {
+        const copy = { ...spec };
+        delete copy.node;
+        return copy;
+      });
+    }
   }
   writeCapabilities(root, capabilities);
   return {

@@ -1,4 +1,16 @@
 import * as T from 'three';
+import {
+  collectMaterialSlices,
+  ensureIndexedNormalizedGeometry,
+  isBatchedMeshNode,
+  isInstancedMeshNode,
+  isSkinnedMeshNode,
+  measureObjectGeometryStats,
+  type ObjectGeometryStats,
+} from './geometry-stats';
+
+export { ensureIndexedNormalizedGeometry, measureObjectGeometryStats };
+export type { ObjectGeometryStats };
 
 export interface UnifiedGeometryBuckets {
   opaque: T.BufferGeometry | null;
@@ -13,25 +25,22 @@ export interface UnifiedGeometryBuckets {
   inputTriangles: number;
 }
 
-export interface ObjectGeometryStats {
-  triangles: number;
-  vertices: number;
-  drawCalls: number;
-  boundingBox: T.Box3;
-  boundingSphere: T.Sphere;
-}
-
 export interface BakeUnifiedOptions {
   /** Transform matrices relative to `root` (default true) or world space (false). */
   rootRelative?: boolean;
   /** Include meshes whose `.visible` is false. Default false. */
   includeHidden?: boolean;
+  /** Ignore `root.visible === false` while still skipping intentionally hidden descendants (for inactive `THREE.LOD` tiers). Default false. */
+  ignoreRootVisibility?: boolean;
   /** Merge emissive and transparent parts into the single `opaque` bucket (useful for coarse LOD2/HLOD proxies). Default false. */
   collapseAllToOpaque?: boolean;
 }
 
 interface PendingPart {
   geo: T.BufferGeometry;
+  skinned?: T.SkinnedMesh;
+  rangeStart: number;
+  rangeCount: number;
   matrix: T.Matrix4;
   flip: boolean;
   color: T.Color;
@@ -61,14 +70,13 @@ function readMaterialProps(mat: {
   opacity: number;
   transparent: boolean;
 } {
-  const m = mat;
-  const color = m.color instanceof T.Color ? m.color.clone() : new T.Color(0xffffff);
-  const emissive = m.emissive instanceof T.Color ? m.emissive.clone() : new T.Color(0x000000);
-  const emissiveIntensity = typeof m.emissiveIntensity === 'number' && Number.isFinite(m.emissiveIntensity) ? m.emissiveIntensity : 0;
-  const roughness = typeof m.roughness === 'number' && Number.isFinite(m.roughness) ? m.roughness : 0.72;
-  const metalness = typeof m.metalness === 'number' && Number.isFinite(m.metalness) ? m.metalness : 0.08;
-  const opacity = typeof m.opacity === 'number' && Number.isFinite(m.opacity) ? m.opacity : 1;
-  const transparent = m.transparent === true || opacity < 0.99;
+  const color = mat.color instanceof T.Color ? mat.color.clone() : new T.Color(0xffffff);
+  const emissive = mat.emissive instanceof T.Color ? mat.emissive.clone() : new T.Color(0x000000);
+  const emissiveIntensity = typeof mat.emissiveIntensity === 'number' && Number.isFinite(mat.emissiveIntensity) ? mat.emissiveIntensity : 0;
+  const roughness = typeof mat.roughness === 'number' && Number.isFinite(mat.roughness) ? mat.roughness : 0.72;
+  const metalness = typeof mat.metalness === 'number' && Number.isFinite(mat.metalness) ? mat.metalness : 0.08;
+  const opacity = typeof mat.opacity === 'number' && Number.isFinite(mat.opacity) ? mat.opacity : 1;
+  const transparent = mat.transparent === true || opacity < 0.99;
   return { color, emissive, emissiveIntensity, roughness, metalness, opacity, transparent };
 }
 
@@ -85,88 +93,136 @@ function classifyBucket(
 
 function mergePendingParts(parts: readonly PendingPart[]): T.BufferGeometry | null {
   if (!parts.length) return null;
-  let totalVerts = 0;
   let totalIndices = 0;
-
   for (const part of parts) {
-    const pos = part.geo.getAttribute('position') as T.BufferAttribute | undefined;
-    if (!pos || pos.count < 3) continue;
-    const idx = part.geo.getIndex();
-    const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
-    if (triCount <= 0) continue;
-    totalVerts += pos.count;
-    totalIndices += triCount * 3;
+    const triCount = Math.floor(part.rangeCount / 3);
+    if (triCount > 0) totalIndices += triCount * 3;
   }
-  if (totalVerts < 3 || totalIndices < 3) return null;
+  if (totalIndices < 3) return null;
 
-  const positions = new Float32Array(totalVerts * 3);
-  const normals = new Float32Array(totalVerts * 3);
-  const colors = new Float32Array(totalVerts * 3);
-  const indices = totalVerts > 65535 ? new Uint32Array(totalIndices) : new Uint16Array(totalIndices);
+  // Compact only vertices referenced inside each part's active index slice (avoids baking unused BatchedMesh/group vertices).
+  const outPosArr: number[] = [];
+  const outNormArr: number[] = [];
+  const outColArr: number[] = [];
+  const outIdxArr = new Int32Array(totalIndices);
 
   const v = new T.Vector3();
   const n = new T.Vector3();
   const normalMat = new T.Matrix3();
-  let vertBase = 0;
   let idxCursor = 0;
 
   for (const part of parts) {
     const pos = part.geo.getAttribute('position') as T.BufferAttribute | undefined;
     if (!pos || pos.count < 3) continue;
-    if (!part.geo.hasAttribute('normal')) part.geo.computeVertexNormals();
+    if (!part.geo.hasAttribute('normal') && !part.skinned) part.geo.computeVertexNormals();
     const norm = part.geo.getAttribute('normal') as T.BufferAttribute | undefined;
     const col = part.geo.getAttribute('color') as T.BufferAttribute | undefined;
     const idx = part.geo.getIndex();
-    const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
+    const triCount = Math.floor(part.rangeCount / 3);
     if (triCount <= 0) continue;
 
     normalMat.getNormalMatrix(part.matrix);
-    const tintR = part.color.r;
-    const tintG = part.color.g;
-    const tintB = part.color.b;
+    // For emissive buckets, bake the material's emissive color so multi-color emitters preserve exact hue.
+    const tint = part.bucket === 'emissive'
+      ? new T.Color(
+          Math.min(1, part.color.r * 0.25 + part.emissive.r * Math.min(1.5, part.emissiveIntensity)),
+          Math.min(1, part.color.g * 0.25 + part.emissive.g * Math.min(1.5, part.emissiveIntensity)),
+          Math.min(1, part.color.b * 0.25 + part.emissive.b * Math.min(1.5, part.emissiveIntensity)),
+        )
+      : part.color;
 
-    for (let i = 0; i < pos.count; i++) {
-      const dst = vertBase + i;
-      v.fromBufferAttribute(pos, i).applyMatrix4(part.matrix);
-      positions[dst * 3] = v.x;
-      positions[dst * 3 + 1] = v.y;
-      positions[dst * 3 + 2] = v.z;
-      if (norm) {
-        n.fromBufferAttribute(norm, i).applyMatrix3(normalMat);
+    const localRemap = new Map<number, number>();
+    const mapVert = (srcVi: number): number => {
+      const existing = localRemap.get(srcVi);
+      if (existing !== undefined) return existing;
+      const dst = outPosArr.length / 3;
+      localRemap.set(srcVi, dst);
+      v.fromBufferAttribute(pos, srcVi);
+      if (part.skinned) part.skinned.applyBoneTransform(srcVi, v);
+      v.applyMatrix4(part.matrix);
+      outPosArr.push(v.x, v.y, v.z);
+      if (norm && !part.skinned) {
+        n.fromBufferAttribute(norm, srcVi).applyMatrix3(normalMat);
         if (n.lengthSq() > 1e-12) n.normalize();
         else n.set(0, 1, 0);
-        normals[dst * 3] = n.x;
-        normals[dst * 3 + 1] = n.y;
-        normals[dst * 3 + 2] = n.z;
+        outNormArr.push(n.x, n.y, n.z);
       } else {
-        normals[dst * 3 + 1] = 1;
+        outNormArr.push(0, 1, 0);
       }
       if (col && col.itemSize >= 3) {
-        colors[dst * 3] = col.getX(i) * tintR;
-        colors[dst * 3 + 1] = col.getY(i) * tintG;
-        colors[dst * 3 + 2] = col.getZ(i) * tintB;
+        outColArr.push(col.getX(srcVi) * tint.r, col.getY(srcVi) * tint.g, col.getZ(srcVi) * tint.b);
       } else {
-        colors[dst * 3] = tintR;
-        colors[dst * 3 + 1] = tintG;
-        colors[dst * 3 + 2] = tintB;
+        outColArr.push(tint.r, tint.g, tint.b);
+      }
+      return dst;
+    };
+
+    const startTriIdx = idxCursor;
+    for (let t = 0; t < triCount; t++) {
+      const base = part.rangeStart + t * 3;
+      const s0 = idx ? idx.getX(base) : base;
+      const s1 = idx ? idx.getX(base + 1) : base + 1;
+      const s2 = idx ? idx.getX(base + 2) : base + 2;
+      if (s0 >= pos.count || s1 >= pos.count || s2 >= pos.count) continue;
+      const a = mapVert(s0);
+      const b = mapVert(s1);
+      const c = mapVert(s2);
+      outIdxArr[idxCursor++] = a;
+      outIdxArr[idxCursor++] = part.flip ? c : b;
+      outIdxArr[idxCursor++] = part.flip ? b : c;
+    }
+
+    // Recompute outward normals for posed SkinnedMesh parts so lighting follows the posed deformation.
+    if (part.skinned && idxCursor > startTriIdx) {
+      const acc = new Map<number, [number, number, number]>();
+      for (let k = startTriIdx; k < idxCursor; k += 3) {
+        const a = outIdxArr[k] ?? 0;
+        const b = outIdxArr[k + 1] ?? 0;
+        const c = outIdxArr[k + 2] ?? 0;
+        const ax = outPosArr[a * 3] ?? 0;
+        const ay = outPosArr[a * 3 + 1] ?? 0;
+        const az = outPosArr[a * 3 + 2] ?? 0;
+        const ex = (outPosArr[b * 3] ?? 0) - ax;
+        const ey = (outPosArr[b * 3 + 1] ?? 0) - ay;
+        const ez = (outPosArr[b * 3 + 2] ?? 0) - az;
+        const fx = (outPosArr[c * 3] ?? 0) - ax;
+        const fy = (outPosArr[c * 3 + 1] ?? 0) - ay;
+        const fz = (outPosArr[c * 3 + 2] ?? 0) - az;
+        const nx = ey * fz - ez * fy;
+        const ny = ez * fx - ex * fz;
+        const nz = ex * fy - ey * fx;
+        for (const vi of [a, b, c]) {
+          const prev = acc.get(vi);
+          if (prev) {
+            prev[0] += nx;
+            prev[1] += ny;
+            prev[2] += nz;
+          } else {
+            acc.set(vi, [nx, ny, nz]);
+          }
+        }
+      }
+      for (const [vi, [nx, ny, nz]] of acc) {
+        const len = Math.hypot(nx, ny, nz);
+        if (len > 1e-12) {
+          outNormArr[vi * 3] = nx / len;
+          outNormArr[vi * 3 + 1] = ny / len;
+          outNormArr[vi * 3 + 2] = nz / len;
+        }
       }
     }
-
-    for (let t = 0; t < triCount; t++) {
-      const a = vertBase + (idx ? idx.getX(t * 3) : t * 3);
-      const b = vertBase + (idx ? idx.getX(t * 3 + 1) : t * 3 + 1);
-      const c = vertBase + (idx ? idx.getX(t * 3 + 2) : t * 3 + 2);
-      indices[idxCursor++] = a;
-      indices[idxCursor++] = part.flip ? c : b;
-      indices[idxCursor++] = part.flip ? b : c;
-    }
-    vertBase += pos.count;
   }
 
+  const totalVerts = outPosArr.length / 3;
+  if (totalVerts < 3 || idxCursor < 3) return null;
+  const indices = totalVerts > 65535
+    ? Uint32Array.from(outIdxArr.subarray(0, idxCursor))
+    : Uint16Array.from(outIdxArr.subarray(0, idxCursor));
+
   const out = new T.BufferGeometry();
-  out.setAttribute('position', new T.BufferAttribute(positions, 3));
-  out.setAttribute('normal', new T.BufferAttribute(normals, 3));
-  out.setAttribute('color', new T.BufferAttribute(colors, 3));
+  out.setAttribute('position', new T.BufferAttribute(Float32Array.from(outPosArr), 3));
+  out.setAttribute('normal', new T.BufferAttribute(Float32Array.from(outNormArr), 3));
+  out.setAttribute('color', new T.BufferAttribute(Float32Array.from(outColArr), 3));
   out.setIndex(new T.BufferAttribute(indices, 1));
   out.computeBoundingBox();
   out.computeBoundingSphere();
@@ -174,8 +230,8 @@ function mergePendingParts(parts: readonly PendingPart[]): T.BufferGeometry | nu
 }
 
 /**
- * Bake any Three.js Object3D hierarchy (including InstancedMeshes) into unified, indexed,
- * vertex-colored BufferGeometries separated into opaque, emissive, and transparent buckets.
+ * Bake any Three.js Object3D hierarchy (including multi-material groups, drawRange, posed SkinnedMeshes,
+ * InstancedMeshes, and BatchedMeshes) into unified, indexed, vertex-colored BufferGeometries.
  */
 export function bakeObjectToUnifiedGeometry(
   root: T.Object3D,
@@ -183,11 +239,16 @@ export function bakeObjectToUnifiedGeometry(
 ): UnifiedGeometryBuckets {
   const rootRelative = options.rootRelative ?? true;
   const includeHidden = options.includeHidden ?? false;
+  const ignoreRootVisibility = options.ignoreRootVisibility ?? false;
   const collapseAllToOpaque = options.collapseAllToOpaque ?? false;
 
   root.updateWorldMatrix(true, true);
   const invRoot = new T.Matrix4();
-  if (rootRelative) invRoot.copy(root.matrixWorld).invert();
+  if (rootRelative) {
+    invRoot
+      .makeScale(root.scale.x, root.scale.y, root.scale.z)
+      .multiply(new T.Matrix4().copy(root.matrixWorld).invert());
+  }
 
   const opaqueParts: PendingPart[] = [];
   const emissiveParts: PendingPart[] = [];
@@ -205,58 +266,97 @@ export function bakeObjectToUnifiedGeometry(
   let inputMeshes = 0;
   let inputTriangles = 0;
 
-  const visit = (node: T.Object3D, ancestorVisible: boolean): void => {
-    const visible = ancestorVisible && node.visible;
+  const pushSlice = (
+    geo: T.BufferGeometry,
+    mat: T.Material,
+    rangeStart: number,
+    rangeCount: number,
+    mat4: T.Matrix4,
+    colorOverride?: T.Color,
+    skinned?: T.SkinnedMesh,
+  ): void => {
+    const tris = Math.floor(rangeCount / 3);
+    if (tris <= 0) return;
+    const props = readMaterialProps(mat);
+    const bucket = classifyBucket(props, collapseAllToOpaque);
+    const part: PendingPart = {
+      geo,
+      ...(skinned ? { skinned } : {}),
+      rangeStart,
+      rangeCount,
+      matrix: mat4,
+      flip: mat4.determinant() < 0,
+      color: colorOverride ? props.color.clone().multiply(colorOverride) : props.color,
+      emissive: props.emissive,
+      emissiveIntensity: props.emissiveIntensity,
+      roughness: props.roughness,
+      metalness: props.metalness,
+      opacity: props.opacity,
+      transparent: props.transparent,
+      bucket,
+    };
+    if (bucket === 'opaque') {
+      opaqueParts.push(part);
+      roughSum += props.roughness * tris;
+      metalSum += props.metalness * tris;
+      opaqueTris += tris;
+    } else if (bucket === 'emissive') {
+      emissiveParts.push(part);
+      if (props.emissiveIntensity > emissiveIntensityMax) {
+        emissiveIntensityMax = props.emissiveIntensity;
+        emissiveColor.copy(props.emissive);
+      }
+    } else {
+      transparentParts.push(part);
+      transOpacitySum += props.opacity;
+      transCount++;
+    }
+    inputTriangles += tris;
+  };
+
+  const visit = (node: T.Object3D, ancestorVisible: boolean, isRoot: boolean): void => {
+    const nodeVisible = isRoot && ignoreRootVisibility ? true : node.visible;
+    const visible = ancestorVisible && nodeVisible;
     if (!includeHidden && !visible) return;
     if (node.userData.studioOverlay) return;
 
-    if (node instanceof T.Mesh) {
+    if (isBatchedMeshNode(node)) {
+      const baseMat = rootRelative ? new T.Matrix4().multiplyMatrices(invRoot, node.matrixWorld) : node.matrixWorld.clone();
+      const rawMat = node.material as T.Material | T.Material[];
+      const singleMat = Array.isArray(rawMat) ? rawMat[0] : rawMat;
+      if (singleMat) {
+        const limit = node.maxInstanceCount;
+        for (let i = 0; i < limit; i++) {
+          let active: boolean;
+          try {
+            active = includeHidden || node.getVisibleAt(i);
+          } catch {
+            continue;
+          }
+          if (!active) continue;
+          const geoId = node.getGeometryIdAt(i);
+          const range = node.getGeometryRangeAt(geoId);
+          if (!range || range.count < 3) continue;
+          node.getMatrixAt(i, instanceMat);
+          let instCol: T.Color | undefined;
+          try {
+            node.getColorAt(i, instanceColor);
+            instCol = instanceColor.clone();
+          } catch {
+            instCol = undefined;
+          }
+          pushSlice(node.geometry, singleMat, range.start, range.count, baseMat.clone().multiply(instanceMat), instCol);
+        }
+        inputMeshes++;
+      }
+    } else if (node instanceof T.Mesh) {
       const geo = node.geometry as T.BufferGeometry | undefined;
-      const pos = geo?.getAttribute('position') as T.BufferAttribute | undefined;
-      if (geo && pos && pos.count >= 3) {
-        const rawMat: unknown = node.material;
-        const firstMat: unknown = Array.isArray(rawMat) ? rawMat[0] : rawMat;
-        if (firstMat instanceof T.Material) {
-          const props = readMaterialProps(firstMat);
-          const bucket = classifyBucket(props, collapseAllToOpaque);
-          const idx = geo.getIndex();
-          const tris = Math.floor((idx ? idx.count : pos.count) / 3);
+      if (geo) {
+        const slices = collectMaterialSlices(geo, node.material);
+        if (slices.length) {
           const baseMat = rootRelative ? new T.Matrix4().multiplyMatrices(invRoot, node.matrixWorld) : node.matrixWorld.clone();
-
-          const pushOne = (mat4: T.Matrix4, colorOverride?: T.Color): void => {
-            const part: PendingPart = {
-              geo,
-              matrix: mat4,
-              flip: mat4.determinant() < 0,
-              color: colorOverride ? props.color.clone().multiply(colorOverride) : props.color,
-              emissive: props.emissive,
-              emissiveIntensity: props.emissiveIntensity,
-              roughness: props.roughness,
-              metalness: props.metalness,
-              opacity: props.opacity,
-              transparent: props.transparent,
-              bucket,
-            };
-            if (bucket === 'opaque') {
-              opaqueParts.push(part);
-              roughSum += props.roughness * tris;
-              metalSum += props.metalness * tris;
-              opaqueTris += tris;
-            } else if (bucket === 'emissive') {
-              emissiveParts.push(part);
-              if (props.emissiveIntensity > emissiveIntensityMax) {
-                emissiveIntensityMax = props.emissiveIntensity;
-                emissiveColor.copy(props.emissive);
-              }
-            } else {
-              transparentParts.push(part);
-              transOpacitySum += props.opacity;
-              transCount++;
-            }
-            inputTriangles += tris;
-          };
-
-          if (node instanceof T.InstancedMesh) {
+          const skinned = isSkinnedMeshNode(node) ? node : undefined;
+          if (isInstancedMeshNode(node)) {
             const count = Math.min(node.count, node.instanceMatrix.count);
             for (let i = 0; i < count; i++) {
               node.getMatrixAt(i, instanceMat);
@@ -266,21 +366,20 @@ export function bakeObjectToUnifiedGeometry(
                 node.getColorAt(i, instanceColor);
                 instCol = instanceColor.clone();
               }
-              pushOne(combined, instCol);
+              for (const s of slices) pushSlice(geo, s.mat, s.start, s.count, combined, instCol);
             }
-            inputMeshes++;
           } else {
-            pushOne(baseMat);
-            inputMeshes++;
+            for (const s of slices) pushSlice(geo, s.mat, s.start, s.count, baseMat, undefined, skinned);
           }
+          inputMeshes++;
         }
       }
     }
 
-    for (const child of node.children) visit(child, visible);
+    for (const child of node.children) visit(child, visible, false);
   };
 
-  visit(root, true);
+  visit(root, true, true);
 
   return {
     opaque: mergePendingParts(opaqueParts),
@@ -294,127 +393,4 @@ export function bakeObjectToUnifiedGeometry(
     inputMeshes,
     inputTriangles,
   };
-}
-
-/**
- * Normalize any BufferGeometry into an indexed geometry with exactly `position`, `normal`,
- * and RGB `color` attributes so diverse geometries can share a single `THREE.BatchedMesh`.
- */
-export function ensureIndexedNormalizedGeometry(
-  source: T.BufferGeometry,
-  fallbackColor: T.ColorRepresentation = 0xffffff,
-): T.BufferGeometry {
-  const pos = source.getAttribute('position') as T.BufferAttribute | undefined;
-  const out = new T.BufferGeometry();
-  if (!pos || pos.count < 3) {
-    out.setAttribute('position', new T.BufferAttribute(new Float32Array(0), 3));
-    out.setAttribute('normal', new T.BufferAttribute(new Float32Array(0), 3));
-    out.setAttribute('color', new T.BufferAttribute(new Float32Array(0), 3));
-    out.setIndex(new T.BufferAttribute(new Uint16Array(0), 1));
-    out.boundingBox = new T.Box3(new T.Vector3(), new T.Vector3());
-    out.boundingSphere = new T.Sphere(new T.Vector3(), 0);
-    return out;
-  }
-
-  const count = pos.count;
-  const posOut = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    posOut[i * 3] = pos.getX(i);
-    posOut[i * 3 + 1] = pos.getY(i);
-    posOut[i * 3 + 2] = pos.getZ(i);
-  }
-  out.setAttribute('position', new T.BufferAttribute(posOut, 3));
-
-  const srcIdx = source.getIndex();
-  if (srcIdx) {
-    const idxOut = count > 65535 ? new Uint32Array(srcIdx.count) : new Uint16Array(srcIdx.count);
-    for (let i = 0; i < srcIdx.count; i++) idxOut[i] = srcIdx.getX(i);
-    out.setIndex(new T.BufferAttribute(idxOut, 1));
-  } else {
-    const triIndices = Math.floor(count / 3) * 3;
-    const idxOut = count > 65535 ? new Uint32Array(triIndices) : new Uint16Array(triIndices);
-    for (let i = 0; i < triIndices; i++) idxOut[i] = i;
-    out.setIndex(new T.BufferAttribute(idxOut, 1));
-  }
-
-  const srcNorm = source.getAttribute('normal') as T.BufferAttribute | undefined;
-  if (srcNorm && srcNorm.count === count && srcNorm.itemSize >= 3) {
-    const normOut = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      normOut[i * 3] = srcNorm.getX(i);
-      normOut[i * 3 + 1] = srcNorm.getY(i);
-      normOut[i * 3 + 2] = srcNorm.getZ(i);
-    }
-    out.setAttribute('normal', new T.BufferAttribute(normOut, 3));
-  } else {
-    out.computeVertexNormals();
-  }
-
-  const srcCol = source.getAttribute('color') as T.BufferAttribute | undefined;
-  const colOut = new Float32Array(count * 3);
-  if (srcCol && srcCol.count === count && srcCol.itemSize >= 3) {
-    for (let i = 0; i < count; i++) {
-      colOut[i * 3] = srcCol.getX(i);
-      colOut[i * 3 + 1] = srcCol.getY(i);
-      colOut[i * 3 + 2] = srcCol.getZ(i);
-    }
-  } else {
-    const c = new T.Color(fallbackColor);
-    for (let i = 0; i < count; i++) {
-      colOut[i * 3] = c.r;
-      colOut[i * 3 + 1] = c.g;
-      colOut[i * 3 + 2] = c.b;
-    }
-  }
-  out.setAttribute('color', new T.BufferAttribute(colOut, 3));
-  out.computeBoundingBox();
-  out.computeBoundingSphere();
-  return out;
-}
-
-/** Measure triangle, vertex, draw-call counts and root-local bounding box/sphere for an Object3D. */
-export function measureObjectGeometryStats(root: T.Object3D): ObjectGeometryStats {
-  root.updateWorldMatrix(true, true);
-  const invRoot = new T.Matrix4().copy(root.matrixWorld).invert();
-  const rel = new T.Matrix4();
-  const instMat = new T.Matrix4();
-  const box = new T.Box3();
-  const tempBox = new T.Box3();
-  let triangles = 0;
-  let vertices = 0;
-  let drawCalls = 0;
-
-  root.traverse(node => {
-    if (node.userData.studioOverlay || !(node instanceof T.Mesh)) return;
-    const geo = node.geometry as T.BufferGeometry | undefined;
-    const pos = geo?.getAttribute('position') as T.BufferAttribute | undefined;
-    if (!geo || !pos || pos.count < 3) return;
-    const idx = geo.getIndex();
-    const tris = Math.floor((idx ? idx.count : pos.count) / 3);
-    if (!geo.boundingBox) geo.computeBoundingBox();
-    const localBox = geo.boundingBox;
-    if (!localBox) return;
-    rel.multiplyMatrices(invRoot, node.matrixWorld);
-    drawCalls++;
-    if (node instanceof T.InstancedMesh) {
-      const count = Math.min(node.count, node.instanceMatrix.count);
-      triangles += tris * count;
-      vertices += pos.count * count;
-      for (let i = 0; i < count; i++) {
-        node.getMatrixAt(i, instMat);
-        tempBox.copy(localBox).applyMatrix4(rel.clone().multiply(instMat));
-        box.union(tempBox);
-      }
-    } else {
-      triangles += tris;
-      vertices += pos.count;
-      tempBox.copy(localBox).applyMatrix4(rel);
-      box.union(tempBox);
-    }
-  });
-
-  if (box.isEmpty()) box.set(new T.Vector3(), new T.Vector3());
-  const sphere = new T.Sphere();
-  box.getBoundingSphere(sphere);
-  return { triangles, vertices, drawCalls, boundingBox: box, boundingSphere: sphere };
 }

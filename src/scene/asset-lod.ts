@@ -1,8 +1,11 @@
 import * as T from 'three';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import type { AssetLodTierSpec } from '../capabilities/lod-schema';
 import { bakeObjectToUnifiedGeometry, measureObjectGeometryStats } from './geometry-normalize';
+import { isBatchedMeshNode, isInstancedMeshNode } from './geometry-stats';
 import { simplifyGeometry } from './simplify';
 import { distanceForProjectedError } from './sse';
+import { estimateSymmetricSurfaceError } from './surface-error';
 
 export interface LodRecipeSource {
   recipe: Record<string, unknown>;
@@ -52,7 +55,7 @@ export interface AssetLodBundle {
   shadowProxy: T.BufferGeometry | null;
   /** Wrap all generated tiers into a ready-to-add `THREE.LOD` with SSE-derived switching distances. */
   toThreeLod: (options?: ThreeLodOptions) => T.LOD;
-  /** Dispose all geometries and materials owned by the bundle tiers and shadow proxy. */
+  /** Dispose all geometries, materials, and instanced buffers owned by the bundle tiers and shadow proxy. */
   dispose: () => void;
 }
 
@@ -74,9 +77,66 @@ function findManifestHost(root: T.Object3D): { host: T.Object3D; manifest: Recor
   return null;
 }
 
+/** Deep-clone an arbitrary Three.js Object3D with isolated geometries, materials, skeletons, and clips so disposing never mutates caller resources. */
+function deepCloneOwned(source: T.Object3D): T.Group {
+  const cloned = cloneSkeleton(source);
+  const geoMap = new Map<T.BufferGeometry, T.BufferGeometry>();
+  const matMap = new Map<T.Material, T.Material>();
+
+  cloned.traverse(node => {
+    if (node instanceof T.Mesh) {
+      const rawGeo = node.geometry as T.BufferGeometry;
+      let gCopy = geoMap.get(rawGeo);
+      if (!gCopy) {
+        gCopy = rawGeo.clone();
+        geoMap.set(rawGeo, gCopy);
+      }
+      node.geometry = gCopy;
+      const rawMat = node.material as T.Material | T.Material[];
+      if (Array.isArray(rawMat)) {
+        node.material = rawMat.map(m => {
+          let mCopy = matMap.get(m);
+          if (!mCopy) {
+            mCopy = m.clone();
+            matMap.set(m, mCopy);
+          }
+          return mCopy;
+        });
+      } else {
+        let mCopy = matMap.get(rawMat);
+        if (!mCopy) {
+          mCopy = rawMat.clone();
+          matMap.set(rawMat, mCopy);
+        }
+        node.material = mCopy;
+      }
+    }
+  });
+
+  const wrapper = new T.Group();
+  wrapper.name = cloned.name;
+  wrapper.userData = { ...cloned.userData };
+  wrapper.animations = source.animations.map(c => c.clone());
+  if (cloned.type === 'Group') {
+    wrapper.position.copy(cloned.position);
+    wrapper.quaternion.copy(cloned.quaternion);
+    wrapper.scale.copy(cloned.scale);
+    while (cloned.children.length) {
+      const child = cloned.children[0];
+      if (child) wrapper.add(child);
+    }
+  } else {
+    wrapper.add(cloned);
+  }
+  return wrapper;
+}
+
 function disposeSubtree(root: T.Object3D): void {
   const disposables = new Set<{ dispose(): void }>();
   root.traverse(node => {
+    if (isInstancedMeshNode(node) || isBatchedMeshNode(node)) {
+      disposables.add(node);
+    }
     if (node instanceof T.Mesh) {
       const geo: unknown = node.geometry;
       if (geo instanceof T.BufferGeometry) disposables.add(geo);
@@ -100,6 +160,7 @@ function buildBucketedTierGroup(
 ): { group: T.Group; errorMeters: number } {
   const baked = bakeObjectToUnifiedGeometry(source, {
     rootRelative: true,
+    ignoreRootVisibility: true,
     collapseAllToOpaque,
   });
   const group = new T.Group();
@@ -146,13 +207,7 @@ function buildBucketedTierGroup(
     emitBucket(baked.opaque, `${label}_Opaque`, mat, minTriangles);
   }
   if (baked.emissive) {
-    const mat = new T.MeshStandardMaterial({
-      vertexColors: true,
-      emissive: baked.emissiveColor.clone(),
-      emissiveIntensity: baked.emissiveIntensity,
-      roughness: 0.45,
-      metalness: 0.05,
-    });
+    const mat = new T.MeshBasicMaterial({ vertexColors: true });
     emitBucket(baked.emissive, `${label}_Emissive`, mat, Math.min(8, minTriangles));
   }
   if (baked.transparent) {
@@ -238,10 +293,8 @@ export function buildAssetLodBundle(
       lod1Error = simplifyObjectStaticMeshesInPlace(lod1Group, shrink, minTriangles);
     }
   } else {
-    lod0Group = new T.Group();
+    lod0Group = deepCloneOwned(source);
     lod0Group.name = 'LOD0';
-    const cloned0 = source.clone(true);
-    lod0Group.add(cloned0);
     if (optimizeObject) optimizeObject(lod0Group);
 
     const built1 = buildBucketedTierGroup(lod0Group, 'LOD1', lod1Ratio, minTriangles, false, false);
@@ -253,7 +306,6 @@ export function buildAssetLodBundle(
   const stats1 = measureObjectGeometryStats(lod1Group);
   const radius = Math.max(1e-4, stats0.boundingSphere.radius);
 
-  // Build LOD2 from LOD0 (or LOD1 if already strictly smaller) as a single flat-shaded vertex-colored proxy.
   const lod2Source = stats1.triangles > 0 && stats1.triangles < stats0.triangles ? lod1Group : lod0Group;
   const lod2SourceTris = lod2Source === lod1Group ? stats1.triangles : stats0.triangles;
   const effectiveLod2Ratio = lod2SourceTris > 0
@@ -263,9 +315,17 @@ export function buildAssetLodBundle(
   const lod2Group = built2.group;
   const stats2 = measureObjectGeometryStats(lod2Group);
 
-  // Ensure strictly monotonic, physically conservative surface error across tiers for reliable SSE switching.
-  const err1 = Math.max(lod1Error, radius * 0.012);
-  const err2 = Math.max(built2.errorMeters, err1 * 2.2, radius * 0.045);
+  // Measure real symmetric Hausdorff surface deviation between LOD0 and LOD1/LOD2 (catches omitted semantic parts).
+  const baked0 = bakeObjectToUnifiedGeometry(lod0Group, { rootRelative: true, ignoreRootVisibility: true, collapseAllToOpaque: true });
+  const baked1 = bakeObjectToUnifiedGeometry(lod1Group, { rootRelative: true, ignoreRootVisibility: true, collapseAllToOpaque: true });
+  const baked2 = bakeObjectToUnifiedGeometry(lod2Group, { rootRelative: true, ignoreRootVisibility: true, collapseAllToOpaque: true });
+  const surfErr1 = estimateSymmetricSurfaceError(baked0.opaque, baked1.opaque, 96);
+  const surfErr2 = estimateSymmetricSurfaceError(baked0.opaque, baked2.opaque, 96);
+  baked0.opaque?.dispose();
+  baked1.opaque?.dispose();
+
+  const err1 = Math.max(lod1Error, surfErr1, radius * 0.012);
+  const err2 = Math.max(built2.errorMeters, surfErr2, err1 * 1.5, radius * 0.045);
 
   const spec0: AssetLodTierSpec = {
     level: 0,
@@ -305,26 +365,24 @@ export function buildAssetLodBundle(
     { level: 2, label: 'lod2', object: lod2Group, spec: spec2 },
   ];
 
-  // Build coarse shadow proxy geometry from LOD2 (already single-bucket opaque).
   let shadowProxy: T.BufferGeometry | null = null;
-  if (includeShadowProxy) {
-    const shadowBaked = bakeObjectToUnifiedGeometry(lod2Group, { rootRelative: true, collapseAllToOpaque: true });
-    if (shadowBaked.opaque) {
-      const idx = shadowBaked.opaque.getIndex();
-      const pos = shadowBaked.opaque.getAttribute('position') as T.BufferAttribute | undefined;
-      const tris = Math.floor((idx ? idx.count : (pos?.count ?? 0)) / 3);
-      if (tris > shadowMaxTriangles) {
-        const res = simplifyGeometry(shadowBaked.opaque, {
-          targetTriangles: shadowMaxTriangles,
-          minTriangles: Math.min(minTriangles, shadowMaxTriangles),
-          flatShading: true,
-        });
-        shadowBaked.opaque.dispose();
-        shadowProxy = res.geometry;
-      } else {
-        shadowProxy = shadowBaked.opaque;
-      }
+  if (includeShadowProxy && baked2.opaque) {
+    const idx = baked2.opaque.getIndex();
+    const pos = baked2.opaque.getAttribute('position') as T.BufferAttribute | undefined;
+    const tris = Math.floor((idx ? idx.count : (pos?.count ?? 0)) / 3);
+    if (tris > shadowMaxTriangles) {
+      const res = simplifyGeometry(baked2.opaque, {
+        targetTriangles: shadowMaxTriangles,
+        minTriangles: Math.min(minTriangles, shadowMaxTriangles),
+        flatShading: true,
+      });
+      baked2.opaque.dispose();
+      shadowProxy = res.geometry;
+    } else {
+      shadowProxy = baked2.opaque;
     }
+  } else {
+    baked2.opaque?.dispose();
   }
 
   if (writeManifest) {
@@ -334,6 +392,7 @@ export function buildAssetLodBundle(
     }
   }
 
+  let lodBuildCount = 0;
   const toThreeLod = (lodOpts: ThreeLodOptions = {}): T.LOD => {
     const viewportHeightPx = lodOpts.viewportHeightPx ?? 1080;
     const fovDeg = lodOpts.fovDeg ?? 45;
@@ -343,10 +402,16 @@ export function buildAssetLodBundle(
     const found = findManifestHost(lod0Group);
     const baseName = typeof found?.manifest.name === 'string' && found.manifest.name ? found.manifest.name : 'Asset';
     lod.name = `${baseName}_LOD`;
-    lod.addLevel(lod0Group, 0);
-    lod.addLevel(lod1Group, distanceForProjectedError(spec1.errorMeters, maxErrorPx, refProjScale));
-    lod.addLevel(lod2Group, distanceForProjectedError(spec2.errorMeters, maxErrorPx, refProjScale));
-    if (found) lod.userData.formFoundry = structuredClone({ ...found.manifest, lods: specs });
+    // Avoid stealing children if toThreeLod() is invoked more than once on the same bundle.
+    const reuseDirect = lodBuildCount === 0 && !lod0Group.parent && !lod1Group.parent && !lod2Group.parent;
+    lodBuildCount++;
+    const g0 = reuseDirect ? lod0Group : cloneSkeleton(lod0Group);
+    const g1 = reuseDirect ? lod1Group : cloneSkeleton(lod1Group);
+    const g2 = reuseDirect ? lod2Group : cloneSkeleton(lod2Group);
+    lod.addLevel(g0, 0);
+    lod.addLevel(g1, distanceForProjectedError(spec1.errorMeters, maxErrorPx, refProjScale));
+    lod.addLevel(g2, distanceForProjectedError(spec2.errorMeters, maxErrorPx, refProjScale));
+    if (writeManifest && found) lod.userData.formFoundry = structuredClone({ ...found.manifest, lods: specs });
     return lod;
   };
 

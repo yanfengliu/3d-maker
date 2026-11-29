@@ -3,7 +3,7 @@ import * as T from 'three';
 export interface LodSelectionTier {
   /** Geometric error in meters relative to LOD0 (`0` for LOD0). */
   errorMeters: number;
-  /** Optional minimum projected screen diameter in pixels to consider this tier. */
+  /** Optional minimum projected screen diameter in pixels required to display this tier. */
   minScreenPx?: number;
 }
 
@@ -18,27 +18,32 @@ export interface SelectLodOptions {
 
 /**
  * Precompute the camera's vertical projection scale (`pixels per radian-equivalent` for perspective,
- * or `pixels per meter` for orthographic) once per frame so per-object SSE evaluation needs zero allocations.
+ * or `pixels per meter` for orthographic) once per frame, accounting for `zoom` and sub-viewport `camera.view`.
  */
 export function computeProjectionScale(camera: T.Camera, viewportHeightPx: number): number {
   const height = Math.max(1, Number.isFinite(viewportHeightPx) ? viewportHeightPx : 1);
   if (camera instanceof T.PerspectiveCamera) {
     const fovRad = T.MathUtils.degToRad(Math.max(1, Math.min(179, camera.fov)));
     const zoom = Math.max(1e-4, camera.zoom || 1);
-    return (height * zoom) / (2 * Math.tan(fovRad * 0.5));
+    const viewScale = camera.view?.enabled && camera.view.height > 0
+      ? camera.view.fullHeight / camera.view.height
+      : 1;
+    return (height * zoom * viewScale) / (2 * Math.tan(fovRad * 0.5));
   }
   if (camera instanceof T.OrthographicCamera) {
     const span = Math.max(1e-4, Math.abs(camera.top - camera.bottom));
     const zoom = Math.max(1e-4, camera.zoom || 1);
-    return (height * zoom) / span;
+    const viewScale = camera.view?.enabled && camera.view.height > 0
+      ? camera.view.fullHeight / camera.view.height
+      : 1;
+    return (height * zoom * viewScale) / span;
   }
-  // Fallback for custom projection cameras: read element [5] = 1 / tan(fov / 2).
   const m11 = Math.abs(camera.projectionMatrix.elements[5]);
   return Math.max(1e-4, height * 0.5 * m11);
 }
 
 /**
- * Projected on-screen diameter in pixels of a bounding sphere of `radiusMeters` at `distanceMeters`.
+ * Projected on-screen diameter in pixels of a bounding sphere of `radiusMeters` at camera-space depth `distanceMeters`.
  * For orthographic cameras pass `isOrthographic = true` (distance-independent).
  */
 export function computeProjectedPixels(
@@ -71,7 +76,6 @@ export function computeProjectedErrorPx(
 
 /**
  * Compute the camera distance (in meters) at which a sphere of `radiusMeters` projects to `targetPx` pixels.
- * Useful for converting SSE pixel budgets into `THREE.LOD.addLevel(mesh, distance)` thresholds.
  */
 export function distanceForProjectedPixels(
   radiusMeters: number,
@@ -97,6 +101,7 @@ export function distanceForProjectedError(
 /**
  * Choose the coarsest acceptable LOD tier index (`0..tiers.length - 1`), or `-1` when small-feature culled.
  * Applies symmetric hysteresis around the currently active tier to eliminate frame-to-frame popping.
+ * `tier.minScreenPx`, when set, enforces a minimum projected diameter in pixels required to display that tier.
  */
 export function selectLodLevel(
   tiers: readonly LodSelectionTier[],
@@ -118,7 +123,8 @@ export function selectLodLevel(
     if (screenPx < cullThreshold) return -1;
   }
 
-  // Evaluate from coarsest to finest: pick coarsest tier whose projected error fits within budget.
+  // Evaluate from coarsest to finest: pick coarsest tier whose projected error fits within budget
+  // AND whose optional `minScreenPx` floor is satisfied (`screenPx >= minScreenPx`).
   let chosen = 0;
   for (let i = tiers.length - 1; i >= 1; i--) {
     const tier = tiers[i];
@@ -133,10 +139,10 @@ export function selectLodLevel(
 
     let fitsMinPx = true;
     if (tier.minScreenPx !== undefined && tier.minScreenPx > 0) {
-      const pxCutoff = currentLevel >= 0 && i > currentLevel
+      const pxCutoff = currentLevel === i
         ? tier.minScreenPx * (1 - hysteresis)
         : tier.minScreenPx * (1 + hysteresis);
-      fitsMinPx = screenPx <= pxCutoff;
+      fitsMinPx = screenPx >= pxCutoff;
     }
 
     if (fitsError && fitsMinPx) {
@@ -149,7 +155,6 @@ export function selectLodLevel(
 
 /**
  * Decide whether an object is large enough on screen to justify shadow-map rasterization.
- * Distant tiny props cast sub-texel shadows that burn vertex/raster bandwidth and shimmer.
  */
 export function shouldCastShadow(
   radiusMeters: number,

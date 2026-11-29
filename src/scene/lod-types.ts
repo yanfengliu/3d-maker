@@ -1,4 +1,4 @@
-import type * as T from 'three';
+import * as T from 'three';
 import type { SceneBatchManager } from './batch-manager';
 import type { LodSelectionTier } from './sse';
 
@@ -73,6 +73,40 @@ export interface SceneLodFrameStats {
   totalCells: number;
 }
 
+export interface ManagedItem {
+  handle: number;
+  batchHandle: number;
+  localCx: number;
+  localCy: number;
+  localCz: number;
+  localRadius: number;
+  cx: number;
+  cy: number;
+  cz: number;
+  radius: number;
+  worldScale: number;
+  tiers: readonly (LodSelectionTier & { triangles?: number })[];
+  scaledTiers: readonly LodSelectionTier[];
+  zone: string | undefined;
+  shadowAllowed: boolean;
+  visible: boolean;
+  lodLevel: number;
+  castShadow: boolean;
+  projectedPx: number;
+  updateStride: number;
+  onStateChange?: (state: ManagedLodState) => void;
+}
+
+export function matrixMaxScale(m: T.Matrix4): number {
+  const e = m.elements;
+  return Math.max(
+    Math.hypot(e[0], e[1], e[2]),
+    Math.hypot(e[4], e[5], e[6]),
+    Math.hypot(e[8], e[9], e[10]),
+    1e-6,
+  );
+}
+
 export function buildScaledTiers(
   tiers: readonly (LodSelectionTier & { triangles?: number })[],
   worldScale: number,
@@ -82,4 +116,43 @@ export function buildScaledTiers(
     errorMeters: t.errorMeters * worldScale,
     ...(t.minScreenPx !== undefined ? { minScreenPx: t.minScreenPx } : {}),
   }));
+}
+
+export function extractCameraFrustum(
+  camera: T.Camera,
+  projScreen: T.Matrix4,
+  frustum: T.Frustum,
+  camPos: T.Vector3,
+  camForward: T.Vector3,
+): { isOrtho: boolean; nearDist: number } {
+  camera.updateWorldMatrix(true, false);
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  const pm = camera.projectionMatrix.elements;
+  const isReversedDepth = pm[10] >= 0 && pm[14] > 0;
+  frustum.setFromProjectionMatrix(
+    projScreen,
+    isReversedDepth ? T.WebGPUCoordinateSystem : T.WebGLCoordinateSystem,
+  );
+  camera.getWorldPosition(camPos);
+  camera.getWorldDirection(camForward);
+  const isOrtho = camera instanceof T.OrthographicCamera;
+  const nearDist = camera instanceof T.PerspectiveCamera ? Math.max(0.01, camera.near) : 0.01;
+  return { isOrtho, nearDist };
+}
+
+export function computeViewDepth(
+  item: ManagedItem,
+  camPos: T.Vector3,
+  camForward: T.Vector3,
+  nearDist: number,
+  isOrtho: boolean,
+): number {
+  const dx = item.cx - camPos.x;
+  const dy = item.cy - camPos.y;
+  const dz = item.cz - camPos.z;
+  const radial = Math.hypot(dx, dy, dz);
+  if (isOrtho) return Math.max(nearDist, radial);
+  const forward = dx * camForward.x + dy * camForward.y + dz * camForward.z;
+  return Math.max(nearDist, forward > nearDist ? forward : radial);
 }
