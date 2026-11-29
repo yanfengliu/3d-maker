@@ -1,5 +1,5 @@
 import { loadNodeCatalog } from '../src/data/publish.ts';
-import { searchCatalogEntries } from '../src/data/tags.ts';
+import { matchCatalogEntries, searchCatalogEntries } from '../src/data/tags.ts';
 import { buildCatalogTaxonomy } from '../src/data/taxonomy.ts';
 
 function parseArgs(argv) {
@@ -78,11 +78,12 @@ const searchable = catalog.map(entry => ({ ...entry, name: entry.recipe.name }))
 const result = searchCatalogEntries(searchable, query);
 
 if (listTaxonomyOnly) {
-  const taxonomy = buildCatalogTaxonomy(result.items);
+  const allMatched = matchCatalogEntries(searchable, query);
+  const taxonomy = buildCatalogTaxonomy(allMatched);
   if (json) {
-    console.log(JSON.stringify({ totalMatches: result.total, themes: taxonomy }, null, 2));
+    console.log(JSON.stringify({ totalMatches: allMatched.length, themes: taxonomy }, null, 2));
   } else {
-    console.log(`Taxonomy across ${result.total} matched models (${taxonomy.length} themes):`);
+    console.log(`Taxonomy across ${allMatched.length} matched models (${taxonomy.length} themes):`);
     for (const theme of taxonomy) {
       console.log(`  ${theme.label} (${theme.id}) — ${theme.count}`);
       for (const col of theme.collections) {
@@ -109,7 +110,8 @@ if (listTaxonomyOnly) {
           name: item.recipe.name,
           category: item.browseCategory,
           pack: item.pack,
-          ...(item.theme ? { theme: item.theme } : {}),
+          ...(item.theme ? { theme: item.theme, themeLabel: item.themeLabel } : {}),
+          ...(item.collection ? { collection: item.collection, collectionLabel: item.collectionLabel } : {}),
           tags: item.tags,
         })),
         topTags: result.facets.tags.slice(0, 20),

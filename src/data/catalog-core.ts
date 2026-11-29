@@ -7,7 +7,11 @@ import {
 } from '../models/variations-meta.ts';
 import type { BrowseCategory } from './browse.ts';
 import { deriveCatalogTags } from './tags.ts';
-import { resolveItemTaxonomy } from './taxonomy.ts';
+import {
+  collectTaxonomyLabels,
+  resolveItemTaxonomy,
+  type TaxonomyLabelLookup,
+} from './taxonomy.ts';
 
 export type TemplateId = string;
 
@@ -49,6 +53,7 @@ interface EntryOptions {
   readonly explicitTags?: readonly string[];
   readonly packTags?: readonly string[];
   readonly packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>;
+  readonly taxonomyLabels?: TaxonomyLabelLookup;
 }
 
 function starter(
@@ -72,7 +77,10 @@ function starter(
       ...(opts.collection ? { collection: opts.collection } : {}),
     },
     opts.packTaxonomy,
+    opts.taxonomyLabels,
   );
+  // Only feed explicitly declared theme/collection into tag derivation so pre-existing legacy
+  // models keep their original tags without synthetic fallback theme tags polluting tag facets.
   const tags = deriveCatalogTags({
     id,
     code,
@@ -80,8 +88,8 @@ function starter(
     description,
     browseCategory: opts.browseCategory,
     pack: opts.pack,
-    theme: resolved.theme,
-    collection: resolved.collection,
+    ...(opts.theme ? { theme: resolved.theme } : {}),
+    ...(opts.collection ? { collection: resolved.collection } : {}),
     ...(opts.explicitTags ? { explicitTags: opts.explicitTags } : {}),
     ...(opts.packTags ? { packTags: opts.packTags } : {}),
   });
@@ -114,6 +122,7 @@ export const coreStarterCatalog: readonly CatalogEntry[] = [
 function entryFromMeta(
   asset: ExpansionMetaItem,
   packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
+  taxonomyLabels?: TaxonomyLabelLookup,
 ): CatalogEntry {
   const hint = packTaxonomy?.get(asset.pack);
   const theme = asset.theme ?? hint?.themeId;
@@ -126,6 +135,7 @@ function entryFromMeta(
     ...(asset.tags ? { explicitTags: asset.tags } : {}),
     ...(hint?.tags ? { packTags: hint.tags } : {}),
     ...(packTaxonomy ? { packTaxonomy } : {}),
+    ...(taxonomyLabels ? { taxonomyLabels } : {}),
   });
 }
 
@@ -135,9 +145,10 @@ export function buildCatalogEntries(
   expansionMeta: readonly ExpansionMetaItem[],
   packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
 ): readonly CatalogEntry[] {
+  const taxonomyLabels = collectTaxonomyLabels(packTaxonomy);
   return [
     ...coreStarterCatalog,
-    ...extraMeta.map(asset => entryFromMeta(asset, packTaxonomy)),
-    ...expansionMeta.map(asset => entryFromMeta(asset, packTaxonomy)),
+    ...extraMeta.map(asset => entryFromMeta(asset, packTaxonomy, taxonomyLabels)),
+    ...expansionMeta.map(asset => entryFromMeta(asset, packTaxonomy, taxonomyLabels)),
   ];
 }

@@ -1,14 +1,21 @@
 import {
+  categories,
   localBrowseTags,
   localBrowseTaxonomy,
+  type BrowseCategory,
   type BrowseLocals,
   type BrowseQuery,
+  type BrowseSource,
 } from '../data/browse';
 import { listTaxonomy, type CatalogCollectionSummary, type CatalogThemeSummary } from '../data/recipe';
 import { normalizeTag } from '../data/tags';
+import { canonicalCollectionId, canonicalThemeId, collectionKey } from '../data/taxonomy';
 import { escapeHtml } from '../ui/dom';
 import { icon, type Icon } from '../ui/icons';
 import { formatSourceBadge } from './filter-state';
+
+const VALID_SOURCES = new Set<BrowseSource>(['all', 'original', 'polyfork', 'saved']);
+const VALID_CATEGORIES = new Set<BrowseCategory>(categories.map(c => c.id));
 
 const HIDDEN_DEFAULT_TAGS = new Set<string>([
   'prop', 'object', 'character', 'person', 'vehicle', 'building', 'animal', 'terrain', 'ultra', 'attachment', 'item',
@@ -17,7 +24,6 @@ const HIDDEN_DEFAULT_TAGS = new Set<string>([
 const THEME_ICONS: Readonly<Record<string, Icon>> = {
   airport: 'globe',
   hotel: 'building',
-  hospitality: 'building',
   'home-living': 'studio',
   'city-architecture': 'building',
   'vehicles-transit': 'vehicle',
@@ -29,34 +35,189 @@ const THEME_ICONS: Readonly<Record<string, Icon>> = {
   'music-leisure': 'film',
 };
 
+export interface BrowseFilterPatch {
+  source?: BrowseSource;
+  theme?: string;
+  collection?: string;
+  category?: BrowseCategory | 'all';
+  query?: string;
+  tags?: readonly string[];
+}
+
+export interface ActiveBrowseFilter {
+  source: BrowseSource;
+  theme: string;
+  collection: string;
+  category: BrowseCategory | 'all';
+  query: string;
+  tags: string[];
+}
+
+export interface TaxonomyLookup {
+  readonly themes: readonly CatalogThemeSummary[];
+  readonly themeById: ReadonlyMap<string, CatalogThemeSummary>;
+  readonly collectionsById: ReadonlyMap<string, readonly CatalogCollectionSummary[]>;
+  readonly collectionByCompositeKey: ReadonlyMap<string, CatalogCollectionSummary>;
+}
+
+/** Build theme and composite `(theme, collection)` lookup indices for validation and display. */
+export function createTaxonomyLookup(themes: readonly CatalogThemeSummary[]): TaxonomyLookup {
+  const themeById = new Map<string, CatalogThemeSummary>();
+  const byColId = new Map<string, CatalogCollectionSummary[]>();
+  const byComposite = new Map<string, CatalogCollectionSummary>();
+  for (const theme of themes) {
+    themeById.set(theme.id, theme);
+    for (const col of theme.collections) {
+      byComposite.set(collectionKey(theme.id, col.id), col);
+      const list = byColId.get(col.id);
+      if (list) list.push(col);
+      else byColId.set(col.id, [col]);
+    }
+  }
+  return {
+    themes,
+    themeById,
+    collectionsById: byColId,
+    collectionByCompositeKey: byComposite,
+  };
+}
+
 export const allThemes: readonly CatalogThemeSummary[] = listTaxonomy();
+export const defaultTaxonomyLookup: TaxonomyLookup = createTaxonomyLookup(allThemes);
 
-export const themeById: ReadonlyMap<string, CatalogThemeSummary> = new Map(
-  allThemes.map(theme => [theme.id, theme]),
-);
-
-export const collectionById: ReadonlyMap<string, CatalogCollectionSummary> = new Map(
-  allThemes.flatMap(theme => theme.collections.map(col => [col.id, col] as const)),
-);
+export function resolveCollectionSummary(
+  collectionId?: string,
+  themeId?: string,
+  lookup: TaxonomyLookup = defaultTaxonomyLookup,
+): CatalogCollectionSummary | undefined {
+  if (!collectionId || collectionId === 'all') return undefined;
+  const col = canonicalCollectionId(collectionId);
+  if (themeId && themeId !== 'all') {
+    return lookup.collectionByCompositeKey.get(collectionKey(themeId, col));
+  }
+  return lookup.collectionsById.get(col)?.[0];
+}
 
 export function themeIcon(id: string): Icon {
-  return THEME_ICONS[id] ?? 'tag';
+  return THEME_ICONS[canonicalThemeId(id)] ?? 'tag';
 }
 
-export function themeLabelOf(id?: string): string {
+export function themeLabelOf(id?: string, lookup: TaxonomyLookup = defaultTaxonomyLookup): string {
   if (!id || id === 'all') return 'All themes';
-  return themeById.get(id)?.label ?? id;
+  return lookup.themeById.get(canonicalThemeId(id))?.label ?? id;
 }
 
-export function collectionLabelOf(id?: string): string {
+export function collectionLabelOf(
+  id?: string,
+  themeId?: string,
+  lookup: TaxonomyLookup = defaultTaxonomyLookup,
+): string {
   if (!id || id === 'all') return 'All collections';
-  return collectionById.get(id)?.label ?? id;
+  return resolveCollectionSummary(id, themeId, lookup)?.label ?? id;
+}
+
+/**
+ * Validate and compute the next browse filter state atomically.
+ * Throws before mutating anything if any field or `(theme, collection)` pairing is invalid.
+ */
+export function resolveNextBrowseFilter(
+  current: ActiveBrowseFilter,
+  patch: BrowseFilterPatch,
+  lookup: TaxonomyLookup = defaultTaxonomyLookup,
+): ActiveBrowseFilter {
+  let nextSource: BrowseSource = current.source;
+  if (patch.source !== undefined) {
+    if (!VALID_SOURCES.has(patch.source)) throw new Error(`Unknown source filter "${patch.source}".`);
+    nextSource = patch.source;
+  }
+
+  let nextTheme = current.theme;
+  if (patch.theme !== undefined) {
+    if (patch.theme === 'all') {
+      nextTheme = 'all';
+    } else {
+      const normalized = canonicalThemeId(patch.theme);
+      if (!normalized || !lookup.themeById.has(normalized)) {
+        throw new Error(`Unknown theme filter "${patch.theme}".`);
+      }
+      nextTheme = normalized;
+    }
+  }
+
+  let nextCollection = current.collection;
+  if (patch.collection !== undefined) {
+    if (patch.collection === 'all') {
+      nextCollection = 'all';
+    } else {
+      const normalized = canonicalCollectionId(patch.collection);
+      const matches = normalized ? lookup.collectionsById.get(normalized) : undefined;
+      if (!matches?.length) {
+        throw new Error(`Unknown collection filter "${patch.collection}".`);
+      }
+      if (nextTheme !== 'all') {
+        if (!lookup.collectionByCompositeKey.has(collectionKey(nextTheme, normalized))) {
+          if (patch.theme !== undefined) {
+            throw new Error(`Collection "${patch.collection}" does not belong to theme "${nextTheme}".`);
+          }
+          if (matches.length === 1 && matches[0]) {
+            nextTheme = matches[0].theme;
+          } else {
+            throw new Error(`Collection "${patch.collection}" belongs to multiple themes; specify a theme.`);
+          }
+        }
+      }
+      nextCollection = normalized;
+    }
+  } else if (patch.theme !== undefined && nextTheme !== current.theme) {
+    nextCollection = 'all';
+  }
+
+  // Keep PolyFork source and local-only taxonomy filters harmonized unless both are explicitly supplied.
+  if (patch.source === 'polyfork' && patch.theme === undefined && patch.collection === undefined) {
+    nextTheme = 'all';
+    nextCollection = 'all';
+  } else if (
+    patch.source === undefined
+    && nextSource === 'polyfork'
+    && ((patch.theme !== undefined && nextTheme !== 'all')
+      || (patch.collection !== undefined && nextCollection !== 'all'))
+  ) {
+    nextSource = 'all';
+  }
+
+  let nextCategory: BrowseCategory | 'all' = current.category;
+  if (patch.category !== undefined) {
+    if (patch.category !== 'all' && !VALID_CATEGORIES.has(patch.category)) {
+      throw new Error(`Unknown category filter "${patch.category}".`);
+    }
+    nextCategory = patch.category;
+  }
+
+  const nextQuery = patch.query !== undefined ? patch.query : current.query;
+  let nextTags = [...current.tags];
+  if (patch.tags !== undefined) {
+    const unique = new Set<string>();
+    for (const raw of patch.tags) {
+      const clean = normalizeTag(raw);
+      if (clean) unique.add(clean);
+    }
+    nextTags = [...unique];
+  }
+
+  return {
+    source: nextSource,
+    theme: nextTheme,
+    collection: nextCollection,
+    category: nextCategory,
+    query: nextQuery,
+    tags: nextTags,
+  };
 }
 
 /** Build static sidebar THEME FILTER buttons (`All themes` + every discovered theme). */
-export function themesMarkup(): string {
+export function themesMarkup(themes: readonly CatalogThemeSummary[] = allThemes): string {
   const allBtn = `<button type="button" data-theme-filter="all"><span class="filter-switch" aria-hidden="true"></span>${icon('layers', 14)}<span class="filter-label">All themes</span></button>`;
-  const rows = allThemes.map(theme => {
+  const rows = themes.map(theme => {
     const safeId = escapeHtml(theme.id);
     const safeLabel = escapeHtml(theme.label);
     return `<button type="button" data-theme-filter="${safeId}" title="${safeLabel}"><span class="filter-switch" aria-hidden="true"></span>${icon(themeIcon(theme.id), 14)}<span class="filter-label">${safeLabel}</span><small>${String(theme.count)}</small></button>`;
@@ -64,31 +225,47 @@ export function themesMarkup(): string {
   return allBtn + rows.join('');
 }
 
-/** Update live matching/total counts on every sidebar theme button. */
+/** Update live matching/total counts on every sidebar theme button using the same eligible source population as the grid. */
 export function updateThemeCounts(
   container: HTMLElement,
   filters: BrowseQuery,
   locals: BrowseLocals,
 ): void {
+  const activeTheme = filters.theme ?? 'all';
+  if (filters.source === 'polyfork') {
+    for (const button of container.querySelectorAll<HTMLButtonElement>('button[data-theme-filter]')) {
+      const id = button.dataset.themeFilter ?? 'all';
+      button.setAttribute('aria-pressed', String(id === activeTheme));
+      if (id === 'all') continue;
+      const badge = button.querySelector('small');
+      if (badge) badge.textContent = '0';
+    }
+    return;
+  }
+
+  const hasSavedRecipes = locals.recipes.length > 0;
+  const totals =
+    filters.source === 'original' || (filters.source === 'all' && !hasSavedRecipes)
+      ? allThemes
+      : localBrowseTaxonomy(
+          { source: filters.source, theme: 'all', collection: 'all', category: 'all', query: '', tags: [], page: 1 },
+          locals,
+        );
   const narrowed =
-    filters.source === 'saved'
-    || filters.category !== 'all'
+    filters.category !== 'all'
     || filters.query.trim() !== ''
     || (filters.tags?.length ?? 0) > 0;
-  const scope: BrowseQuery = {
-    ...filters,
-    source: filters.source === 'polyfork' ? 'original' : filters.source,
-    theme: 'all',
-    collection: 'all',
-    page: 1,
-  };
-  const live = narrowed ? localBrowseTaxonomy(scope, locals) : allThemes;
+  const live = narrowed
+    ? localBrowseTaxonomy({ ...filters, theme: 'all', collection: 'all', page: 1 }, locals)
+    : totals;
+  const totalCounts = new Map(totals.map(row => [row.id, row.count]));
   const liveCounts = new Map(live.map(row => [row.id, row.count]));
+
   for (const button of container.querySelectorAll<HTMLButtonElement>('button[data-theme-filter]')) {
     const id = button.dataset.themeFilter ?? 'all';
-    button.setAttribute('aria-pressed', String(id === (filters.theme ?? 'all')));
+    button.setAttribute('aria-pressed', String(id === activeTheme));
     if (id === 'all') continue;
-    const total = themeById.get(id)?.count ?? 0;
+    const total = totalCounts.get(id) ?? 0;
     const match = liveCounts.get(id) ?? 0;
     const badge = button.querySelector('small');
     if (badge) badge.textContent = formatSourceBadge(match, total, narrowed);
@@ -100,7 +277,14 @@ export function renderCollectionBar(
   container: HTMLElement,
   filters: BrowseQuery,
   locals: BrowseLocals,
+  lookup: TaxonomyLookup = defaultTaxonomyLookup,
 ): void {
+  if (filters.source === 'polyfork') {
+    container.hidden = true;
+    container.innerHTML = '';
+    return;
+  }
+
   const activeTheme = filters.theme ?? 'all';
   const activeCollection = filters.collection ?? 'all';
   const showByTheme = activeTheme !== 'all' || activeCollection !== 'all';
@@ -111,19 +295,42 @@ export function renderCollectionBar(
     return;
   }
 
-  const scope: BrowseQuery = {
-    ...filters,
-    source: filters.source === 'polyfork' ? 'original' : filters.source,
-    collection: 'all',
-    page: 1,
-  };
+  const scope: BrowseQuery = { ...filters, collection: 'all', page: 1 };
   const themes = localBrowseTaxonomy(scope, locals);
-  const cols = themes.flatMap(theme => theme.collections);
+  let cols: CatalogCollectionSummary[] = themes.flatMap(theme => theme.collections);
+
+  // When a collection is chosen without a theme, scope pills to its owning theme (if unique) or cap to 16.
+  if (activeTheme === 'all' && activeCollection !== 'all') {
+    const owning = lookup.collectionsById.get(canonicalCollectionId(activeCollection));
+    if (owning?.length === 1 && owning[0]) {
+      const owningTheme = owning[0].theme;
+      cols = cols.filter(col => col.theme === owningTheme);
+    } else if (cols.length > 16) {
+      const activeCols = cols.filter(col => col.id === activeCollection);
+      const rest = cols.filter(col => col.id !== activeCollection).slice(0, Math.max(0, 16 - activeCols.length));
+      cols = [...activeCols, ...rest];
+    }
+  }
+
   if (!showByTheme && (cols.length < 2 || cols.length > 16)) {
     container.hidden = true;
     container.innerHTML = '';
     return;
   }
+
+  // Keep an active collection visible with count 0 if another filter (e.g., category) narrowed it to zero.
+  if (activeCollection !== 'all') {
+    const alreadyShown = cols.some(
+      col => col.id === activeCollection && (activeTheme === 'all' || col.theme === activeTheme),
+    );
+    if (!alreadyShown) {
+      const fallback = resolveCollectionSummary(activeCollection, activeTheme, lookup);
+      if (fallback) {
+        cols = [{ ...fallback, count: 0 }, ...cols];
+      }
+    }
+  }
+
   if (cols.length === 0) {
     container.hidden = true;
     container.innerHTML = '';
@@ -131,13 +338,16 @@ export function renderCollectionBar(
   }
 
   const totalMatches = cols.reduce((sum, col) => sum + col.count, 0);
-  const allLabel = activeTheme !== 'all' ? `All ${themeLabelOf(activeTheme)}` : 'All collections';
+  const allLabel = activeTheme !== 'all' ? `All ${themeLabelOf(activeTheme, lookup)}` : 'All collections';
   const allBtn = `<button type="button" class="collection-pill" data-collection-filter="all" aria-pressed="${String(activeCollection === 'all')}"><span>${escapeHtml(allLabel)}</span><small>${String(totalMatches)}</small></button>`;
   const colBtns = cols.map(col => {
     const safeId = escapeHtml(col.id);
+    const safeTheme = escapeHtml(col.theme);
     const safeLabel = escapeHtml(col.label);
-    const pressed = String(activeCollection === col.id);
-    return `<button type="button" class="collection-pill" data-collection-filter="${safeId}" aria-pressed="${pressed}"><span>${safeLabel}</span><small>${String(col.count)}</small></button>`;
+    const pressed = String(
+      activeCollection === col.id && (activeTheme === 'all' || activeTheme === col.theme),
+    );
+    return `<button type="button" class="collection-pill" data-collection-filter="${safeId}" data-collection-theme="${safeTheme}" aria-pressed="${pressed}"><span>${safeLabel}</span><small>${String(col.count)}</small></button>`;
   });
   container.hidden = false;
   container.innerHTML = allBtn + colBtns.join('');

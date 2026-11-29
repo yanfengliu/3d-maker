@@ -14,6 +14,7 @@ import {
 import { currentVariation } from './model-replacements.ts';
 import { buildCatalogEntries, type CatalogEntry, type Recipe, type TemplateId } from './catalog-core.ts';
 import {
+  matchCatalogEntries,
   searchCatalogEntries,
   type CatalogSearchQuery,
   type CatalogSearchResult,
@@ -78,7 +79,7 @@ export function listTags(query?: string | CatalogSearchQuery): readonly TagCount
 
 /** Return the ordered two-level Theme + Sub-collection taxonomy across the full catalog or a narrowed query. */
 export function listTaxonomy(query?: string | CatalogSearchQuery): readonly CatalogThemeSummary[] {
-  const entries = query ? searchCatalogEntries(searchableCatalog, query).items : catalog;
+  const entries = query ? matchCatalogEntries(searchableCatalog, query) : catalog;
   return buildCatalogTaxonomy(entries);
 }
 

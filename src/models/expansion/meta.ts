@@ -28,7 +28,10 @@ function extractTaxonomyHint(mod: Record<string, unknown>): PackTaxonomyHint | u
   const raw = mod.packTaxonomy;
   if (!raw || typeof raw !== 'object') return undefined;
   const hint = raw as Partial<PackTaxonomyHint>;
-  if (typeof hint.themeId === 'string' && typeof hint.collectionId === 'string' && typeof hint.collectionLabel === 'string') {
+  if (
+    typeof hint.themeId === 'string' && hint.themeId.trim().length > 0
+    && typeof hint.collectionId === 'string' && hint.collectionId.trim().length > 0
+  ) {
     return hint as PackTaxonomyHint;
   }
   return undefined;

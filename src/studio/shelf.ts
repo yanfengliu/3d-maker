@@ -12,8 +12,9 @@ import { icon, type Icon } from '../ui/icons';
 import { loadCharacterAnimations } from '../animation/lazy';
 import { buildActiveFilterChips, formatListingTitle, formatSourceBadge } from './filter-state';
 import {
-  collectionById, collectionLabelOf, renderCollectionBar, renderModelTags, renderTagPills,
-  themeById, themeLabelOf, themesMarkup, updateThemeCounts,
+  collectionLabelOf, defaultTaxonomyLookup, renderCollectionBar, renderModelTags, renderTagPills,
+  resolveNextBrowseFilter, themeLabelOf, themesMarkup, updateThemeCounts,
+  type ActiveBrowseFilter, type BrowseFilterPatch,
 } from './shelf-taxonomy';
 import { ensureStudioTemplateLoaded, needsExpansionLoad } from '../models/studio-build';
 import { thumbnail } from './thumbnails';
@@ -55,23 +56,7 @@ interface Actions {
   activeKey: () => string | null;
 }
 
-export interface BrowseFilterPatch {
-  source?: BrowseSource;
-  theme?: string;
-  collection?: string;
-  category?: BrowseCategory | 'all';
-  query?: string;
-  tags?: readonly string[];
-}
-
-export interface ActiveBrowseFilter {
-  source: BrowseSource;
-  theme: string;
-  collection: string;
-  category: BrowseCategory | 'all';
-  query: string;
-  tags: string[];
-}
+export type { ActiveBrowseFilter, BrowseFilterPatch };
 
 export function setupShelf(actions: Actions) {
   const grid = el('assetGrid');
@@ -171,7 +156,7 @@ export function setupShelf(actions: Actions) {
     const container = el('activeFilters');
     const sourceLabel = sources.find(source => source.id === filters.source)?.label ?? 'All assets';
     const catLabel = filters.category === 'all' ? 'All categories' : categoryLabel(filters.category);
-    const chips = buildActiveFilterChips(filters, sourceLabel, catLabel, themeLabelOf(filters.theme), collectionLabelOf(filters.collection));
+    const chips = buildActiveFilterChips(filters, sourceLabel, catLabel, themeLabelOf(filters.theme), collectionLabelOf(filters.collection, filters.theme));
     container.hidden = chips.length === 0;
     if (!chips.length) {
       container.innerHTML = '';
@@ -198,7 +183,7 @@ export function setupShelf(actions: Actions) {
     }
     const sourceLabel = sources.find(source => source.id === filters.source)?.label ?? 'All assets';
     const catLabel = filters.category === 'all' ? 'All categories' : categoryLabel(filters.category);
-    el('listingTitle').textContent = formatListingTitle(filters, sourceLabel, catLabel, themeLabelOf(filters.theme), collectionLabelOf(filters.collection));
+    el('listingTitle').textContent = formatListingTitle(filters, sourceLabel, catLabel, themeLabelOf(filters.theme), collectionLabelOf(filters.collection, filters.theme));
     renderActiveFilters();
   }
   function counts(total:number, partial:boolean) {
@@ -348,46 +333,25 @@ export function setupShelf(actions: Actions) {
     reload(true);
   }
   function setBrowseFilter(patch: BrowseFilterPatch): ActiveBrowseFilter {
-    if (patch.source !== undefined) {
-      if (!sources.some(s => s.id === patch.source)) throw new Error(`Unknown source filter "${patch.source}".`);
-      filters.source = patch.source;
-    }
-    if (patch.theme !== undefined) {
-      if (patch.theme !== 'all' && !themeById.has(patch.theme)) throw new Error(`Unknown theme filter "${patch.theme}".`);
-      if (patch.theme !== filters.theme) filters.collection = 'all';
-      filters.theme = patch.theme;
-    }
-    if (patch.collection !== undefined) {
-      if (patch.collection !== 'all' && !collectionById.has(patch.collection)) throw new Error(`Unknown collection filter "${patch.collection}".`);
-      filters.collection = patch.collection;
-      const owning = collectionById.get(patch.collection)?.theme;
-      if (owning && filters.theme !== 'all' && filters.theme !== owning) filters.theme = owning;
-    }
-    if (patch.category !== undefined) {
-      if (patch.category !== 'all' && !categories.some(c => c.id === patch.category)) {
-        throw new Error(`Unknown category filter "${patch.category}".`);
-      }
-      if (patch.category === 'character') void loadCharacterAnimations();
-      filters.category = patch.category;
-    }
-    if (patch.query !== undefined) {
-      filters.query = patch.query;
-      query.value = filters.query;
-    }
-    if (patch.tags !== undefined) {
-      const unique = new Set<string>();
-      for (const raw of patch.tags) {
-        const clean = normalizeTag(raw);
-        if (clean) unique.add(clean);
-      }
-      filters.tags = [...unique];
-    }
+    const next = resolveNextBrowseFilter(
+      {
+        source: filters.source, theme: filters.theme, collection: filters.collection,
+        category: filters.category, query: filters.query, tags: filters.tags,
+      },
+      patch,
+      defaultTaxonomyLookup,
+    );
+    filters.source = next.source;
+    filters.theme = next.theme;
+    filters.collection = next.collection;
+    filters.category = next.category;
+    filters.query = next.query;
+    filters.tags = [...next.tags];
+    if (next.category === 'character') void loadCharacterAnimations();
+    query.value = filters.query;
     filters.page = 1;
     reload(true);
-    return {
-      source: filters.source, theme: filters.theme, collection: filters.collection,
-      category: filters.category, query: filters.query, tags: [...filters.tags],
-    };
+    return { ...next, tags: [...next.tags] };
   }
   function showModelTags(tags: readonly string[]) {
     renderModelTags(assetTagsBox, tags);
@@ -412,15 +376,22 @@ export function setupShelf(actions: Actions) {
   };
   themesBox.onclick = event => {
     const id = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-theme-filter]')?.dataset.themeFilter : undefined;
-    if (!id || (id !== 'all' && !themeById.has(id))) return;
+    if (!id || (id !== 'all' && !defaultTaxonomyLookup.themeById.has(id))) return;
+    if (id !== 'all' && filters.source === 'polyfork') filters.source = 'all';
     filters.theme = id;
     filters.collection = 'all';
     filters.page = 1;
     reload(true);
   };
   collectionsBox.onclick = event => {
-    const id = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-collection-filter]')?.dataset.collectionFilter : undefined;
-    if (!id || (id !== 'all' && !collectionById.has(id))) return;
+    const btn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-collection-filter]') : null;
+    const id = btn?.dataset.collectionFilter;
+    const colTheme = btn?.dataset.collectionTheme;
+    if (!id || (id !== 'all' && !defaultTaxonomyLookup.collectionsById.has(id))) return;
+    if (id !== 'all') {
+      if (filters.source === 'polyfork') filters.source = 'all';
+      if (colTheme && defaultTaxonomyLookup.themeById.has(colTheme)) filters.theme = colTheme;
+    }
     filters.collection = id;
     filters.page = 1;
     reload(true);
@@ -441,7 +412,9 @@ export function setupShelf(actions: Actions) {
   el('inventorySources').onclick = event=>{
     const id = event.target instanceof Element ? event.target.closest('button')?.dataset.sourceFilter : undefined;
     const source = sources.find(s=>s.id===id); if (!source) return;
-    filters.source=source.id; filters.page=1; reload(true);
+    filters.source=source.id;
+    if (source.id === 'polyfork') { filters.theme = 'all'; filters.collection = 'all'; }
+    filters.page=1; reload(true);
   };
   el('inventoryCategories').onclick = event=>{
     const id = event.target instanceof Element ? event.target.closest('button')?.dataset.category : undefined;

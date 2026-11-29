@@ -32,10 +32,13 @@ export interface TaxonomyInput {
   readonly collection?: string;
 }
 
+const THEME_ALIASES: Readonly<Record<string, string>> = {
+  hospitality: 'hotel',
+};
+
 const THEME_LABELS: Readonly<Record<string, string>> = {
   airport: 'Airport & Travel',
   hotel: 'Hotel & Hospitality',
-  hospitality: 'Hotel & Hospitality',
   'home-living': 'Home & Culinary',
   'city-architecture': 'City & Architecture',
   'vehicles-transit': 'Vehicles & Transit',
@@ -50,7 +53,6 @@ const THEME_LABELS: Readonly<Record<string, string>> = {
 const THEME_ORDER: readonly string[] = [
   'airport',
   'hotel',
-  'hospitality',
   'home-living',
   'city-architecture',
   'vehicles-transit',
@@ -166,6 +168,39 @@ const BASE_PREFIX_TAXONOMY: Readonly<Record<string, { readonly theme: string; re
   AT: { theme: 'characters-gear', collection: 'attachments-wearables' },
 };
 
+export interface TaxonomyLabelLookup {
+  readonly themes: ReadonlyMap<string, string>;
+  readonly collections: ReadonlyMap<string, string>;
+}
+
+/** Normalize any theme or collection identifier into canonical lowercase kebab-case. */
+export function normalizeTaxonomyId(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:#|tag:)+/, '')
+    .replace(/[_\s]+/g, '-')
+    .replace(/[^a-z0-9-]+/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Canonicalize a theme ID (kebab-case + alias consolidation such as `hospitality` -> `hotel`). */
+export function canonicalThemeId(raw: string): string {
+  const clean = normalizeTaxonomyId(raw);
+  return THEME_ALIASES[clean] ?? clean;
+}
+
+/** Canonicalize a collection ID into lowercase kebab-case. */
+export function canonicalCollectionId(raw: string): string {
+  return normalizeTaxonomyId(raw);
+}
+
+/** Composite lookup key isolating collections with the same ID across distinct themes. */
+export function collectionKey(theme: string, collection: string): string {
+  return `${canonicalThemeId(theme)}/${canonicalCollectionId(collection)}`;
+}
+
 /** Format any kebab-case identifier into a readable display label. */
 export function humanizeTaxonomyId(id: string): string {
   return id
@@ -175,14 +210,63 @@ export function humanizeTaxonomyId(id: string): string {
     .join(' ');
 }
 
-export function themeDisplayLabel(id: string, hint?: PackTaxonomyHint): string {
-  if (hint?.themeId === id && hint.themeLabel) return hint.themeLabel;
-  return THEME_LABELS[id] ?? humanizeTaxonomyId(id);
+/** Pre-collect explicit theme and collection labels deterministically across all discovered pack hints. */
+export function collectTaxonomyLabels(
+  packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
+): TaxonomyLabelLookup {
+  const themes = new Map<string, string>();
+  const collections = new Map<string, string>();
+  if (!packTaxonomy || packTaxonomy.size === 0) return { themes, collections };
+
+  const ordered = [...packTaxonomy.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const [, hint] of ordered) {
+    const themeId = canonicalThemeId(hint.themeId);
+    const colId = canonicalCollectionId(hint.collectionId);
+    if (themeId && hint.themeLabel?.trim() && !themes.has(themeId)) {
+      themes.set(themeId, hint.themeLabel.trim());
+    }
+    if (themeId && colId && hint.collectionLabel?.trim()) {
+      const key = `${themeId}/${colId}`;
+      if (!collections.has(key)) collections.set(key, hint.collectionLabel.trim());
+    }
+  }
+  return { themes, collections };
 }
 
-export function collectionDisplayLabel(id: string, hint?: PackTaxonomyHint): string {
-  if (hint?.collectionId === id && hint.collectionLabel) return hint.collectionLabel;
-  return COLLECTION_LABELS[id] ?? humanizeTaxonomyId(id);
+export function themeDisplayLabel(
+  id: string,
+  hint?: PackTaxonomyHint,
+  labels?: TaxonomyLabelLookup,
+): string {
+  const canonical = canonicalThemeId(id);
+  const shared = labels?.themes.get(canonical);
+  if (shared) return shared;
+  if (hint && canonicalThemeId(hint.themeId) === canonical && hint.themeLabel?.trim()) {
+    return hint.themeLabel.trim();
+  }
+  return THEME_LABELS[canonical] ?? humanizeTaxonomyId(canonical);
+}
+
+export function collectionDisplayLabel(
+  id: string,
+  hint?: PackTaxonomyHint,
+  themeId?: string,
+  labels?: TaxonomyLabelLookup,
+): string {
+  const canonicalCol = canonicalCollectionId(id);
+  if (themeId) {
+    const shared = labels?.collections.get(collectionKey(themeId, canonicalCol));
+    if (shared) return shared;
+  }
+  if (
+    hint
+    && canonicalCollectionId(hint.collectionId) === canonicalCol
+    && (!themeId || canonicalThemeId(hint.themeId) === canonicalThemeId(themeId))
+    && hint.collectionLabel?.trim()
+  ) {
+    return hint.collectionLabel.trim();
+  }
+  return COLLECTION_LABELS[canonicalCol] ?? humanizeTaxonomyId(canonicalCol);
 }
 
 /**
@@ -193,26 +277,31 @@ export function collectionDisplayLabel(id: string, hint?: PackTaxonomyHint): str
 export function resolveItemTaxonomy(
   input: TaxonomyInput,
   packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
+  precomputedLabels?: TaxonomyLabelLookup,
 ): ResolvedTaxonomy {
   const hint = packTaxonomy?.get(input.pack);
-  let theme = input.theme ?? hint?.themeId;
-  let collection = input.collection ?? hint?.collectionId;
+  const labels = precomputedLabels ?? (packTaxonomy ? collectTaxonomyLabels(packTaxonomy) : undefined);
+  const rawTheme = input.theme ?? hint?.themeId;
+  const rawCollection = input.collection ?? hint?.collectionId;
+  let theme = rawTheme ? canonicalThemeId(rawTheme) : '';
+  let collection = rawCollection ? canonicalCollectionId(rawCollection) : '';
 
   if (!theme || !collection) {
     const legacy =
-      CORE_ITEM_TAXONOMY[input.id]
-      ?? BASE_ITEM_OVERRIDES[input.id]
-      ?? LEGACY_PACK_TAXONOMY[input.pack]
-      ?? BASE_PREFIX_TAXONOMY[input.code.replace(/-\d+$/, '')];
-    theme ??= legacy?.theme ?? input.pack;
-    collection ??= legacy?.collection ?? input.pack;
+      input.pack === 'core'
+        ? CORE_ITEM_TAXONOMY[input.id]
+        : input.pack === 'collections-base'
+          ? BASE_ITEM_OVERRIDES[input.id] ?? BASE_PREFIX_TAXONOMY[input.code.replace(/-\d+$/, '')]
+          : LEGACY_PACK_TAXONOMY[input.pack];
+    if (!theme) theme = canonicalThemeId(legacy?.theme ?? input.pack);
+    if (!collection) collection = canonicalCollectionId(legacy?.collection ?? input.pack);
   }
 
   return {
     theme,
-    themeLabel: themeDisplayLabel(theme, hint),
+    themeLabel: themeDisplayLabel(theme, hint, labels),
     collection,
-    collectionLabel: collectionDisplayLabel(collection, hint),
+    collectionLabel: collectionDisplayLabel(collection, hint, theme, labels),
   };
 }
 

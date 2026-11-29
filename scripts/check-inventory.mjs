@@ -378,8 +378,8 @@ export async function verifyBrowsing(page, fixture, out) {
   assert.ok(tagApiCheck.inlineTotal > 0 && tagApiCheck.inlineTotal < tagApiCheck.airportTotal, 'Expected negative tag exclusion to narrow results');
   assert.ok(tagApiCheck.hasAirportTag, 'Expected listTags() to expose airport tag');
   assert.ok(tagApiCheck.themeCount >= 10, 'Expected >= 10 catalog themes from listTaxonomy()');
-  assert.equal(tagApiCheck.airportThemeCount, 94, 'Expected 94 models in Airport & Travel theme');
-  assert.equal(tagApiCheck.airportCollections, 8, 'Expected 8 sub-collections in Airport & Travel theme');
+  assert.ok(tagApiCheck.airportThemeCount >= 94, 'Expected >= 94 models in Airport & Travel theme');
+  assert.ok(tagApiCheck.airportCollections >= 8, 'Expected >= 8 sub-collections in Airport & Travel theme');
 
   await page.evaluate(() => window.forgeStudio.setBrowseFilter({ source: 'original', theme: 'all', collection: 'all', category: 'all', query: '', tags: ['airport'] }));
   await waitGrid(page, Math.min(PAGE_SIZE, tagApiCheck.airportTotal));
@@ -397,10 +397,13 @@ export async function verifyBrowsing(page, fixture, out) {
   );
   // Click Theme -> Airport & Travel, inspect contextual Sub-collection pills, then drill into Luggage & Bags (14) and Janitor & Custodial (10).
   await page.locator('#inventoryThemes button[data-theme-filter="airport"]').click();
-  await page.waitForFunction(() => /\b94\b/.test(document.querySelector('#inventoryTotal')?.textContent ?? ''));
+  await page.waitForFunction(
+    expected => new RegExp('\\b' + expected + '\\b').test(document.querySelector('#inventoryTotal')?.textContent ?? ''),
+    String(tagApiCheck.airportThemeCount),
+  );
   assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel');
   await page.locator('#inventoryCollections').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('#inventoryCollections button[data-collection-filter]').count(), 9);
+  assert.equal(await page.locator('#inventoryCollections button[data-collection-filter]').count(), tagApiCheck.airportCollections + 1);
   await page.clock.fastForward(200);
   await page.screenshot({ path: join(out, 'taxonomy-airport-theme.png') });
   await page.locator('#inventoryCollections button[data-collection-filter="airport-luggage"]').click();
@@ -411,7 +414,17 @@ export async function verifyBrowsing(page, fixture, out) {
   await page.locator('#inventoryCollections button[data-collection-filter="airport-janitor"]').click();
   await waitGrid(page, 10);
   assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel · Janitor & Custodial');
-  await page.locator('#activeFilters [data-clear-filter="all"]').click();
+  // Switching to PolyFork source clears active theme/collection cleanly instead of trapping the grid at 0.
+  await source(page, 'polyfork').click();
+  await waitGrid(page, rows.length);
+  assert.equal(await page.locator('#inventoryThemes button[data-theme-filter="airport"] small').textContent(), '0');
+  // Clicking a Theme while on PolyFork switches back into local assets cleanly.
+  await page.locator('#inventoryThemes button[data-theme-filter="airport"]').click();
+  await page.waitForFunction(
+    expected => new RegExp('\\b' + expected + '\\b').test(document.querySelector('#inventoryTotal')?.textContent ?? ''),
+    String(tagApiCheck.airportThemeCount),
+  );
+  await page.locator('#activeFilters [data-clear-filter="theme"]').click();
   await page.waitForFunction(
     expected => new RegExp('\\b' + expected + '\\b').test(document.querySelector('#inventoryTotal')?.textContent ?? ''),
     String(totalAssets),

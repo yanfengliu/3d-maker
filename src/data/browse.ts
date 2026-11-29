@@ -375,8 +375,19 @@ export async function browseAssets(filters: BrowseQuery, locals: BrowseLocals, s
   signal?.throwIfAborted();
   const size = resolvePageSize(filters.pageSize);
   const local = localBrowseItems(filters, locals);
-  const taxonomyScoped = (filters.theme && filters.theme !== 'all') || (filters.collection && filters.collection !== 'all');
-  if (filters.source === 'original' || filters.source === 'saved' || filters.category === 'import' || taxonomyScoped) {
+  const parsed = parseSearchQuery({
+    text: filters.query,
+    ...(filters.tags?.length ? { tags: filters.tags } : {}),
+    ...(filters.category !== 'all' ? { category: filters.category } : {}),
+    ...(filters.theme && filters.theme !== 'all' ? { theme: filters.theme } : {}),
+    ...(filters.collection && filters.collection !== 'all' ? { collection: filters.collection } : {}),
+  });
+  const localOnly =
+    filters.source === 'original'
+    || filters.source === 'saved'
+    || filters.category === 'import'
+    || Boolean(parsed.theme || parsed.collection || parsed.pack || parsed.impossible);
+  if (localOnly) {
     return localPage(local, filters.page, size);
   }
 
