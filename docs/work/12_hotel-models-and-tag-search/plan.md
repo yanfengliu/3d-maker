@@ -36,7 +36,7 @@ Keep tag metadata pure-data with zero Three.js imports so startup JS stays withi
 
 - [x] Allocate work unit `12_hotel-models-and-tag-search` and isolated worktree `/Users/yanfengliu/worktrees/hotel-studio`.
 - [x] Milestone 0: Implement versatile tag indexing, SDK/agent/CLI APIs, and Studio UI tag search; verify, inspect visually in headless Chrome, and merge to `main`.
-- [ ] Milestone 1: Author shared hospitality/interior kit grammar and `hotel-lobby` (18 models, hero `curved-reception-desk` Stages 1–4), verify, lock, capture posters, and merge to `main`.
+- [x] Milestone 1: Author shared hospitality/interior kit grammar and `hotel-lobby` (18 models, hero `curved-reception-desk` Stages 1–4), verify, lock, capture posters, and merge to `main`.
 - [ ] Milestone 2: Author `hotel-rooms` (20 models, hero `upholstered-king-bed`) and `hotel-bath-spa` (16 models, hero `freestanding-soaking-tub`), verify, lock, capture posters, and merge to `main`.
 - [ ] Milestone 3: Author `hotel-dining-events` (16 models), `hotel-people` (15 models), and `hotel-architecture-ops` (15 models) with hero proofing, verify, lock, capture posters, run full studio check and independent review, merge to `main`, push, and follow CI to green.
 
