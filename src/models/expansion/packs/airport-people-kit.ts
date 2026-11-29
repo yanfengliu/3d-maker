@@ -2,17 +2,80 @@ import * as T from 'three';
 import { addPauldrons } from '../../collections/characters-a';
 import { box, group, ring, shell, strut, tube, type Finish, type Point } from '../../parts';
 import {
-  HPI, addBibApron, addBrimmedHat, addCoatTorso, addCollarRing, addCuffs, addGlasses,
+  HPI, addBrimmedHat, addCollarRing, addGlasses,
   addHandHandle, addHipBag, addRivets, addStraps, charAsset, cone, det, hose, lathe, rig,
   sphere, startCharacter, torus, type CharacterJoints,
 } from './characters-civilian-kit';
 
 export {
-  HPI, addBibApron, addBrimmedHat, addCoatTorso, addCollarRing, addCuffs, addGlasses,
+  HPI, addBrimmedHat, addCollarRing, addGlasses,
   addHandHandle, addHipBag, addPauldrons, addRivets, addStraps, box, charAsset, cone, det,
   group, hose, lathe, rig, ring, shell, sphere, startCharacter, strut, torus, tube,
   type CharacterJoints,
 };
+
+/** Tailored coat/uniform torso shell with front clearance over base-suit clips and contrast lapels. */
+export function addCoatTorso(j: CharacterJoints, p: Finish, detail: boolean, opts: {
+  coatMat?: T.Material;
+  trimMat?: T.Material;
+  lapelMat?: T.Material;
+  skirtH?: number;
+  lapels?: boolean;
+  buttons?: boolean;
+  tie?: boolean;
+} = {}) {
+  const cm = opts.coatMat ?? p.primary;
+  const tm = opts.trimMat ?? p.accent;
+  const lm = opts.lapelMat ?? tm;
+  shell(j.chest, [0, 0, 0.024], [0.688, 0.405, 0.492], cm, 0.44);
+  if (opts.skirtH && opts.skirtH > 0) {
+    shell(j.hips, [0, -opts.skirtH * 0.3, 0.012], [0.615, opts.skirtH, 0.425], cm, 0.38);
+    shell(j.hips, [0, 0.075, 0.016], [0.625, 0.085, 0.435], tm, 0.36);
+  }
+  if (opts.lapels) {
+    for (const s of [-1, 1]) {
+      const lap = box(j.chest, [s * 0.135, 0.062, 0.268], [0.1, 0.175, 0.024], lm);
+      lap.rotation.z = -s * 0.22;
+    }
+  }
+  if (opts.tie) {
+    box(j.chest, [0, 0.015, 0.272], [0.052, 0.24, 0.02], tm);
+    sphere(j.chest, [0, 0.148, 0.276], [0.042, 0.036, 0.024], tm, p);
+  }
+  if (opts.buttons && detail) {
+    const rows = opts.lapels ? [-0.095, -0.015] : [-0.095, -0.015, 0.065];
+    for (const s of [-1, 1]) {
+      for (const y of rows) {
+        tube(j.chest, [s * 0.085, y, 0.272], 0.016, 0.016, 0.018, tm, 10).rotation.x = HPI;
+      }
+    }
+  }
+}
+
+/** Custodial/service bib apron covering chest straps cleanly with chest pocket & ID badge detail. */
+export function addBibApron(j: CharacterJoints, p: Finish, detail: boolean, apronMat: T.Material, pocketMat: T.Material) {
+  shell(j.chest, [0, -0.008, 0.264], [0.5, 0.36, 0.048], apronMat, 0.32);
+  shell(j.chest, [0, -0.04, 0.292], [0.22, 0.125, 0.02], pocketMat, 0.26);
+  box(j.chest, [0.13, 0.095, 0.292], [0.105, 0.048, 0.016], p.stencil);
+  shell(j.hips, [0, -0.1, 0.208], [0.49, 0.42, 0.044], apronMat, 0.3);
+  shell(j.hips, [0, 0.072, 0.012], [0.595, 0.125, 0.425], pocketMat, 0.36);
+  shell(j.hips, [0, -0.12, 0.238], [0.28, 0.14, 0.026], pocketMat, 0.28);
+  for (const s of [-1, 1]) {
+    hose(j.chest, [[s * 0.165, 0.145, 0.262], [s * 0.17, 0.215, 0.04], [s * 0.145, 0.08, -0.22]], 0.018, pocketMat, p);
+  }
+  if (detail) {
+    box(j.chest, [0.13, 0.095, 0.302], [0.076, 0.016, 0.01], p.primary);
+    for (const x of [-0.08, 0, 0.08]) box(j.hips, [x, -0.07, 0.258], [0.024, 0.08, 0.016], p.alloy);
+  }
+}
+
+/** Forearm wrist cuffs with radial clearance over base-suit forearm shell and wrist pad. */
+export function addCuffs(j: CharacterJoints, _p: Finish, mat: T.Material, trim?: T.Material) {
+  for (const fore of [j.leftForeArm, j.rightForeArm]) {
+    tube(fore, [0, -0.228, 0.002], 0.128, 0.13, 0.082, mat, 14);
+    if (trim) tube(fore, [0, -0.266, 0.002], 0.134, 0.134, 0.024, trim, 14);
+  }
+}
 
 export interface LegJoints {
   leftUpLeg: T.Bone;
@@ -45,7 +108,8 @@ export function addPeakedCap(head: T.Bone, name: string, p: Finish, detail: bool
   visorMat?: T.Material;
   tiltZ?: number;
 }) {
-  const cap = group(head, name, [0, 0.242, 0]);
+  const capY = opts.style === 'pillbox' ? 0.205 : 0.242;
+  const cap = group(head, name, [0, capY, 0]);
   if (opts.tiltZ) cap.rotation.z = opts.tiltZ;
   const vm = opts.visorMat ?? p.dark;
   if (opts.style === 'service') {
@@ -72,12 +136,12 @@ export function addPeakedCap(head: T.Bone, name: string, p: Finish, detail: bool
     shell(cap, [0, -0.016, 0.22], [0.28, 0.024, 0.14], vm, 0.52);
     if (detail) sphere(cap, [0, 0.156, 0.01], [0.024, 0.016, 0.024], opts.bandMat, p);
   } else {
-    tube(cap, [0, 0.055, -0.01], 0.228, 0.236, 0.12, opts.capMat, 16);
-    sphere(cap, [0, 0.115, -0.01], [0.225, 0.032, 0.225], opts.capMat, p);
-    tube(cap, [0, 0.016, -0.01], 0.244, 0.244, 0.036, opts.bandMat, 16);
+    tube(cap, [0, 0.062, -0.008], 0.196, 0.204, 0.118, opts.capMat, 16);
+    sphere(cap, [0, 0.12, -0.008], [0.194, 0.028, 0.194], opts.capMat, p);
+    tube(cap, [0, 0.016, -0.008], 0.21, 0.21, 0.038, opts.bandMat, 16);
     if (detail) {
-      box(cap, [0, 0.068, 0.232], [0.11, 0.034, 0.022], p.stencil);
-      sphere(cap, [0, 0.068, 0.246], [0.022, 0.022, 0.014], opts.bandMat, p);
+      box(cap, [0, 0.072, 0.186], [0.104, 0.032, 0.02], p.stencil);
+      sphere(cap, [0, 0.072, 0.196], [0.02, 0.02, 0.014], opts.bandMat, p);
     }
   }
   return cap;
@@ -235,15 +299,15 @@ export function addLanyardBadge(chest: T.Bone, name: string, p: Finish, detail: 
   const cm = opts.cordMat ?? p.accent;
   const km = opts.cardMat ?? p.stencil;
   const sm = opts.stripeMat ?? p.accent;
-  hose(lan, [[-0.14, 0.19, 0.12], [-0.11, 0.14, 0.268], [0, 0.01, 0.28]], 0.014, cm, p);
-  hose(lan, [[0.14, 0.19, 0.12], [0.11, 0.14, 0.268], [0, 0.01, 0.28]], 0.014, cm, p);
-  box(lan, [0, 0.005, 0.284], [0.034, 0.034, 0.02], p.alloy);
-  box(lan, [0, -0.075, 0.284], [0.115, 0.14, 0.018], km);
-  box(lan, [0, -0.025, 0.296], [0.102, 0.028, 0.01], sm);
+  hose(lan, [[-0.13, 0.195, 0.08], [-0.085, 0.16, 0.278], [0, -0.005, 0.292]], 0.012, cm, p);
+  hose(lan, [[0.13, 0.195, 0.08], [0.085, 0.16, 0.278], [0, -0.005, 0.292]], 0.012, cm, p);
+  box(lan, [0, -0.01, 0.294], [0.032, 0.032, 0.018], p.alloy);
+  box(lan, [0, -0.088, 0.294], [0.112, 0.132, 0.018], km);
+  box(lan, [0, -0.04, 0.306], [0.098, 0.026, 0.01], sm);
   if (detail) {
-    box(lan, [-0.026, -0.085, 0.296], [0.042, 0.052, 0.01], p.dark);
-    box(lan, [0.026, -0.082, 0.296], [0.038, 0.014, 0.01], p.primary);
-    box(lan, [0.026, -0.106, 0.296], [0.038, 0.014, 0.01], p.primary);
+    box(lan, [-0.025, -0.096, 0.306], [0.04, 0.048, 0.01], p.dark);
+    box(lan, [0.025, -0.094, 0.306], [0.036, 0.014, 0.01], p.primary);
+    box(lan, [0.025, -0.116, 0.306], [0.036, 0.014, 0.01], p.primary);
   }
   return lan;
 }
@@ -252,10 +316,10 @@ export function addLanyardBadge(chest: T.Bone, name: string, p: Finish, detail: 
 export function addNeckScarf(chest: T.Bone, p: Finish, detail: boolean, scarfMat: T.Material, trimMat: T.Material) {
   const wrap = torus(chest, [0, 0.192, 0.012], 0.205, 0.054, scarfMat, p);
   wrap.rotation.x = HPI;
-  shell(chest, [-0.075, 0.03, 0.268], [0.105, 0.26, 0.036], scarfMat, 0.35);
+  shell(chest, [-0.075, 0.03, 0.285], [0.105, 0.26, 0.036], scarfMat, 0.35);
   if (detail) {
-    box(chest, [-0.075, -0.08, 0.288], [0.102, 0.024, 0.014], trimMat);
-    box(chest, [-0.075, -0.04, 0.288], [0.102, 0.018, 0.014], trimMat);
+    box(chest, [-0.075, -0.08, 0.305], [0.102, 0.024, 0.014], trimMat);
+    box(chest, [-0.075, -0.04, 0.305], [0.102, 0.018, 0.014], trimMat);
   }
 }
 
@@ -350,12 +414,12 @@ export function addLapelBadge(
 
 /** Add a compact handheld clipboard / tablet gripped cleanly on a hand bone. */
 export function addHandTablet(hand: T.Bone, name: string, p: Finish, detail: boolean, bodyMat: T.Material, trimMat: T.Material) {
-  const tab = group(hand, name, [0, -0.05, 0.07]);
-  tab.rotation.x = 0.35;
-  box(tab, [0, 0, 0.06], [0.032, 0.24, 0.18], bodyMat);
-  box(tab, [0.018, 0, 0.06], [0.012, 0.19, 0.145], p.stencil);
+  const tab = group(hand, name, [0, -0.065, 0.075]);
+  tab.rotation.x = 0.2;
+  box(tab, [0, -0.055, 0.045], [0.032, 0.22, 0.17], bodyMat);
+  box(tab, [0.018, -0.055, 0.045], [0.012, 0.175, 0.138], p.stencil);
   if (detail) {
-    box(tab, [0.022, 0.095, 0.06], [0.014, 0.028, 0.08], trimMat);
+    box(tab, [0.022, 0.035, 0.045], [0.014, 0.026, 0.076], trimMat);
   }
   return tab;
 }

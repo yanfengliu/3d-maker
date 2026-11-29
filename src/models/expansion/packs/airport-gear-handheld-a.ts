@@ -1,35 +1,46 @@
 import * as T from 'three';
 import {
-  addDockBase, addPlinth, band, box, coil, collar, cyl, group, hose, orb, ring,
+  addDockBase, addPlinth, band, box, coil, collar, cyl, group, hose, mesh, orb, ring,
   rotationTrack, shell, slideTrack, solidLathe, spinTrack, strut, torus, tube,
   type Finish,
 } from './airport-gear-handheld-kit';
 
 export function buildSecurityMetalWand(root: T.Group, p: Finish, detail: boolean) {
   const dock = group(root, 'WandDock');
-  addDockBase(dock, p, detail, 0.78, 0.68, 0.11);
-  shell(dock, [0, 0.28, -0.02], [0.28, 0.16, 0.24], p.dark, 0.24);
+  addDockBase(dock, p, detail, 0.58, 0.54, 0.11);
+  shell(dock, [0, 0.275, -0.02], [0.24, 0.14, 0.22], p.dark, 0.24);
   const wand = group(root, 'MetalWand', [0, 0.26, 0]);
   shell(wand, [0, 0.2, 0], [0.16, 0.42, 0.14], p.primary, 0.34);
-  for (const y of [0.09, 0.18, 0.27]) shell(wand, [0, y, 0], [0.182, 0.044, 0.162], p.tire, 0.32);
+  for (const y of [0.135, 0.215, 0.295]) shell(wand, [0, y, 0], [0.182, 0.04, 0.162], p.tire, 0.32);
   shell(wand, [0, 0.5, 0], [0.24, 0.24, 0.16], p.primary, 0.28);
-  shell(wand, [0, 0.55, 0.088], [0.165, 0.068, 0.036], p.accent, 0.24);
-  box(wand, [0, 0.55, 0.11], [0.115, 0.032, 0.02], p.optic);
-  const sw = group(wand, 'PowerSwitch', [0, 0.44, 0.092]);
-  cyl(sw, [0, 0, 0], 0.026, 0.026, 0.04, p.alloy, 'z', 12);
-  shell(sw, [0, 0, 0.042], [0.052, 0.072, 0.042], p.accent, 0.28);
-  shell(wand, [0, 0.9, 0], [0.22, 0.6, 0.08], p.primary, 0.36);
-  cyl(wand, [0, 1.19, 0], 0.106, 0.106, 0.074, p.accent, 'z', 16);
-  for (const sz of [-0.044, 0.044]) box(wand, [0, 0.89, sz], [0.082, 0.46, 0.022], p.edge);
-  const loop = group(wand, 'WristLoop', [0.095, 0.08, 0]);
-  torus(loop, [0.015, 0, 0], 0.03, 0.01, p.alloy, p.hd);
-  hose(loop, [[0.03, 0, 0], [0.16, 0.04, 0.05], [0.2, -0.08, 0.02], [0.13, -0.14, -0.04], [0.03, -0.02, 0]], 0.016, p.tire, p.hd);
+  shell(wand, [0, 0.555, 0.084], [0.165, 0.064, 0.03], p.accent, 0.24);
+  box(wand, [0, 0.555, 0.102], [0.115, 0.03, 0.016], p.optic);
+  box(wand, [0, 0.44, 0.08], [0.078, 0.082, 0.02], p.dark);
+  const sw = group(wand, 'PowerSwitch', [0, 0.44, 0.084]);
+  cyl(sw, [0, 0, 0.006], 0.02, 0.02, 0.022, p.alloy, 'z', 12);
+  shell(sw, [0, 0, 0.02], [0.048, 0.064, 0.026], p.accent, 0.28);
+  shell(wand, [0, 0.87, 0], [0.236, 0.56, 0.078], p.primary, 0.22);
+  box(wand, [0, 1.15, 0], [0.24, 0.024, 0.082], p.alloy);
+  // Closed watertight semicircular upper sensor dome (strictly y >= 1.15, zero lower bleed)
+  const tipShape = new T.Shape();
+  tipShape.moveTo(-0.118, 0);
+  tipShape.absarc(0, 0, 0.118, Math.PI, 0, true);
+  tipShape.lineTo(-0.118, 0);
+  const tipGeo = new T.ExtrudeGeometry(tipShape, {
+    depth: 0.072, bevelEnabled: false, curveSegments: p.hd ? 24 : 10,
+  });
+  tipGeo.translate(0, 0, -0.036);
+  mesh(wand, tipGeo, p.accent, [0, 1.158, 0]);
+  for (const sz of [-0.042, 0.042]) box(wand, [0, 0.87, sz], [0.086, 0.44, 0.02], p.edge);
+  const loop = group(wand, 'WristLoop', [0.09, 0.22, 0]);
+  torus(loop, [0.015, 0, 0], 0.028, 0.009, p.alloy, p.hd);
+  hose(loop, [[0.03, 0, 0], [0.13, 0.03, 0.04], [0.18, -0.06, 0.02], [0.12, -0.11, -0.03], [0.03, -0.015, 0]], 0.014, p.tire, p.hd);
   if (detail) {
     for (let i = 0; i < 4; i++) box(wand, [0, 0.44 + i * 0.034, -0.086], [0.13, 0.016, 0.018], p.inset);
-    for (const sx of [-0.085, 0.085]) box(wand, [sx, 0.9, 0], [0.022, 0.42, 0.095], p.accent);
+    for (const sx of [-0.096, 0.096]) box(wand, [sx, 0.87, 0], [0.022, 0.42, 0.092], p.accent);
   }
   root.animations = [new T.AnimationClip('Toggle wand power', 2.4, [
-    rotationTrack('PowerSwitch', 'x', [0, 0.6, 1.2, 1.8, 2.4], [0, 0.48, 0, -0.48, 0]),
+    rotationTrack('PowerSwitch', 'x', [0, 0.6, 1.2, 1.8, 2.4], [0, 0.42, 0, -0.42, 0]),
   ])];
 }
 

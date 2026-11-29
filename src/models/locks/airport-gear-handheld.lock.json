@@ -161,8 +161,8 @@
       "label": "Default",
       "situation": "High-visibility lime and orange tarmac reflective safety vest on a torso stand with twin silver chest stripes, detachable radio clip, and hinged zip flap.",
       "recipeHash": "sha256:064d5f2f5cec6ffb2684e4b4ed1fc09614e61c7bc1a8221a2c2dcd992d5c7fef",
-      "standardHash": "sha256:f0ecaa9ee39b98ab8608b3a5ca625ed5e7d5f443599eef12865e9b69781b2879",
-      "hdHash": "sha256:fd103b74ee8c487ccc905311ae3d8e41a847286ea634cefe4ec26f243d87cf8c",
+      "standardHash": "sha256:c6e6a7799d9a176a6e67c6ce5e9b31f25e69bcd40658d3ce440b5558666e31b8",
+      "hdHash": "sha256:4bf5d151f937d48db074961874087b49b7d4cb0dafaf06aaff0f6c9fbea7fd55",
       "clips": [
         "Open vest zip flap"
       ],
@@ -302,8 +302,8 @@
       "label": "Default",
       "situation": "Checkpoint handheld metal-detector wand seated in a desktop dock cradle with paddle sensor blade, alert LED bar, and toggling power switch.",
       "recipeHash": "sha256:b9a780c4326471977e6f4d8d33f330143713e8749ae5c59c0d2b5164add830fa",
-      "standardHash": "sha256:ae8b199dd7e55eca7b1270ee589b3d25bd0d190920417b27b64cacf1b793f777",
-      "hdHash": "sha256:621df6d3318fca7551553b04ae72f81b775b28a12b5e2b1ab81ff493b8442a3e",
+      "standardHash": "sha256:99b56396cbc8bb9bc0a19061ff1ad67b751520f78cfbdde073944d6c17a76885",
+      "hdHash": "sha256:31496e2e7ccaf64c460e3d839e98cc0a0cfef0369eff62661af8376e23e1eecc",
       "clips": [
         "Toggle wand power"
       ],

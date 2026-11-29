@@ -11,28 +11,28 @@ export function buildBusinessFlyer(root: T.Group, p: Finish, detail: boolean) {
   const j = startCharacter(root, p, detail, true);
   // Executive spectacles on j.head
   addGlasses(j.head, p, 0.115, 0.268, p.dark);
-  // Crisp tailored suit coat + silk tie + shirt cuffs + pocket square
+  // Crisp tailored suit coat + dark lapels + silk tie + shirt cuffs + pocket square
   addCoatTorso(j, p, detail, {
-    coatMat: p.primary, trimMat: p.accent, lapels: true, tie: true, buttons: true, skirtH: 0.32,
+    coatMat: p.primary, trimMat: p.accent, lapelMat: p.dark, lapels: true, tie: true, buttons: true, skirtH: 0.44,
   });
   addCollarRing(j.chest, p.stencil, 0.195, 0.05);
   addCuffs(j, p, p.stencil, p.primary);
-  box(j.chest, [0.22, 0.075, 0.264], [0.062, 0.034, 0.016], p.stencil);
-  // Metallic wristwatch on left forearm
-  tube(j.leftForeArm, [0, -0.235, 0.012], 0.122, 0.122, 0.034, p.dark, 14);
-  tube(j.leftForeArm, [0.122, -0.235, 0.025], 0.034, 0.034, 0.018, p.alloy, 12).rotation.z = HPI;
-  tube(j.leftForeArm, [0.132, -0.235, 0.025], 0.024, 0.024, 0.01, p.optic, 12).rotation.z = HPI;
-  // Detachable conference / boarding pass lanyard on j.chest
+  box(j.chest, [0.21, 0.075, 0.268], [0.062, 0.034, 0.016], p.stencil);
+  // Metallic wristwatch seated cleanly below left cuff on wrist
+  tube(j.leftForeArm, [0, -0.292, 0.002], 0.136, 0.136, 0.028, p.dark, 14);
+  tube(j.leftForeArm, [0.138, -0.292, 0.014], 0.032, 0.032, 0.018, p.alloy, 12).rotation.z = HPI;
+  tube(j.leftForeArm, [0.148, -0.292, 0.014], 0.022, 0.022, 0.01, p.optic, 12).rotation.z = HPI;
+  // Detachable conference / boarding pass lanyard with dark cord contrasting cleanly against silk tie
   addLanyardBadge(j.chest, 'BoardingLanyard', p, detail, {
-    cordMat: p.accent, cardMat: p.stencil, stripeMat: p.accent,
+    cordMat: p.dark, cardMat: p.stencil, stripeMat: p.accent,
   });
-  // Rigged leather executive BoardingFolder in right hand
-  const folder = group(j.rightHand, 'BoardingFolder', [0, -0.05, 0.07]);
-  folder.rotation.x = 0.28;
-  shell(folder, [0, 0, 0.06], [0.044, 0.27, 0.21], p.dark, 0.24);
-  box(folder, [0, 0.12, 0.08], [0.018, 0.08, 0.14], p.stencil);
+  // Rigged leather executive BoardingFolder gripped cleanly in right hand below cuff
+  const folder = group(j.rightHand, 'BoardingFolder', [0, -0.065, 0.075]);
+  folder.rotation.x = 0.2;
+  shell(folder, [0, -0.06, 0.05], [0.044, 0.24, 0.19], p.dark, 0.24);
+  box(folder, [0, 0.045, 0.07], [0.018, 0.05, 0.12], p.stencil);
   if (detail) {
-    box(folder, [-0.026, 0.02, 0.06], [0.012, 0.048, 0.18], p.accent);
+    box(folder, [-0.026, -0.04, 0.05], [0.012, 0.044, 0.165], p.accent);
   }
 }
 
@@ -44,7 +44,7 @@ export function buildBackpackerTraveller(root: T.Group, p: Finish, detail: boole
   addCoatTorso(j, p, detail, { coatMat: p.primary, trimMat: p.accent, buttons: true, skirtH: 0.26 });
   addCollarRing(j.chest, p.dark, 0.21, 0.062);
   for (const s of [-1, 1]) {
-    shell(j.chest, [s * 0.16, -0.08, 0.262], [0.135, 0.125, 0.036], p.dark, 0.28);
+    shell(j.chest, [s * 0.16, -0.08, 0.28], [0.135, 0.125, 0.036], p.dark, 0.28);
   }
   addCuffs(j, p, p.primary, p.dark);
   // Detachable expedition daypack mounted cleanly on j.chest back
@@ -70,7 +70,7 @@ export function buildVacationTourist(root: T.Group, p: Finish, detail: boolean) 
   // Patterned collared resort shirt with contrast horizontal pattern bands
   addCoatTorso(j, p, detail, { coatMat: p.primary, trimMat: p.accent, lapels: true, buttons: true });
   for (const [y, mat] of [[-0.12, p.stencil], [0.02, p.accent]] as const) {
-    shell(j.chest, [0, y, 0.016], [0.7, 0.046, 0.48], mat, 0.44);
+    shell(j.chest, [0, y, 0.024], [0.71, 0.046, 0.514], mat, 0.44);
   }
   addCollarRing(j.chest, p.accent, 0.205, 0.05);
   // Neck camera strap + rigged tilting chest-slung TouristCamera on j.chest
@@ -121,10 +121,10 @@ export function buildCommuterStudent(root: T.Group, p: Finish, detail: boolean) 
   // Hooded sweatshirt with bunched rear hood collar, kangaroo pocket, and drawstrings
   addCoatTorso(j, p, detail, { coatMat: p.primary, trimMat: p.accent, skirtH: 0.24 });
   torus(j.chest, [0, 0.19, -0.045], 0.22, 0.066, p.primary, p).rotation.x = HPI;
-  shell(j.chest, [0, -0.095, 0.262], [0.35, 0.135, 0.044], p.accent, 0.32);
+  shell(j.chest, [0, -0.095, 0.28], [0.35, 0.135, 0.044], p.accent, 0.32);
   if (detail) {
     for (const s of [-1, 1]) {
-      strut(j.chest, [s * 0.06, 0.15, 0.262], [s * 0.068, 0.01, 0.266], 0.01, p.stencil, 8);
+      strut(j.chest, [s * 0.06, 0.15, 0.28], [s * 0.068, 0.01, 0.284], 0.01, p.stencil, 8);
     }
   }
   // Detachable angled CampusSling pack on j.chest back
@@ -169,7 +169,7 @@ export function buildFamilyParentTraveller(root: T.Group, p: Finish, detail: boo
   addCoatTorso(j, p, detail, {
     coatMat: p.primary, trimMat: p.stencil, lapels: true, buttons: true, skirtH: 0.34,
   });
-  box(j.chest, [0, 0.01, 0.258], [0.12, 0.34, 0.022], p.stencil);
+  box(j.chest, [0, 0.01, 0.276], [0.12, 0.34, 0.02], p.stencil);
   addCuffs(j, p, p.primary, p.stencil);
   // Detachable travel neck pillow on j.chest collar
   addNeckPillow(j.chest, 'FamilyNeckPillow', p, detail, p.accent, p.stencil);
@@ -264,8 +264,8 @@ export function buildPhotographerTraveller(root: T.Group, p: Finish, detail: boo
   addCoatTorso(j, p, detail, { coatMat: p.primary, trimMat: p.dark, buttons: true, skirtH: 0.24 });
   addCollarRing(j.chest, p.dark, 0.2, 0.052);
   for (const s of [-1, 1]) {
-    shell(j.chest, [s * 0.17, 0.08, 0.262], [0.12, 0.1, 0.038], p.dark, 0.26);
-    shell(j.chest, [s * 0.17, -0.09, 0.262], [0.135, 0.115, 0.042], p.accent, 0.26);
+    shell(j.chest, [s * 0.17, 0.08, 0.28], [0.12, 0.1, 0.038], p.dark, 0.26);
+    shell(j.chest, [s * 0.17, -0.09, 0.28], [0.135, 0.115, 0.042], p.accent, 0.26);
     if (detail) {
       box(j.chest, [s * 0.17, 0.115, 0.285], [0.095, 0.022, 0.014], p.accent);
       box(j.chest, [s * 0.17, -0.05, 0.286], [0.105, 0.022, 0.014], p.dark);

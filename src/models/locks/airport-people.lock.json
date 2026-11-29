@@ -7,8 +7,8 @@
       "label": "Default",
       "situation": "Control tower air traffic controller in a collared knit polo with spectacles, flight-strip clipboard, swiveling boom comms headset, and detachable tower badge lanyard.",
       "recipeHash": "sha256:753e9934f3bbd4f6cf3be1afef2d7eee7d994852597e248dfa2df34acfc9b9de",
-      "standardHash": "sha256:bd50e20f00d286f0e6439c68c3722762ca8041cae3405dcc52445b9f5769cade",
-      "hdHash": "sha256:5570839834afe2a3294f72ab9e158a8bbc5dbe41bd19d1a4ef69655998e47df1",
+      "standardHash": "sha256:80ea3b95794651994ea04d9eec976946c012085c3695f7bb56c870afdff33bdd",
+      "hdHash": "sha256:5cd8c0e821f0ae5ff33412f1570fe7b6abf67a68b5df0920339c0c6071be49a2",
       "clips": [
         "Idle",
         "Walk"
@@ -26,8 +26,8 @@
       "label": "Default",
       "situation": "Tarmac aircraft marshaller in a hi-vis striped jacket, safety belt, reflective signal baton cuffs, waving illuminated marshalling wands, and detachable protective aviation headset.",
       "recipeHash": "sha256:da04abb3d6bc8bffe319aedeb19939aa78efd296b764aa869dc884209ee3845f",
-      "standardHash": "sha256:6e62831227212428402c057fd990927788812c47afca62c801f35870d4ad42f0",
-      "hdHash": "sha256:eaa43e9a0153fb10152cad1853eb033535b0a326828c6c1f8fd6fd8f2c6eeb1c",
+      "standardHash": "sha256:f83257e059e17d5a0aa42e2d7818621dc22f5ebf0f3a2917c648e66c50810f10",
+      "hdHash": "sha256:08c1f70ba4be94232400c69a71f0c8bb29544fe48751e9f91c3491a604be4fcb",
       "clips": [
         "Idle",
         "Walk"
@@ -45,8 +45,8 @@
       "label": "Default",
       "situation": "Terminal custodian in a teal work shirt, dark bib work apron, utility belt with spray pouch, detachable work cap, and sweeping custodial floor mop.",
       "recipeHash": "sha256:24c1d0374a4e39fea9e8504a8ecbf2341d1db9fa9bf4f57b22d57210046d83a9",
-      "standardHash": "sha256:ca4affccb7db05361cb96112257d069171aaca843d6f6a894e4768ab229ae4cd",
-      "hdHash": "sha256:9df2d3ca56c5e0256d7ebccd2f4961f0063a2789ff181d426e662882500c04ae",
+      "standardHash": "sha256:3a78ce3b4f713c565a8aad41329bd2fd5e5ca26c3123b7f03097bf369b811a08",
+      "hdHash": "sha256:38276e662c6fbfd5fdaf1d1a019cb87a4777c8ec939915249c6acb02ff0b8fda",
       "clips": [
         "Idle",
         "Walk"
@@ -64,8 +64,8 @@
       "label": "Default",
       "situation": "Terminal EMT paramedic in a medical response polo with red cross emblem, hi-vis shoulder stripes, swaying draped stethoscope, duty belt, and detachable trauma belt pouch.",
       "recipeHash": "sha256:750e5818bd1e0a9bc41fa0c976f07262645bc462e788ac068ab756c3058fcbbe",
-      "standardHash": "sha256:20516310147e380bccb5bbd587a793cef5da5f654d8ed49313ae7c26884f3b5e",
-      "hdHash": "sha256:46c38903f8135abb7fbbcfbc5bb711b9358e205802cabdc887449df5da3d0375",
+      "standardHash": "sha256:0156491956eafc365f6c69afb606e7cba9b2f2bb89b5ac0ec26af213be709138",
+      "hdHash": "sha256:bb5836a3924354af9e0128eb8c5ead8aba8cf16e6512b3be45d46a0ad48e0d34",
       "clips": [
         "Idle",
         "Walk"
@@ -83,8 +83,8 @@
       "label": "Default",
       "situation": "Team-sport traveler in a striped warm-up tracksuit jacket with team shoulder duffel sling, tilting squeeze sports bottle, and detachable athletic visor cap.",
       "recipeHash": "sha256:0f09995712f31be0a5f4561429ca9aa47bed80f0f2d1369c16245d6cc6b327f6",
-      "standardHash": "sha256:94a3f7006e0102c131409360e1cf85428a132f2ec71204261e9aa5a1233ca157",
-      "hdHash": "sha256:8f92ba074ae895d7d48118b261ba021e12879cf4d322858226cffc9b032294ff",
+      "standardHash": "sha256:9f030edae522dfcb3ab7364afc6fef018c08611208b69a665073f5740a11ebd3",
+      "hdHash": "sha256:e3314154ddbdc1d6bdab6fa10b274ac17ea443edb69fd7980b53499a98d1f040",
       "clips": [
         "Idle",
         "Walk"
@@ -102,8 +102,8 @@
       "label": "Default",
       "situation": "Adventure traveler in an olive field jacket and cuffed knit beanie carrying a tilting stainless travel canteen and a detachable chest-strapped expedition daypack.",
       "recipeHash": "sha256:1e12c69eaee2de9f57d57028028cd707eca017fe889004e4e91ab37ed35abb3c",
-      "standardHash": "sha256:2bb683b5bbac95384dc9ab96184f1ac8aae0d0db3937cc674494ddecb9f26d42",
-      "hdHash": "sha256:c7c6f808976c8af7f6f7f69291c74dd3246c332c64d971a4e0038ce9271998b3",
+      "standardHash": "sha256:43562959e362f75f1277b1c8844e436dab8f771ee5dfe64dc6b4dd56082ce05c",
+      "hdHash": "sha256:255f736bfebbfdceccb8934991e679c2094bcfd03164c2e935ff41d3b80bfb6b",
       "clips": [
         "Idle",
         "Walk"
@@ -121,8 +121,8 @@
       "label": "Default",
       "situation": "Executive business traveler in a crisp tailored suit coat with silk tie, spectacles, metallic wristwatch, tilting leather boarding folder, and detachable conference lanyard.",
       "recipeHash": "sha256:49310297d3c30749cb89fcb7ef60a4e7fafb0801f8a1a06508e45c654714aa08",
-      "standardHash": "sha256:c83d24feb403e4dd0aeb7260ff202c3d36b4129dcfe23d80d8df449ad89e34c4",
-      "hdHash": "sha256:8ed391067e1654f2c19359f0f4ad4bc0f60bb53b96b90cc2e86db1a072a6b9b3",
+      "standardHash": "sha256:7589c43c55ba3ffba3409ed2119648b7c6380078a3697bedab44bafe9848f0ad",
+      "hdHash": "sha256:d3360279dbca1552adb481293e8eee5af7c62860481edbafb5ef2597eb329764",
       "clips": [
         "Idle",
         "Walk"
@@ -140,8 +140,8 @@
       "label": "Default",
       "situation": "Young student flyer in a layered hooded sweatshirt and baseball cap wearing swiveling over-ear headphones and a detachable diagonal campus sling pack.",
       "recipeHash": "sha256:2e245cabae1a2f277ce648261ddea499cfcad15ee0d03da7db6865a516c6b8de",
-      "standardHash": "sha256:d7066f0a4341366a79c50a52295a9e2260bc25bff3fbb108f418c6972dff7f20",
-      "hdHash": "sha256:ce9e70dd2655cb64564318d5ed2e03f32fbec00dac612e8a914660fd1d37fa2f",
+      "standardHash": "sha256:6e3e85696e4f61b3c8e303cb7703224b46485d914903dd88f41590b54d5242bd",
+      "hdHash": "sha256:5ebdcc5780fab082e88474a3cd94323e0c48705df42d0adf9b3bf4ce50797cfc",
       "clips": [
         "Idle",
         "Walk"
@@ -159,8 +159,8 @@
       "label": "Default",
       "situation": "Border and customs inspector in a dark navy belted tunic with gold shield badge, shoulder epaulettes, tilting side-holstered radio, and detachable peaked service cap.",
       "recipeHash": "sha256:4a7e376b344bcf12d1f425ab2b1ed07ed5ff1320471e6bbe4d0263665e74859f",
-      "standardHash": "sha256:d0cdec41df3f29e27804875c730e3ecc7dee3ffbfdba859889ebbe0641fc6528",
-      "hdHash": "sha256:9371f44e86aa155b18063284f27f4634d1ccc8dcdb883a4f1d39eee68c219a58",
+      "standardHash": "sha256:2ed110a293c0322d7902f44476b34c558a8ba95847019d35edf3d43bde9b0d0e",
+      "hdHash": "sha256:2327bdad44942ae1dbb987c141ad8841f66d1ec3d76d6632d4f159db52534bc2",
       "clips": [
         "Idle",
         "Walk"
@@ -178,8 +178,8 @@
       "label": "Default",
       "situation": "Terminal duty-free boutique associate in a tailored vest with bow tie, gold nametag, swinging ribboned gift tote bag, and detachable diagonal boutique sash.",
       "recipeHash": "sha256:2619ea03db4299ebe79667f72b9c97e70b75c468b583b236e7d8a68e4c11f84d",
-      "standardHash": "sha256:e4a0683f9767c885fd25d23e3a637dd2fd9b876c9e4ae851edae23cb78c0857e",
-      "hdHash": "sha256:c5efb515bd6661a680712f3792af910842d770b605c26fd4c001a705a9ad0210",
+      "standardHash": "sha256:d0f5530e536058976fe2112ba9742499ab4ad943c99bedc1ab612258f867fa9c",
+      "hdHash": "sha256:9275b01bbce273b82694af7c27dbd399590135e2588ec98aa3f8b1e2a8d18597",
       "clips": [
         "Idle",
         "Walk"
@@ -197,8 +197,8 @@
       "label": "Default",
       "situation": "Family traveler in a layered travel cardigan with a crossbody diaper organizer sling featuring a hinged top flap and a detachable cushioned neck travel pillow.",
       "recipeHash": "sha256:82bba6293f56d76ed3fac46221dfd8f218f4b79dbaed39f468b703e9d6404ad3",
-      "standardHash": "sha256:deea15cfec001d031992084f4f1537d8ab99e7dbac7705b97ff7156a695ebc5c",
-      "hdHash": "sha256:1bc9f7a2c689046af5745d67be493131d179ccb4a6bcf5f128ff05b09d215c61",
+      "standardHash": "sha256:922305554b67780934ff38240d0b13364c7245e7b304a2506937e69ac41ea0cf",
+      "hdHash": "sha256:5b78c3f1ef9a0e1422324c1b7bf45ab5f644a20d69cfd1b68fe99a4c25167491",
       "clips": [
         "Idle",
         "Walk"
@@ -216,8 +216,8 @@
       "label": "Default",
       "situation": "Airline cabin crew member in a tailored navy blazer with lapel wings badge, fluttering crimson neck scarf, manifest folio, and detachable pillbox service cap.",
       "recipeHash": "sha256:3d735d646c55a43e6b6afd454b682e24fd7e9b28bee0939af65834f7c6a65eac",
-      "standardHash": "sha256:22ddc5b65f6f7850c4a34529122e9f6774bb2775f7de3467c643508e3232347c",
-      "hdHash": "sha256:6149f71c0c762ee3da3d1b95f0999089013604c33f9389509aa813ec36585fc2",
+      "standardHash": "sha256:e964d8815371dd141b6ea6ba0f3b609d5a43cf2acb4a7c896d985dc9b80c159b",
+      "hdHash": "sha256:a2cf08d1d49d42fd6690e1a4a97fd7b55888d79ca5e43e710beab93b414d4942",
       "clips": [
         "Idle",
         "Walk"
@@ -235,8 +235,8 @@
       "label": "Default",
       "situation": "Boarding gate desk agent wearing a tailored airline waistcoat, swiveling single-ear headset mic boom, boarding tablet, and detachable gate ID badge lanyard.",
       "recipeHash": "sha256:397fd3bdbf0eb293c0e3c728845208bfd9eec0e09064b7eb7329347b20cce77b",
-      "standardHash": "sha256:cedbea7decf53f1467914f8e25606a400287df42afb0c17b2d7c5f58a9f7f642",
-      "hdHash": "sha256:d0adf8f5a583926da10096e4786689978cd29dbfc71ee4d39ac0324095e5c54b",
+      "standardHash": "sha256:2f022aa1f727ab79cea6d9778137fd27b71f55865b4aa94bc9f63ab3975eb606",
+      "hdHash": "sha256:a6d493354e8305c9e374cb96011fff4745b9f681d198076197ed842e17773447",
       "clips": [
         "Idle",
         "Walk"
@@ -254,8 +254,8 @@
       "label": "Default",
       "situation": "First-class lounge guest in a tailored belted overcoat with designer silk scarf, gold-framed sunglasses, tilting leather travel clutch, and detachable chic fedora.",
       "recipeHash": "sha256:1917a1395d3a196970417ce9dc21ab4b2e57f4425c3eee30ac805a6e3437a715",
-      "standardHash": "sha256:398bae1dc6422cbeeb9ba1492f4d0b3d8876bde72aebbd287b2275922251c503",
-      "hdHash": "sha256:67a428115fe94af5ec228280f21fca6fa7489acaf61153460413972a67953c39",
+      "standardHash": "sha256:32a089c1197436a0b744c1c64d9f055cdfaae78f34b8dbf1499767e48cc8ebf5",
+      "hdHash": "sha256:4f1f2a3ed69b070ac3be4aab5a63c9b7871ab5fcb58072db59eadfa6513ea927",
       "clips": [
         "Idle",
         "Walk"
@@ -273,8 +273,8 @@
       "label": "Default",
       "situation": "Press photographer traveler in a multi-pocket utility vest with spare lens hip pouch, tilting chest-strapped dual-lens DSLR camera, and detachable peaked press cap.",
       "recipeHash": "sha256:b5b992fd3de9fb2b9df8995168ceb6a465345c7eaaad3b1255b4059f0f2a2324",
-      "standardHash": "sha256:594b0cd3cb90738731a00aecf0247ab05ba98f23b6485349d399dd8bad26329d",
-      "hdHash": "sha256:7f3b18db0cd89e8f034ff3d2f9bc74941c819889e87181fea067bd49ab420abe",
+      "standardHash": "sha256:3e210262e7490bd5bed40b92497a64d8d4fa1de8a176cbbab675f6215ca4f6f3",
+      "hdHash": "sha256:65666f7aff6aa97dca9d3265e29e5d267ec01d058c7535c92f24aa1e573994d1",
       "clips": [
         "Idle",
         "Walk"
@@ -311,8 +311,8 @@
       "label": "Default",
       "situation": "Retired traveler in a cozy knit cardigan vest with round spectacles, rolled travel guide, adjustable plush neck travel pillow, and detachable tweed flat cap.",
       "recipeHash": "sha256:d2dbb1d72ca5b19ee3a0e35b59a2328633c94fd5eba282c4d94c3ec83abbaba5",
-      "standardHash": "sha256:0897a045f002d846ea9f863d79a1b1f486a2bb48c2e136dfa10d86992294bf59",
-      "hdHash": "sha256:e7e9942851a90fa4bb3b0b6d52389cd4a26ff891f2138249b036e7b376b0a8df",
+      "standardHash": "sha256:86fe182662c86c554d31a9d79cdaf4751e91fb1abf58b05faf90c76d089794fd",
+      "hdHash": "sha256:8408737cdd3d86785d6c3c49ab024f049214ca11eb1b577367eda9444f8e082e",
       "clips": [
         "Idle",
         "Walk"
@@ -330,8 +330,8 @@
       "label": "Default",
       "situation": "Checkpoint security officer in a navy uniform shirt with shoulder epaulettes, shield and sleeve badges, tactical duty belt, pivoting shoulder radio mic, and detachable hip radio.",
       "recipeHash": "sha256:b20ea7003449cc29e983c710da4cfbb1a07eef09c1cb1b224327f2a484693e39",
-      "standardHash": "sha256:0f3c788f9dfe6801be036cf9c70ed136c6a4648a0e8eeb9d809a5d6298d2db6a",
-      "hdHash": "sha256:20416854735fab6ceb3828e28e32702244028ed2f72ca450719bfc113d6a2ce0",
+      "standardHash": "sha256:15c9d3d02db911f165c1aa9180d045fc633c413e060699a10964f6c96a07a0ff",
+      "hdHash": "sha256:b9a2e85525d7ea727024400f9b039eb06de56b4857fc6686e9f00adb8fd87ecb",
       "clips": [
         "Idle",
         "Walk"
@@ -349,8 +349,8 @@
       "label": "Default",
       "situation": "Resort vacation traveler in a patterned collared shirt with sunglasses, tilting chest-slung travel camera, and detachable wide-brimmed straw sun hat.",
       "recipeHash": "sha256:06e014bde8fafb9bdbf9c22bd0cf12bdb35c98ec7dd89309db8425d19aea149c",
-      "standardHash": "sha256:3442bca6fbdb9e6767cdb68d3c883089f005007fa89f29a0dbf81dfce1769313",
-      "hdHash": "sha256:6cbf4ab43c18014d983ab60dbfab014276f390c2b0aedc9fd09e7060de67ab46",
+      "standardHash": "sha256:cfadbb1a62e76a16250ab90c8ac49321bdac4a40bb072160a6d11cb676e6f9aa",
+      "hdHash": "sha256:09767100a53f9a39a3be4b4ac3335fca9f88a01dcd8e32b648a61b79f3b3ed05",
       "clips": [
         "Idle",
         "Walk"
@@ -368,8 +368,8 @@
       "label": "Default",
       "situation": "Cold-weather ski traveler in a quilted alpine parka and draped winter scarf with hinged forehead ski goggles and a detachable pom knit toque.",
       "recipeHash": "sha256:fd07738fdb5411de7d097d070fc399d394b0342dea2af2ff692269325627d45f",
-      "standardHash": "sha256:188a1a8d720e952b194a17c0711f1331c29387a4e8e872cd1a35835c7b3c5834",
-      "hdHash": "sha256:eabb313dc183c6b79d6688518cfc6ab22ebde9a014c188d8b518ee3fd4e8c2dc",
+      "standardHash": "sha256:a122db6b6194adf7bd3c50fba2bd8c788b38a32763d257da4cf4ca1594f984fb",
+      "hdHash": "sha256:f4b38d545c444f61d1381509cae87318cb30b520e9a195cb625343a394f7def4",
       "clips": [
         "Idle",
         "Walk"

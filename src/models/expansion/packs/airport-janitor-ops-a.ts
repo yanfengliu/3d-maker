@@ -29,19 +29,21 @@ export function janitorHousekeepingCart(root: T.Group, p: Finish, detail: boolea
   for (const sx of [-0.36, 0.36]) kbox(b, [sx, 1.21, 0.01], [0.04, 0.06, 0.68], p.dark, p.hd);
   kbox(b, [0, 1.21, 0.34], [0.72, 0.06, 0.04], p.dark, p.hd);
   kbox(b, [0, 1.21, -0.32], [0.72, 0.06, 0.04], p.dark, p.hd);
-  // Rear vinyl refuse bag & support sling
+  // Rear vinyl refuse bag seated flush on rear support tray and wrapped cleanly onto hanger rails
   kbox(b, [0, 0.26, -0.59], [0.62, 0.055, 0.5], p.dark, p.hd);
   for (const sx of [-0.29, 0.29]) kstrut(b, [sx, 1.12, -0.32], [sx, 1.12, -0.84], 0.022, p.dark, p.hd);
   pushHandle(b, [0, 1.12, -0.84], 0.58, -0.1, 0.02, p.alloy, p.tire, p.hd);
-  shell(b, [0, 0.68, -0.59], [0.56, 0.76, 0.44], p.accent, 0.22);
-  kbox(b, [0, 0.68, -0.822], [0.045, 0.64, 0.022], p.dark, p.hd);
-  // Side broom clip & resting broom on right flank
-  for (const y of [0.54, 1.04]) kbox(b, [0.39, y, 0.08], [0.065, 0.045, 0.065], p.dark, p.hd);
-  cyl(b, [0.42, 0.84, 0.08], 0.018, 0.018, 1.18, p.alloy, p.hd, 'y', 8);
-  kbox(b, [0.42, 0.24, 0.08], [0.085, 0.14, 0.3], p.tire, p.hd);
-  // Left-side hanging dustpan & hand-brush
-  kbox(b, [-0.39, 0.92, 0.02], [0.055, 0.05, 0.07], p.dark, p.hd);
-  kbox(b, [-0.41, 0.72, 0.02], [0.045, 0.36, 0.26], p.edge, p.hd);
+  shell(b, [0, 0.7, -0.59], [0.56, 0.84, 0.45], p.accent, 0.18);
+  kbox(b, [0, 1.11, -0.59], [0.6, 0.055, 0.5], p.dark, p.hd);
+  kbox(b, [0, 0.7, -0.822], [0.045, 0.68, 0.022], p.dark, p.hd);
+  // Side broom clips embedded solidly in right side wall + raised broom clearing blue base deck
+  for (const y of [0.58, 1.04]) kbox(b, [0.37, y, 0.08], [0.09, 0.045, 0.065], p.dark, p.hd);
+  cyl(b, [0.425, 0.89, 0.08], 0.018, 0.018, 1.12, p.alloy, p.hd, 'y', 8);
+  kbox(b, [0.43, 0.315, 0.08], [0.08, 0.13, 0.28], p.tire, p.hd);
+  // Left-side mounted inspection checklist clipboard embedded cleanly into left side wall
+  kbox(b, [-0.352, 0.92, 0.02], [0.06, 0.052, 0.085], p.dark, p.hd);
+  kbox(b, [-0.365, 0.74, 0.02], [0.044, 0.34, 0.24], p.edge, p.hd);
+  box(b, [-0.39, 0.73, 0.02], [0.012, 0.26, 0.18], p.stencil);
   // Hinged BagLid (pivots at front edge of bag frame, opens cleanly upward +X)
   const lid = group(root, 'BagLid', [0, 1.13, -0.36]);
   cyl(lid, [0, 0, 0], 0.026, 0.026, 0.54, p.dark, p.hd, 'x', 8);
@@ -56,7 +58,7 @@ export function janitorHousekeepingCart(root: T.Group, p: Finish, detail: boolea
   kbox(sup, [-0.1, 0.1, -0.11], [0.24, 0.07, 0.16], p.stencil, p.hd);
   kbox(sup, [0.14, 0.115, -0.11], [0.16, 0.1, 0.16], matteMat('#d96846', 0.74), p.hd);
   if (detail) {
-    for (const sx of [-0.38, 0.38]) for (const sz of [-0.32, 0.88]) cyl(b, [sx, 0.2, sz], 0.05, 0.05, 0.05, p.tire, p.hd, 'y', 8);
+    for (const sx of [-0.38, 0.38]) for (const sz of [-0.6, 0.88]) cyl(b, [sx, 0.2, sz], 0.05, 0.05, 0.05, p.tire, p.hd, 'y', 8);
     for (const z of [0.48, 0.62, 0.76]) box(b, [0, 0.248, z], [0.56, 0.016, 0.04], p.dark);
     kbox(b, [0, 0.94, -0.84], [0.055, 0.07, 0.025], p.alloy, p.hd);
     if (p.hd) for (const sx of [-0.28, 0.28]) fastener(b, [sx, 1.245, 0.34], p, 0.02);
@@ -85,24 +87,31 @@ export function mopWringerBucket(root: T.Group, p: Finish, detail: boolean): voi
   // Front pouring handle bail
   kstrut(b, [-0.18, 0.26, 0.39], [0.18, 0.26, 0.39], 0.018, p.alloy, p.hd);
   for (const sx of [-0.18, 0.18]) kstrut(b, [sx, 0.26, 0.35], [sx, 0.26, 0.39], 0.018, p.alloy, p.hd);
-  // Rigged WringerLever on right exterior axle (swings cleanly forward +X)
+  // Rigged WringerLever on right exterior axle (coaxial rod + grip + knob)
   const lever = group(root, 'WringerLever', [0.32, 0.88, -0.2]);
   cyl(lever, [-0.015, 0, 0], 0.048, 0.048, 0.06, p.alloy, p.hd, 'x', 10);
-  kstrut(lever, [0, 0, 0], [0.04, 0.52, 0], 0.02, p.alloy, p.hd);
-  cyl(lever, [0.04, 0.5, 0], 0.036, 0.036, 0.19, p.dark, p.hd, 'y', 10);
-  orb(lever, [0.04, 0.6, 0], 0.038, p.accent, p.hd);
-  // Detachable industrial cotton mop resting in front-left clip
+  const leverRod = group(lever, 'LeverShaft', [0, 0, 0]);
+  leverRod.rotation.z = -0.078;
+  cyl(leverRod, [0, 0.23, 0], 0.02, 0.02, 0.46, p.alloy, p.hd, 'y', 10);
+  cyl(leverRod, [0, 0.5, 0], 0.036, 0.036, 0.19, p.dark, p.hd, 'y', 10);
+  orb(leverRod, [0, 0.6, 0], 0.038, p.accent, p.hd);
+  // Detachable industrial cotton mop resting in front-left clip (coaxial shaft + dark grip)
   const mop = group(root, 'CottonMop', [-0.12, 0.42, 0.12]);
   for (const [ox, oz] of [[-0.06, 0.04], [0.06, 0.04], [0, -0.05], [-0.04, -0.03], [0.05, -0.02]] as const) {
     cyl(mop, [ox, 0.06, oz], 0.042, 0.052, 0.18, p.stencil, p.hd, 'y', 8);
   }
   kbox(mop, [0, 0.17, 0], [0.15, 0.07, 0.08], p.accent, p.hd);
-  kstrut(mop, [0, 0.18, 0], [-0.08, 1.12, 0.12], 0.022, matteMat('#b68652', 0.78), p.hd);
-  cyl(mop, [-0.08, 1.12, 0.12], 0.028, 0.028, 0.12, p.dark, p.hd, 'y', 8);
+  const mopShaft = group(mop, 'MopShaft', [0, 0.18, 0]);
+  mopShaft.rotation.set(0.125, 0, 0.084);
+  cyl(mopShaft, [0, 0.48, 0], 0.022, 0.022, 0.96, matteMat('#b68652', 0.78), p.hd, 'y', 10);
+  cyl(mopShaft, [0, 0.96, 0], 0.028, 0.028, 0.13, p.dark, p.hd, 'y', 10);
   if (detail) {
+    const warnRed = matteMat('#c9332b', 0.82);
     for (const sx of [-0.345, 0.345]) {
       kbox(b, [sx, 0.5, 0.04], [0.024, 0.24, 0.28], p.accent, p.hd);
       kbox(b, [sx + Math.sign(sx) * 0.015, 0.5, 0.04], [0.014, 0.16, 0.18], p.stencil, p.hd);
+      const tri = wedgePrism(b, [sx + Math.sign(sx) * 0.025, 0.46, 0.04], 0.01, 0.11, 0.12, warnRed, p.hd);
+      if (sx < 0) tri.rotation.y = Math.PI;
     }
     for (const sx of [-0.31, 0.31]) for (const sz of [-0.36, 0.36]) cyl(b, [sx, 0.2, sz], 0.055, 0.055, 0.06, p.tire, p.hd, 'y', 8);
     if (p.hd) for (const sx of [-0.2, 0.2]) fastener(b, [sx, 0.9, -0.375], p, 0.02).rotation.x = -HPI;
@@ -114,31 +123,40 @@ export function mopWringerBucket(root: T.Group, p: Finish, detail: boolean): voi
 
 export function wetFloorAFrameSign(root: T.Group, p: Finish, detail: boolean): void {
   const b = group(root, 'SignFront');
-  const redWarn = matteMat('#c9332b', 0.66);
+  const redWarn = matteMat('#c9332b', 0.84);
+  const addSlippingIcon = (parent: T.Object3D, signZ: 1 | -1) => {
+    const zTri = signZ * 0.036;
+    const zIn = signZ * 0.049;
+    const zFig = signZ * 0.064;
+    const tri = wedgePrism(parent, [0, -0.82, zTri], 0.022, 0.36, 0.42, redWarn, p.hd);
+    tri.rotation.y = signZ * HPI;
+    const innerTri = wedgePrism(parent, [0, -0.79, zIn], 0.016, 0.26, 0.3, p.primary, p.hd);
+    innerTri.rotation.y = signZ * HPI;
+    orb(parent, [signZ * 0.04, -0.63, zFig], 0.026, p.accent, p.hd);
+    kstrut(parent, [signZ * 0.02, -0.66, zFig], [signZ * -0.03, -0.74, zFig], 0.013, p.accent, p.hd);
+    kstrut(parent, [signZ * 0.0, -0.69, zFig], [signZ * 0.075, -0.695, zFig], 0.01, p.accent, p.hd);
+    kstrut(parent, [signZ * 0.0, -0.69, zFig], [signZ * -0.06, -0.66, zFig], 0.01, p.accent, p.hd);
+    kstrut(parent, [signZ * -0.03, -0.74, zFig], [signZ * 0.06, -0.785, zFig], 0.011, p.accent, p.hd);
+    kstrut(parent, [signZ * -0.03, -0.74, zFig], [signZ * -0.09, -0.795, zFig], 0.011, p.accent, p.hd);
+  };
   // Top hinge spine bar connecting front & back panels
   cyl(b, [0, 1.24, 0], 0.036, 0.036, 0.72, p.accent, p.hd, 'x', 10);
-  // Tilted front board
+  // Tilted front board with level floor-seated rubber feet (minY = 0)
   const front = group(b, 'FrontPanel', [0, 1.24, 0.024]);
   front.rotation.x = -0.27;
   kbox(front, [0, -0.06, 0], [0.74, 0.12, 0.05], p.primary, p.hd);
   for (const sx of [-0.28, 0.28]) kbox(front, [sx, -0.18, 0], [0.18, 0.14, 0.05], p.primary, p.hd);
   kbox(front, [0, -0.73, 0], [0.74, 0.98, 0.048], p.primary, p.hd);
-  for (const sx of [-0.28, 0.28]) kbox(front, [sx, -1.245, 0], [0.14, 0.06, 0.065], p.tire, p.hd);
-  // Front caution graphics (separated >= 10 mm from panel face)
+  for (const sx of [-0.28, 0.28]) {
+    const foot = kbox(front, [sx, -1.2555, 0], [0.14, 0.06, 0.08], p.tire, p.hd);
+    foot.rotation.x = 0.27;
+  }
   kbox(front, [0, -0.35, 0.034], [0.6, 0.11, 0.022], p.accent, p.hd);
   kbox(front, [0, -0.35, 0.049], [0.46, 0.042, 0.014], p.primary, p.hd);
-  const tri = wedgePrism(front, [0, -0.82, 0.036], 0.022, 0.36, 0.42, redWarn, p.hd);
-  tri.rotation.y = HPI;
-  const innerTri = wedgePrism(front, [0, -0.79, 0.049], 0.016, 0.26, 0.3, p.primary, p.hd);
-  innerTri.rotation.y = HPI;
-  // Stylized slipping figure icon
-  orb(front, [0.04, -0.63, 0.064], 0.028, p.accent, p.hd);
-  kstrut(front, [0.02, -0.66, 0.064], [-0.03, -0.74, 0.064], 0.013, p.accent, p.hd);
-  kstrut(front, [-0.03, -0.74, 0.064], [0.06, -0.78, 0.064], 0.011, p.accent, p.hd);
-  kstrut(front, [-0.03, -0.74, 0.064], [-0.09, -0.79, 0.064], 0.011, p.accent, p.hd);
+  addSlippingIcon(front, 1);
   kbox(front, [0, -0.94, 0.034], [0.56, 0.09, 0.022], p.accent, p.hd);
   kbox(front, [0, -1.07, 0.034], [0.46, 0.06, 0.022], p.accent, p.hd);
-  // Rigged BackLeg (identity rest rotation on rigged node; tilt on child group)
+  // Rigged BackLeg (identity rest rotation on rigged node; tilt on child group, mirrored caution icon)
   const back = group(root, 'BackLeg', [0, 1.24, -0.024]);
   cyl(back, [0, 0, 0.02], 0.032, 0.032, 0.62, p.dark, p.hd, 'x', 8);
   const bt = group(back, 'BackBoardTilt', [0, 0, 0]);
@@ -146,17 +164,24 @@ export function wetFloorAFrameSign(root: T.Group, p: Finish, detail: boolean): v
   kbox(bt, [0, -0.06, 0], [0.74, 0.12, 0.05], p.primary, p.hd);
   for (const sx of [-0.28, 0.28]) kbox(bt, [sx, -0.18, 0], [0.18, 0.14, 0.05], p.primary, p.hd);
   kbox(bt, [0, -0.73, 0], [0.74, 0.98, 0.048], p.primary, p.hd);
-  for (const sx of [-0.28, 0.28]) kbox(bt, [sx, -1.245, 0], [0.14, 0.06, 0.065], p.tire, p.hd);
+  for (const sx of [-0.28, 0.28]) {
+    const foot = kbox(bt, [sx, -1.2555, 0], [0.14, 0.06, 0.08], p.tire, p.hd);
+    foot.rotation.x = -0.27;
+  }
   kbox(bt, [0, -0.35, -0.034], [0.6, 0.11, 0.022], p.accent, p.hd);
-  kbox(bt, [0, -0.72, -0.034], [0.48, 0.34, 0.022], redWarn, p.hd);
-  kbox(bt, [0, -0.72, -0.048], [0.34, 0.22, 0.014], p.primary, p.hd);
-  kbox(bt, [0, -0.98, -0.034], [0.54, 0.08, 0.022], p.accent, p.hd);
+  kbox(bt, [0, -0.35, -0.049], [0.46, 0.042, 0.014], p.primary, p.hd);
+  addSlippingIcon(bt, -1);
+  kbox(bt, [0, -0.94, -0.034], [0.56, 0.09, 0.022], p.accent, p.hd);
+  kbox(bt, [0, -1.07, -0.034], [0.46, 0.06, 0.022], p.accent, p.hd);
   // Detachable clip-on warning flasher atop spine
   const flasher = group(root, 'ClipOnFlasher', [0, 1.24, 0]);
   kbox(flasher, [0, 0.02, 0], [0.16, 0.075, 0.11], p.dark, p.hd);
   amberBeacon(flasher, [0, 0.055, 0], 0.065, p);
   if (detail) {
-    for (const sx of [-0.36, 0.36]) kbox(front, [sx, -0.68, -0.03], [0.028, 0.06, 0.12], p.dark, p.hd);
+    for (const sx of [-0.37, 0.37]) {
+      kbox(front, [sx, -0.68, 0], [0.018, 0.075, 0.056], p.dark, p.hd);
+      kbox(bt, [sx, -0.68, 0], [0.018, 0.075, 0.056], p.dark, p.hd);
+    }
     for (const sx of [-0.3, 0.3]) cyl(front, [sx, -0.06, 0.028], 0.02, 0.02, 0.024, p.alloy, p.hd, 'z', 8);
     if (p.hd) for (const sx of [-0.24, 0.24]) fastener(b, [sx, 1.275, 0], p, 0.02);
   }

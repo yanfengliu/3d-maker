@@ -17,46 +17,50 @@ export function buildAirportJanitor(root: T.Group, p: Finish, detail: boolean) {
   addCollarRing(j.chest, p.primary, 0.205, 0.056);
   addBibApron(j, p, detail, p.dark, p.accent);
   addCuffs(j, p, p.primary, p.accent);
-  // Utility spray pouch on left hip with trigger spray bottle
-  const pouch = addHipBag(j.hips, 'SprayPouch', 1, p, detail, p.dark, p.accent);
-  tube(pouch, [0.02, 0.17, 0.03], 0.04, 0.044, 0.14, p.stencil, 12);
-  tube(pouch, [0.02, 0.255, 0.03], 0.016, 0.02, 0.045, p.accent, 10);
-  box(pouch, [0.02, 0.285, 0.06], [0.026, 0.034, 0.085], p.accent);
-  // Rigged sweeping CustodialMop in right hand (bottom safely well above floor)
-  const mop = group(j.rightHand, 'CustodialMop', [-0.045, -0.04, 0.07]);
-  mop.rotation.set(0.34, 0, -0.12);
-  tube(mop, [0, 0.08, 0], 0.02, 0.02, 1.08, p.alloy, 12);
-  sphere(mop, [0, 0.62, 0], [0.028, 0.028, 0.028], p.accent, p);
-  shell(mop, [0, -0.45, 0], [0.16, 0.065, 0.085], p.dark, 0.35);
-  shell(mop, [0, -0.525, 0], [0.3, 0.095, 0.135], p.accent, 0.42);
+  // Utility spray pouch mounted on lower rear-left hip clear of hanging LeftArm and base backpack
+  const pouch = group(j.hips, 'SprayPouch', [0.22, -0.1, -0.24]);
+  pouch.rotation.y = 0.26;
+  shell(pouch, [0, 0, 0], [0.185, 0.2, 0.11], p.dark, 0.32);
+  shell(pouch, [0, 0.075, -0.02], [0.2, 0.075, 0.115], p.accent, 0.3);
+  strut(pouch, [0, 0.08, 0.04], [0, 0.09, 0.1], 0.024, p.dark, 10);
+  tube(pouch, [0.02, 0.115, -0.01], 0.034, 0.038, 0.09, p.stencil, 12);
+  tube(pouch, [0.02, 0.175, -0.01], 0.015, 0.018, 0.034, p.accent, 10);
+  box(pouch, [0.02, 0.195, -0.035], [0.024, 0.026, 0.068], p.accent);
+  // Rigged sweeping CustodialMop seated squarely inside closed right hand below wrist cuff
+  const mop = group(j.rightHand, 'CustodialMop', [-0.01, -0.048, 0.052]);
+  mop.rotation.set(-0.18, 0, -0.14);
+  tube(mop, [0, -0.33, 0], 0.02, 0.02, 0.7, p.alloy, 12);
+  sphere(mop, [0, 0.025, 0], [0.028, 0.028, 0.028], p.accent, p);
+  shell(mop, [0, -0.66, 0], [0.16, 0.06, 0.085], p.dark, 0.35);
+  shell(mop, [0, -0.71, 0], [0.28, 0.085, 0.125], p.accent, 0.42);
   if (detail) {
-    for (const x of [-0.1, -0.035, 0.035, 0.1]) {
-      tube(mop, [x, -0.575, 0], 0.018, 0.024, 0.055, p.stencil, 8);
+    for (const x of [-0.095, -0.032, 0.032, 0.095]) {
+      tube(mop, [x, -0.755, 0], 0.017, 0.022, 0.048, p.stencil, 8);
     }
   }
 }
 
 export function buildFlightAttendant(root: T.Group, p: Finish, detail: boolean) {
   const j = startCharacter(root, p, detail, true);
-  // Detachable airline pillbox service cap on j.head
+  // Detachable airline pillbox service cap seated flush on j.head crown
   addPeakedCap(j.head, 'CabinCap', p, detail, {
-    style: 'pillbox', capMat: p.primary, bandMat: p.accent, tiltZ: -0.09,
+    style: 'pillbox', capMat: p.primary, bandMat: p.accent, tiltZ: -0.06,
   });
-  // Tailored navy blazer + skirt + lapel wings badge + cuffs
+  // Tailored navy blazer + dark lapels + full skirt covering leg pockets + lapel wings + cuffs
   addCoatTorso(j, p, detail, {
-    coatMat: p.primary, trimMat: p.accent, lapels: true, buttons: true, skirtH: 0.36,
+    coatMat: p.primary, trimMat: p.accent, lapelMat: p.dark, lapels: true, buttons: true, skirtH: 0.44,
   });
   addCollarRing(j.chest, p.stencil, 0.19, 0.048);
-  addLapelBadge(j.chest, [0.225, 0.085, 0.264], p, detail, 'wings', p.alloy);
+  addLapelBadge(j.chest, [0.205, 0.085, 0.266], p, detail, 'wings', p.alloy);
   addCuffs(j, p, p.primary, p.accent);
-  // Neck scarf collar wrap + rigged fluttering CabinScarf bow tail on j.chest
+  // Neck scarf collar wrap + rigged fluttering CabinScarf bow seated flush against collar & blazer
   torus(j.chest, [0, 0.188, 0.012], 0.195, 0.042, p.accent, p).rotation.x = HPI;
-  const scarf = group(j.chest, 'CabinScarf', [0.06, 0.145, 0.268]);
-  sphere(scarf, [0, 0, 0.008], [0.044, 0.036, 0.028], p.accent, p);
-  const tailA = shell(scarf, [0.038, -0.09, 0.012], [0.058, 0.16, 0.022], p.accent, 0.35);
-  tailA.rotation.z = 0.24;
-  const tailB = shell(scarf, [-0.022, -0.105, 0.016], [0.052, 0.18, 0.02], p.stencil, 0.35);
-  tailB.rotation.z = -0.16;
+  const scarf = group(j.chest, 'CabinScarf', [0, 0.148, 0.264]);
+  sphere(scarf, [0, 0, 0.008], [0.04, 0.034, 0.026], p.accent, p);
+  const tailA = shell(scarf, [0.03, -0.085, 0.006], [0.05, 0.155, 0.02], p.accent, 0.35);
+  tailA.rotation.z = 0.22;
+  const tailB = shell(scarf, [-0.026, -0.095, 0.01], [0.046, 0.165, 0.018], p.stencil, 0.35);
+  tailB.rotation.z = -0.18;
   // Slim cabin manifest tablet in right hand
   addHandTablet(j.rightHand, 'CabinManifest', p, detail, p.primary, p.accent);
 }
@@ -80,10 +84,10 @@ export function buildTsaSecurityOfficer(root: T.Group, p: Finish, detail: boolea
     box(radio, [0.048, 0.03, 0], [0.014, 0.058, 0.068], p.optic);
     box(radio, [0.048, -0.045, 0], [0.014, 0.05, 0.062], p.alloy);
   }
-  const mic = group(j.chest, 'ShoulderMic', [0.195, 0.135, 0.26]);
+  const mic = group(j.chest, 'ShoulderMic', [0.195, 0.135, 0.278]);
   shell(mic, [0, 0, 0.018], [0.072, 0.098, 0.042], p.dark, 0.35);
   box(mic, [0, 0.014, 0.042], [0.048, 0.042, 0.012], p.alloy);
-  hose(j.chest, [[0.195, 0.09, 0.265], [0.27, -0.04, 0.22], [0.28, -0.18, 0.14]], 0.012, p.tire, p);
+  hose(j.chest, [[0.195, 0.09, 0.28], [0.27, -0.04, 0.23], [0.28, -0.18, 0.15]], 0.012, p.tire, p);
 }
 
 export function buildGateCheckInAgent(root: T.Group, p: Finish, detail: boolean) {
@@ -233,7 +237,7 @@ export function buildDutyFreeClerk(root: T.Group, p: Finish, detail: boolean) {
   addCollarRing(j.chest, p.stencil, 0.195, 0.052);
   addCuffs(j, p, p.stencil, p.accent);
   for (const s of [-1, 1]) {
-    cone(j.chest, [s * 0.046, 0.145, 0.268], 0.034, 0.064, p.accent, p, 10).rotation.z = s * HPI;
+    cone(j.chest, [s * 0.046, 0.145, 0.286], 0.034, 0.064, p.accent, p, 10).rotation.z = s * HPI;
   }
   sphere(j.chest, [0, 0.145, 0.272], [0.022, 0.022, 0.018], p.accent, p);
   addLapelBadge(j.chest, [0.225, 0.078, 0.265], p, detail, 'nametag', p.accent);

@@ -1,38 +1,88 @@
 import * as T from 'three';
 import {
-  addBackStand, addPlinth, band, box, coil, collar, cyl, group, hose, HPI, orb,
+  addBackStand, addPlinth, band, box, coil, collar, cyl, group, hose, HPI, mesh, orb,
   rotationTrack, shell, solidLathe, strut, torus, tube, type Finish,
 } from './airport-gear-handheld-kit';
 
+function vestPanelGeo(vNeck: boolean, depth: number, hd: boolean): T.ExtrudeGeometry {
+  const s = new T.Shape();
+  s.moveTo(-0.31, 0.56);
+  s.lineTo(0.31, 0.56);
+  s.lineTo(0.31, 0.94);
+  s.quadraticCurveTo(0.255, 1.06, 0.255, 1.22);
+  s.quadraticCurveTo(0.245, 1.255, 0.19, 1.255);
+  s.lineTo(0.115, 1.255);
+  if (vNeck) {
+    s.lineTo(0.028, 0.985);
+    s.lineTo(-0.028, 0.985);
+  } else {
+    s.quadraticCurveTo(0, 1.19, -0.115, 1.255);
+  }
+  s.lineTo(-0.115, 1.255);
+  s.lineTo(-0.19, 1.255);
+  s.quadraticCurveTo(-0.245, 1.255, -0.255, 1.22);
+  s.quadraticCurveTo(-0.255, 1.06, -0.31, 0.94);
+  s.closePath();
+  const geo = new T.ExtrudeGeometry(s, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.01,
+    bevelSegments: hd ? 3 : 1,
+    curveSegments: hd ? 16 : 6,
+  });
+  geo.translate(0, 0, -depth * 0.5);
+  return geo;
+}
+
 export function buildHiVisRampSafetyVest(root: T.Group, p: Finish, detail: boolean) {
   const st = group(root, 'VestStand');
-  addPlinth(st, p, detail, 0.88, 0.72, 0.11, 0.44);
-  shell(st, [0, 0.92, 0], [0.58, 0.7, 0.28], p.dark, 0.34);
-  tube(st, [0, 1.33, 0], 0.11, 0.13, 0.16, p.dark, 14);
-  // High-visibility safety vest shell + shoulders
-  shell(st, [0, 0.89, 0], [0.66, 0.64, 0.35], p.primary, 0.3);
-  for (const sx of [-0.21, 0.21]) shell(st, [sx, 1.24, 0], [0.18, 0.11, 0.36], p.primary, 0.28);
-  shell(st, [0, 0.565, 0], [0.68, 0.055, 0.37], p.accent, 0.28);
-  // Twin silver reflective waist & chest stripes + vertical shoulder stripes
-  for (const y of [0.71, 0.91]) shell(st, [0, y, 0], [0.695, 0.075, 0.382], p.alloy, 0.28);
-  for (const sx of [-0.21, 0.21]) {
-    box(st, [sx, 1.07, 0.188], [0.072, 0.34, 0.024], p.alloy);
-    box(st, [sx, 1.07, -0.188], [0.072, 0.34, 0.024], p.alloy);
-    box(st, [sx, 1.3, 0], [0.072, 0.024, 0.34], p.alloy);
-    shell(st, [sx, 0.64, 0.194], [0.16, 0.13, 0.044], p.primary, 0.22);
-    box(st, [sx, 0.71, 0.198], [0.165, 0.028, 0.046], p.accent);
+  // Stand post extends firmly into torso base (0.11 + 0.54 = 0.65 > 0.56)
+  addPlinth(st, p, detail, 0.78, 0.64, 0.11, 0.54);
+  // Slim contoured dark mannequin core visible cleanly inside V-neck & recessed curved armholes
+  shell(st, [0, 0.9, 0], [0.5, 0.68, 0.156], p.dark, 0.42);
+  tube(st, [0, 1.28, 0], 0.076, 0.095, 0.14, p.dark, 14);
+  // Contoured front (open V-neck) & back vest panels joined at waist sides and top shoulders
+  mesh(st, vestPanelGeo(true, 0.072, p.hd), p.primary, [0, 0, 0.068]);
+  mesh(st, vestPanelGeo(false, 0.072, p.hd), p.primary, [0, 0, -0.068]);
+  // Lower torso side gussets (strictly below recessed curved armholes y <= 0.94)
+  for (const sx of [-0.295, 0.295]) box(st, [sx, 0.75, 0], [0.048, 0.37, 0.195], p.primary);
+  // Shoulder seams bridging front & back panels cleanly at y = 1.245
+  for (const sx of [-0.185, 0.185]) box(st, [sx, 1.245, 0], [0.135, 0.036, 0.215], p.primary);
+  // Flush bottom orange piping hem
+  shell(st, [0, 0.562, 0], [0.645, 0.036, 0.228], p.accent, 0.24);
+  // Flush horizontal silver reflective stripes split cleanly around centered front zipper placket
+  for (const y of [0.735, 0.9]) {
+    box(st, [0, y, -0.112], [0.64, 0.056, 0.016], p.alloy);
+    for (const sx of [-0.182, 0.182]) box(st, [sx, y, 0.112], [0.278, 0.056, 0.016], p.alloy);
+    for (const sx of [-0.322, 0.322]) box(st, [sx, y, 0], [0.016, 0.056, 0.22], p.alloy);
   }
-  box(st, [-0.19, 1.04, 0.204], [0.14, 0.11, 0.024], p.optic);
-  const flap = group(root, 'FrontZipFlap', [0.072, 0.89, 0.194]);
-  cyl(flap, [0, 0, 0], 0.016, 0.016, 0.54, p.accent, 'y', 10);
-  shell(flap, [-0.072, 0, 0.022], [0.144, 0.54, 0.036], p.accent, 0.22);
-  box(flap, [-0.105, 0.12, 0.046], [0.032, 0.075, 0.022], p.alloy);
-  const clip = group(root, 'RadioClip', [0.22, 1.13, 0.205]);
-  shell(clip, [0, 0, 0.015], [0.11, 0.14, 0.055], p.dark, 0.24);
-  box(clip, [0, 0.02, 0.048], [0.072, 0.055, 0.02], p.accent);
+  // Flush continuous over-the-shoulder reflective stripes (strictly matching y = 1.255 shoulder crest)
+  for (const sx of [-0.185, 0.185]) {
+    box(st, [sx, 1.075, 0.112], [0.056, 0.355, 0.016], p.alloy);
+    box(st, [sx, 1.075, -0.112], [0.056, 0.355, 0.016], p.alloy);
+    box(st, [sx, 1.26, 0], [0.056, 0.018, 0.238], p.alloy);
+    // Lower cargo pockets cleanly below lower reflective stripe (top 0.685 < 0.707)
+    box(st, [sx, 0.625, 0.116], [0.145, 0.095, 0.028], p.primary);
+    box(st, [sx, 0.674, 0.12], [0.15, 0.02, 0.03], p.accent);
+  }
+  // Flush V-neck orange piping hugging exact V-neck contour
+  for (const s of [-1, 1]) {
+    strut(st, [s * 0.03, 0.99, 0.106], [s * 0.115, 1.252, 0.106], 0.012, p.accent, 8);
+  }
+  // Flush chest ID window on left chest
+  box(st, [-0.185, 1.04, 0.122], [0.12, 0.088, 0.014], p.optic);
+  // Flush centered front zipper storm placket (embedded directly into front face z = 0.108)
+  const flap = group(root, 'FrontZipFlap', [0.03, 0.785, 0.108]);
+  box(flap, [-0.03, 0, 0.006], [0.06, 0.415, 0.018], p.accent);
+  box(flap, [-0.03, 0.115, 0.018], [0.02, 0.052, 0.014], p.alloy);
+  // Detachable shoulder radio clip embedded cleanly on right shoulder strap
+  const clip = group(root, 'RadioClip', [0.185, 1.13, 0.118]);
+  shell(clip, [0, 0, 0.014], [0.086, 0.115, 0.038], p.dark, 0.24);
+  box(clip, [0, 0.016, 0.034], [0.056, 0.044, 0.014], p.accent);
   if (detail) {
-    box(st, [0, 1.06, -0.202], [0.36, 0.085, 0.02], p.stencil);
-    for (const sx of [-0.34, 0.34]) box(st, [sx, 1.06, 0], [0.026, 0.28, 0.18], p.accent);
+    box(st, [0, 1.06, -0.114], [0.32, 0.075, 0.016], p.stencil);
+    for (const sx of [-0.185, 0.185]) box(st, [sx, 0.655, 0.132], [0.036, 0.018, 0.01], p.alloy);
   }
   root.animations = [new T.AnimationClip('Open vest zip flap', 2.8, [
     rotationTrack('FrontZipFlap', 'y', [0, 0.7, 1.9, 2.8], [0, 1.18, 1.18, 0]),

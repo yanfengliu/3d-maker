@@ -98,46 +98,46 @@ export function airportBookMagazineRack(root: T.Group, p: Finish, detail: boolea
 
   rbox(g, [0, 0.06, 0], [1.62, 0.12, 0.8], p.dark, p.hd);
   rbox(g, [0, 0.22, 0], [1.68, 0.2, 0.86], p.primary, p.hd);
-  rbox(g, [0, 1.12, -0.37], [1.64, 1.66, 0.08], p.primary, p.hd);
+  rbox(g, [0, 1.07, -0.37], [1.64, 1.54, 0.08], p.primary, p.hd);
   for (const sx of [-0.81, 0.81]) {
     rbox(g, [sx, 0.72, 0.01], [0.065, 0.82, 0.8], p.primary, p.hd);
     rbox(g, [sx, 1.46, -0.1], [0.065, 0.72, 0.58], p.primary, p.hd);
   }
-  headerBox(g, [0, 1.9, -0.1], 1.72, 0.22, 0.42, p, signLight, detail);
+  headerBox(g, [0, 1.93, -0.11], 1.72, 0.22, 0.6, p, signLight, detail);
 
   const tiers: readonly [number, number, number][] = [
-    [0.54, 0.21, 0.28],
+    [0.58, 0.21, 0.28],
     [0.9, 0.1, 0.27],
-    [1.24, -0.01, 0.26],
-    [1.56, -0.11, 0.24],
+    [1.21, -0.01, 0.26],
+    [1.5, -0.11, 0.24],
   ];
   for (let t = 0; t < tiers.length; t++) {
-    const [ty, tz, td] = tiers[t] ?? [0.54, 0.21, 0.28];
+    const [ty, tz, td] = tiers[t] ?? [0.58, 0.21, 0.28];
     box(g, [0, ty, tz], [1.56, 0.036, td], p.stencil);
     box(g, [0, ty + 0.028, tz + td * 0.5 + 0.006], [1.56, 0.044, 0.02], p.accent);
-    bookRow(g, ty + 0.018, tz - 0.01, -0.72, 0.72, 0.26 - t * 0.01, 0.055, -0.16, bookMats, 9);
+    bookRow(g, ty + 0.018, tz - 0.01, -0.72, 0.72, 0.25 - t * 0.01, 0.055, -0.16, bookMats, 9);
   }
 
-  const feat = group(root, 'FeatureDisplay', [0.36, 0.34, 0.44]);
-  cyl(feat, [0, 0, 0], 0.02, 0.02, 0.48, p.alloy, 'x', 8, p.hd);
-  rbox(feat, [0, 0.16, 0.018], [0.52, 0.32, 0.028], p.accent, p.hd);
-  box(feat, [0, 0.022, 0.052], [0.52, 0.026, 0.068], p.dark);
-  for (const [bx, mat] of [[-0.12, bookMats[2]], [0.12, bookMats[4]]] as const) {
-    if (mat) box(feat, [bx, 0.16, 0.05], [0.18, 0.24, 0.034], mat);
+  const feat = group(root, 'FeatureDisplay', [0.34, 0.325, 0.3]);
+  cyl(feat, [0, 0, 0], 0.018, 0.018, 0.44, p.alloy, 'x', 8, p.hd);
+  rbox(feat, [0, 0.11, 0.016], [0.46, 0.22, 0.026], p.accent, p.hd);
+  box(feat, [0, 0.02, 0.048], [0.46, 0.024, 0.064], p.dark);
+  for (const [bx, mat] of [[-0.11, bookMats[2]], [0.11, bookMats[4]]] as const) {
+    if (mat) box(feat, [bx, 0.11, 0.044], [0.16, 0.17, 0.03], mat);
   }
 
-  const stack = group(root, 'BestsellerStack', [-0.44, 0.32, 0.32]);
+  const stack = group(root, 'BestsellerStack', [-0.44, 0.32, 0.3]);
   for (let i = 0; i < 4; i++) {
     const mat = bookMats[i % bookMats.length] ?? p.accent;
     box(stack, [0, 0.022 + i * 0.042, 0], [0.28 - i * 0.012, 0.04, 0.2], mat);
   }
 
   if (detail) {
-    for (const sx of [-0.54, 0, 0.54]) box(g, [sx, 1.12, -0.422], [0.06, 1.48, 0.024], p.dark);
-    for (const [ty, tz] of [[0.54, 0.36], [0.9, 0.25], [1.24, 0.13]] as const) {
+    for (const sx of [-0.54, 0, 0.54]) box(g, [sx, 1.07, -0.422], [0.06, 1.44, 0.024], p.dark);
+    for (const [ty, tz] of [[0.58, 0.36], [0.9, 0.25], [1.21, 0.13]] as const) {
       box(g, [0, ty, tz], [0.42, 0.024, 0.016], p.dark);
     }
-    if (p.hd) for (const sx of [-0.74, 0.74]) fastener(g, [sx, 1.88, 0.12], p, 0.022).rotation.x = HPI;
+    if (p.hd) for (const sx of [-0.74, 0.74]) fastener(g, [sx, 1.91, 0.202], p, 0.022).rotation.x = HPI;
   }
 
   root.animations = [

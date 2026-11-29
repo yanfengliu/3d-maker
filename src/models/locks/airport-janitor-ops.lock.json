@@ -133,8 +133,8 @@
       "label": "Default",
       "situation": "Classic 3-shelf rolling custodial cart with front mop platform, vinyl zippered refuse bag, side broom clips, spray bottles, and hinged bag lid.",
       "recipeHash": "sha256:9f76f09b9f67427e9978e7577e11c3af85a3a06667069f439f3499e51f7841a4",
-      "standardHash": "sha256:c6f259d865dca7e8918d7aae9671ab22e1d89df0a07a2f87179ee36c2250b455",
-      "hdHash": "sha256:641f65a56890cbee490fba231c9ab65d482dc95e83d719fd8ea434d09f8112b6",
+      "standardHash": "sha256:48b8ae1eb663d2e0f9bdf74adf5f339db4a1e291e135a83c5b5566d25689ede3",
+      "hdHash": "sha256:35bd9b9dd6f92e4aefca493f1dbbaa915edb631d81e51968c3601eb37c7acd98",
       "clips": [
         "Lift refuse bag lid"
       ],
@@ -169,8 +169,8 @@
       "label": "Default",
       "situation": "Iconic yellow rolling industrial mop bucket on 4 casters with side-press wringer housing, cotton mop handle, and pivoting wringer lever.",
       "recipeHash": "sha256:cd89ccadcbb774f0193e959f9fdeb7d02812af32e24d2198ba89afac6ae69d4e",
-      "standardHash": "sha256:bfc0dfd30cc2597a4758721d7391def14aa7b9f5919cf68d3c9ca7cc58711565",
-      "hdHash": "sha256:2d3a9c42c35464d3eae2fd5a7ff952893a4e06859b3662999f61b3c35f1bce29",
+      "standardHash": "sha256:afc7851980d5ea2bbf640a067b81390a4f54a50bc52a952bbe9baf386f3d6a41",
+      "hdHash": "sha256:aae03afa7e08049e2813eac788244326494a6f155914bb447b91a1949ee05960",
       "clips": [
         "Press wringer lever"
       ],
@@ -332,8 +332,8 @@
       "label": "Default",
       "situation": "Fold-out yellow caution A-frame floor warning sign with slip icon panel, carry handle slot, top flasher clip, and hinged back leg.",
       "recipeHash": "sha256:74ae4566c5a30c7bdcd03f0cefcdc11405a6eb3f02085424ea940dc9475160b1",
-      "standardHash": "sha256:9f449aa61f56ea53948e6d59247bd145709cb3620b45163f22440a86b0774f3e",
-      "hdHash": "sha256:6237e3aeb0f1d671f7afe361f510dc41dba70064ad7edcc68fba14e19ab33b05",
+      "standardHash": "sha256:20a92099d315c406685a492ea1c4ea5beffa7f8eaf08a39a53bbfea2c1089573",
+      "hdHash": "sha256:fa05ca1a3694f5ecf4ac11e65bbcd79feb24bf5b2c6995994066923058ea7172",
       "clips": [
         "Spread A-frame leg"
       ],
