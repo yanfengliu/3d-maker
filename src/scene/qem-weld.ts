@@ -405,12 +405,8 @@ export function pruneTinyComponents(
   interface Comp {
     tris: number[];
     area: number;
-    minX: number;
-    minY: number;
-    minZ: number;
-    maxX: number;
-    maxY: number;
-    maxZ: number;
+    minX: number; minY: number; minZ: number;
+    maxX: number; maxY: number; maxZ: number;
   }
   const comps = new Map<number, Comp>();
   for (let t = 0; t < numTris; t++) {
@@ -425,15 +421,9 @@ export function pruneTinyComponents(
       comps.set(root, comp);
     }
     comp.tris.push(t);
-    const ax = pos[a * 3] ?? 0;
-    const ay = pos[a * 3 + 1] ?? 0;
-    const az = pos[a * 3 + 2] ?? 0;
-    const bx = pos[b * 3] ?? 0;
-    const by = pos[b * 3 + 1] ?? 0;
-    const bz = pos[b * 3 + 2] ?? 0;
-    const cx = pos[c * 3] ?? 0;
-    const cy = pos[c * 3 + 1] ?? 0;
-    const cz = pos[c * 3 + 2] ?? 0;
+    const ax = pos[a * 3] ?? 0; const ay = pos[a * 3 + 1] ?? 0; const az = pos[a * 3 + 2] ?? 0;
+    const bx = pos[b * 3] ?? 0; const by = pos[b * 3 + 1] ?? 0; const bz = pos[b * 3 + 2] ?? 0;
+    const cx = pos[c * 3] ?? 0; const cy = pos[c * 3 + 1] ?? 0; const cz = pos[c * 3 + 2] ?? 0;
     const nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
     const ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
     const nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
@@ -465,6 +455,7 @@ export function pruneTinyComponents(
     const comp = sorted[i];
     if (!comp || remaining - comp.tris.length < minTriangles) continue;
     const compRadius = 0.5 * Math.hypot(comp.maxX - comp.minX, comp.maxY - comp.minY, comp.maxZ - comp.minZ);
+    if (maxErrorMeters !== undefined && compRadius > maxErrorMeters) continue;
     const cx = 0.5 * (comp.minX + comp.maxX);
     const cy = 0.5 * (comp.minY + comp.maxY);
     const cz = 0.5 * (comp.minZ + comp.maxZ);
@@ -475,6 +466,11 @@ export function pruneTinyComponents(
       if (!other) continue;
       const bSep = boxSeparation(comp, other);
       if (bSep * bSep >= bestSurfSq) continue;
+      if (maxErrorMeters === undefined && bSep > 0 && other.tris.length > 512) {
+        const approxSq = bSep * bSep;
+        if (approxSq < bestSurfSq) bestSurfSq = approxSq;
+        continue;
+      }
       for (const t of other.tris) {
         const a = tv[t * 3] ?? 0;
         const b = tv[t * 3 + 1] ?? 0;
@@ -488,7 +484,8 @@ export function pruneTinyComponents(
         if (dSq < bestSurfSq) bestSurfSq = dSq;
       }
     }
-    const err = Math.max(compRadius, Number.isFinite(bestSurfSq) ? Math.sqrt(bestSurfSq) : 0);
+    // Triangle inequality upper bound: max point on comp is within `dist(center, surface) + compRadius`.
+    const err = compRadius + (Number.isFinite(bestSurfSq) ? Math.sqrt(bestSurfSq) : 0);
     if (maxErrorMeters !== undefined && err > maxErrorMeters) continue;
     dropped[i] = 1;
     for (const t of comp.tris) triAlive[t] = 0;

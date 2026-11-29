@@ -113,10 +113,10 @@ function deepCloneOwned(source: T.Object3D): T.Group {
     }
   });
 
-  // Always keep an identity wrapper around `cloned` so Group and Mesh sources transform identically across LOD0/LOD1/LOD2.
+  // Always keep an identity wrapper around `cloned` (forcing cloned root visible so hidden templates still bake)
+  // without duplicating `cloned`'s name or `userData` onto the wrapper.
+  cloned.visible = true;
   const wrapper = new T.Group();
-  wrapper.name = cloned.name;
-  wrapper.userData = { ...cloned.userData };
   wrapper.animations = source.animations.map(c => c.clone());
   wrapper.add(cloned);
   return wrapper;

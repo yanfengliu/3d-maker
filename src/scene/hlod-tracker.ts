@@ -112,28 +112,14 @@ export class HlodClusterTracker {
     entry.memberZoneCounts.clear();
   }
 
-  detachIfOutside(
-    handle: number,
-    cx: number,
-    cy: number,
-    cz: number,
-    radius: number,
-    onExpanded?: (handle: number) => void,
-  ): void {
+  /** Invalidate any static HLOD cluster containing `handle` whenever that member's transform or bounds change. */
+  invalidateMember(handle: number, onExpanded?: (handle: number) => void): void {
     const cids = this.memberClusters.get(handle);
     if (!cids) return;
-    this.group.updateWorldMatrix(true, false);
     for (const cid of [...cids]) {
       const entry = this.clusters.get(cid);
-      if (!entry) {
-        cids.delete(cid);
-        continue;
-      }
-      this.tempSphere.copy(entry.cluster.boundingSphere).applyMatrix4(this.group.matrixWorld);
-      const d = Math.hypot(cx - this.tempSphere.center.x, cy - this.tempSphere.center.y, cz - this.tempSphere.center.z);
-      if (d > this.tempSphere.radius + radius * 0.5) {
-        this.invalidateCluster(entry, -1, onExpanded);
-      }
+      if (entry) this.invalidateCluster(entry, -1, onExpanded);
+      else cids.delete(cid);
     }
   }
 

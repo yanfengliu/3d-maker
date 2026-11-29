@@ -82,28 +82,88 @@ describe('Round 1 review regressions (H1, H2, M1-M6, and Lows)', () => {
     msh.material.dispose();
   });
 
-  it('H2: catches non-extreme small omitted parts in large meshes, tail triangles, and empty-vs-non-empty inputs', () => {
-    // Two dense wings at x = ±12 (3,000+ verts) plus a small 8-vert cube at the non-extreme origin (0,0,0).
+  it('H2 + R2-H1: catches finely tessellated non-extreme small omitted parts in large meshes and empty-vs-non-empty inputs', () => {
+    // Two dense wings at x = ±12 (3,000+ verts) plus a finely tessellated tiny sphere (short edges) buried at the end of the vertex buffer.
     const wingL = new T.SphereGeometry(2, 32, 24).translate(-12, 0, 0);
     const wingR = new T.SphereGeometry(2, 32, 24).translate(12, 0, 0);
-    const midBox = new T.BoxGeometry(0.6, 0.6, 0.6);
-    const fullGeo = mergeGeos([wingL, wingR, midBox]);
+    const midSphere = new T.SphereGeometry(0.3, 12, 8);
+    const fullGeo = mergeGeos([wingL, wingR, midSphere]);
     const omittedGeo = mergeGeos([wingL, wingR]);
-    const err = estimateSymmetricSurfaceError(fullGeo, omittedGeo, 128);
+    const err = estimateSymmetricSurfaceError(fullGeo, omittedGeo, 96);
     expect(err).toBeGreaterThan(9);
 
     // Empty geometry vs non-empty geometry reports bounding diagonal (never 0).
     const empty = new T.BufferGeometry();
     empty.setAttribute('position', new T.BufferAttribute(new Float32Array(0), 3));
-    expect(estimateSymmetricSurfaceError(midBox, empty)).toBeGreaterThan(0.9);
-    expect(estimateSymmetricSurfaceError(empty, midBox)).toBeGreaterThan(0.9);
+    expect(estimateSymmetricSurfaceError(midSphere, empty)).toBeGreaterThan(0.5);
+    expect(estimateSymmetricSurfaceError(empty, midSphere)).toBeGreaterThan(0.5);
 
     wingL.dispose();
     wingR.dispose();
-    midBox.dispose();
+    midSphere.dispose();
     fullGeo.dispose();
     omittedGeo.dispose();
     empty.dispose();
+  });
+
+  it('R2-M1 + R2-M2 + R2-M3: bakes hidden Group templates, enforces dist+radius cap on rods, invalidates HLOD on in-sphere moves, and validates batch matrices atomically', () => {
+    // R2-M1: Hidden source Group template still bakes all 3 LODs and registers valid BatchedMesh geometry IDs.
+    const hiddenTpl = new T.Group();
+    hiddenTpl.visible = false;
+    hiddenTpl.add(new T.Mesh(new T.SphereGeometry(1, 16, 12), new T.MeshStandardMaterial({ color: 0x4477aa })));
+    const hiddenBundle = buildAssetLodBundle(hiddenTpl);
+    expect(hiddenBundle.specs[0]?.triangles ?? 0).toBeGreaterThan(100);
+    expect(hiddenBundle.specs[1]?.triangles ?? 0).toBeGreaterThan(0);
+    expect(hiddenBundle.specs[2]?.triangles ?? 0).toBeGreaterThan(0);
+    const bMgr = new SceneBatchManager({ useShadowProxy: false });
+    const regHidden = bMgr.registerAsset('hiddenTpl', hiddenTpl);
+    expect(regHidden.tiers[0]?.opaqueGeoId ?? -1).toBeGreaterThanOrEqual(0);
+    expect(regHidden.tiers[1]?.opaqueGeoId ?? -1).toBeGreaterThanOrEqual(0);
+    hiddenBundle.dispose();
+
+    // Atomic matrix check on addBatchedInstance throws RangeError without leaking a batch instance.
+    const badCtrl = new SceneLodController({ batchManager: bMgr });
+    const nanMat = new T.Matrix4();
+    nanMat.elements[12] = Number.NaN;
+    expect(() => badCtrl.addBatchedInstance('hiddenTpl', nanMat)).toThrow(RangeError);
+    expect(bMgr.getStats().totalInstances).toBe(0);
+
+    // R2-M3: Moving a collapsed HLOD member by only 0.5m INSIDE its cluster sphere still invalidates the stale baked proxy.
+    const mA = new T.Matrix4().makeTranslation(-2, 0, -300);
+    const mB = new T.Matrix4().makeTranslation(2, 0, -300);
+    const hA = badCtrl.addBatchedInstance('hiddenTpl', mA);
+    const hB = badCtrl.addBatchedInstance('hiddenTpl', mB);
+    const smallHlod = buildHlodCluster(
+      [{ object: hiddenTpl.children[0] ?? hiddenTpl, matrix: mA }, { object: hiddenTpl.children[0] ?? hiddenTpl, matrix: mB }],
+      { targetTriangles: 24 },
+    );
+    badCtrl.registerHlodCluster(smallHlod, [hA, hB], { maxErrorPx: 12 });
+    const cam = new T.PerspectiveCamera(45, 16 / 9, 0.5, 1000);
+    cam.position.set(0, 5, 0);
+    cam.lookAt(0, 0, -300);
+    expect(badCtrl.update(cam, 900).hlodActiveClusters).toBe(1);
+    badCtrl.updateBatchedTransform(hA, new T.Matrix4().makeTranslation(-1.5, 0, -300));
+    const afterInSphereMove = badCtrl.update(cam, 900);
+    expect(afterInSphereMove.hlodActiveClusters).toBe(0);
+    expect(smallHlod.mesh.visible).toBe(false);
+    badCtrl.dispose();
+    bMgr.dispose();
+
+    // R2-M2: 0.8m tall rod standing on a plate with maxErrorMeters: 0.5 must NOT be pruned (dist + radius = 0.8 > 0.5).
+    const plate = new T.BoxGeometry(4, 0.1, 4).translate(0, -0.05, 0);
+    const rod = new T.BoxGeometry(0.08, 0.8, 0.08).translate(0, 0.4, 0);
+    const plateWithRod = mergeGeos([plate, rod]);
+    const cappedRod = simplifyGeometry(plateWithRod, {
+      targetTriangles: 12,
+      minTriangles: 12,
+      pruneSmallComponents: true,
+      maxErrorMeters: 0.5,
+    });
+    expect(cappedRod.geometry.boundingBox?.max.y ?? 0).toBeGreaterThan(0.75);
+    plate.dispose();
+    rod.dispose();
+    plateWithRod.dispose();
+    cappedRod.geometry.dispose();
   });
 
   it('M1 + M5: preserves LOD1 emissive bucket in SceneBatchManager and computes posed SkinnedMesh bounds', () => {

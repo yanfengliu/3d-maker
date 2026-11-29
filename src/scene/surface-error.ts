@@ -181,14 +181,13 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
       pts.push(pos.getX(ei), pos.getY(ei), pos.getZ(ei));
     }
 
-    // 2. Spatial-grid vertex representatives (guarantees small omitted interior/non-extreme parts get sampled).
-    const gridN = 12;
+    // 2. Spatial-grid vertex representatives across 100% of vertices (no early exit; every spatial region/part is covered).
+    const gridN = 8;
     const invX = maxX > minX ? gridN / (maxX - minX) : 0;
     const invY = maxY > minY ? gridN / (maxY - minY) : 0;
     const invZ = maxZ > minZ ? gridN / (maxZ - minZ) : 0;
-    const occupied = new Set<number>();
-    const cellLimit = Math.max(64, Math.floor(maxSamples * 0.55));
-    for (let i = 0; i < pos.count && occupied.size < cellLimit; i++) {
+    const occupied = new Map<number, number>();
+    for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i);
       const py = pos.getY(i);
       const pz = pos.getZ(i);
@@ -196,9 +195,17 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
       const gy = Math.min(gridN - 1, Math.max(0, Math.floor((py - minY) * invY)));
       const gz = Math.min(gridN - 1, Math.max(0, Math.floor((pz - minZ) * invZ)));
       const cellKey = (gx * gridN + gy) * gridN + gz;
-      if (occupied.has(cellKey)) continue;
-      occupied.add(cellKey);
-      pts.push(px, py, pz);
+      if (!occupied.has(cellKey)) occupied.set(cellKey, i);
+    }
+    const cellVerts = [...occupied.values()];
+    const maxCellSamples = Math.max(128, maxSamples);
+    if (cellVerts.length <= maxCellSamples) {
+      for (const vi of cellVerts) pts.push(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
+    } else {
+      for (let k = 0; k < maxCellSamples; k++) {
+        const vi = cellVerts[Math.floor((k * cellVerts.length) / maxCellSamples)] ?? 0;
+        pts.push(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
+      }
     }
 
     const pushTriMidpoints = (t: number): void => {
@@ -241,9 +248,8 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
     }
     for (const t of topLongest) pushTriMidpoints(t);
 
-    // 4. Uniform stride across 100% of triangles [0..valid-1] for centroids & edge midpoints.
-    const remainingPts = Math.max(16, maxSamples - Math.floor(pts.length / 3));
-    const triSamples = Math.min(valid, Math.max(8, Math.floor(remainingPts / 4)));
+    // 4. Dedicated uniform stride across 100% of triangles [0..valid-1] independent of vertex cell count.
+    const triSamples = Math.min(valid, Math.max(24, Math.floor(maxSamples / 4)));
     for (let s = 0; s < triSamples; s++) {
       const t = Math.floor((s * valid) / triSamples);
       pushTriMidpoints(t);

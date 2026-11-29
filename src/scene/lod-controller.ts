@@ -4,6 +4,7 @@ import type { HlodCluster } from './hlod';
 import { HlodClusterTracker } from './hlod-tracker';
 import {
   assertFiniteBounds,
+  assertFiniteMatrix,
   buildScaledTiers,
   computeViewDepth,
   extractCameraFrustum,
@@ -111,6 +112,7 @@ export class SceneLodController {
     if (!this.batchManager) {
       throw new Error('SceneLodController: cannot call addBatchedInstance without a batchManager.');
     }
+    assertFiniteMatrix(matrix, 'SceneLodController.addBatchedInstance');
     this.batchManager.group.updateWorldMatrix(true, false);
     const batchHandle = this.batchManager.addInstance(assetId, matrix, options);
     const info = this.batchManager.getInstanceInfo(batchHandle);
@@ -203,8 +205,9 @@ export class SceneLodController {
     return this.hlodTracker.register(cluster, valid, options.zone, options.maxErrorPx ?? this.hlodMaxErrorPx);
   }
 
-  /** Update a batched instance's transform and spatial index position (detaching from stale static HLOD clusters if moved outside). */
+  /** Update a batched instance's transform and spatial index position (invalidating any stale static HLOD clusters). */
   updateBatchedTransform(handle: number, matrix: T.Matrix4): boolean {
+    assertFiniteMatrix(matrix, 'SceneLodController.updateBatchedTransform');
     const item = this.items.get(handle);
     if (!item || item.batchHandle < 0 || !this.batchManager) return false;
     this.batchManager.group.updateWorldMatrix(true, false);
@@ -222,10 +225,8 @@ export class SceneLodController {
       item.worldScale = nextScale;
       item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
     }
-    this.hlodTracker.detachIfOutside(handle, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
-    if (!this.hlodTracker.isMemberCollapsed(handle)) {
-      this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
-    }
+    this.hlodTracker.invalidateMember(handle, this.onMemberDetached);
+    this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
     return true;
   }
 
@@ -249,10 +250,8 @@ export class SceneLodController {
         item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
       }
     }
-    this.hlodTracker.detachIfOutside(handle, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
-    if (!this.hlodTracker.isMemberCollapsed(handle)) {
-      this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
-    }
+    this.hlodTracker.invalidateMember(handle, this.onMemberDetached);
+    this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
     return true;
   }
 

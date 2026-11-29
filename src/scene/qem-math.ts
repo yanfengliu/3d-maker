@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { pointToTriDistSq } from './surface-error';
 
 export interface HeapItem {
   u: number;
@@ -397,4 +398,45 @@ export function updateCollapsedAttributes(
       }
     }
   }
+}
+
+/** Verify original endpoints `u` and `v` stay within `maxErrorMeters` of the post-collapse surviving incident triangles. */
+export function reverseEndpointsWithinCap(
+  u: number,
+  v: number,
+  px: number,
+  py: number,
+  pz: number,
+  maxErrorMeters: number,
+  pos: Float64Array,
+  origPos: Float64Array,
+  vertTris: readonly (readonly number[])[],
+  triAlive: Uint8Array,
+  tv: Int32Array,
+): boolean {
+  const capSq = maxErrorMeters * maxErrorMeters + 1e-12;
+  for (const origVid of [u, v]) {
+    const ox = origPos[origVid * 3] ?? 0;
+    const oy = origPos[origVid * 3 + 1] ?? 0;
+    const oz = origPos[origVid * 3 + 2] ?? 0;
+    let minSq = Infinity;
+    for (const vid of [u, v]) {
+      for (const t of vertTris[vid] ?? []) {
+        if (!triAlive[t]) continue;
+        const a = tv[t * 3] ?? 0;
+        const b = tv[t * 3 + 1] ?? 0;
+        const c = tv[t * 3 + 2] ?? 0;
+        if ((a === u || b === u || c === u) && (a === v || b === v || c === v)) continue;
+        const dSq = pointToTriDistSq(
+          ox, oy, oz,
+          a === u || a === v ? px : (pos[a * 3] ?? 0), a === u || a === v ? py : (pos[a * 3 + 1] ?? 0), a === u || a === v ? pz : (pos[a * 3 + 2] ?? 0),
+          b === u || b === v ? px : (pos[b * 3] ?? 0), b === u || b === v ? py : (pos[b * 3 + 1] ?? 0), b === u || b === v ? pz : (pos[b * 3 + 2] ?? 0),
+          c === u || c === v ? px : (pos[c * 3] ?? 0), c === u || c === v ? py : (pos[c * 3 + 1] ?? 0), c === u || c === v ? pz : (pos[c * 3 + 2] ?? 0),
+        );
+        if (dSq < minSq) minSq = dSq;
+      }
+    }
+    if (minSq > capSq) return false;
+  }
+  return true;
 }

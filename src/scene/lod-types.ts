@@ -147,6 +147,12 @@ export function assertFiniteBounds(center: T.Vector3, radius: number, context: s
   }
 }
 
+export function assertFiniteMatrix(matrix: T.Matrix4, context: string): void {
+  for (let i = 0; i < 16; i++) {
+    if (!Number.isFinite(matrix.elements[i])) throw new RangeError(`${context}: matrix must contain finite elements.`);
+  }
+}
+
 export function computeViewDepth(
   item: ManagedItem,
   camPos: T.Vector3,

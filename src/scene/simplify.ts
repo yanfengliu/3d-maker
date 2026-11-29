@@ -7,6 +7,7 @@ import {
   canCollapseMaterialGroups,
   edgeKey,
   MinHeap,
+  reverseEndpointsWithinCap,
   solveOptimalPoint,
   updateCollapsedAttributes,
 } from './qem-math';
@@ -69,7 +70,7 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
 
   const weldEps = Math.max(1e-7, options.weldEpsilon ?? 1e-5);
   const data = weldSourceGeometry(source, weldEps);
-  const { numVerts, numTris, pos, vCol, vUv, hasColor, weldSeam, weldColSeam, weldUvSeam, tv, triMatIdx, triCornerCol, triCornerUv, diag } = data;
+  const { numVerts, numTris, pos, origPos, vCol, vUv, hasColor, weldSeam, weldColSeam, weldUvSeam, tv, triMatIdx, triCornerCol, triCornerUv, diag } = data;
   if (numTris === 0) return buildEmptyIndexedGeometry(source);
   if (numTris <= targetTriangles) return buildPassthroughGeometry(source);
 
@@ -343,6 +344,12 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
     }
     if (maxErrorMeters !== undefined && localErr > maxErrorMeters) continue;
     if (checkCollapse(u, v, px, py, pz) < 0) continue;
+    if (
+      maxErrorMeters !== undefined
+      && !reverseEndpointsWithinCap(u, v, px, py, pz, maxErrorMeters, pos, origPos, vertTris, triAlive, tv)
+    ) {
+      continue;
+    }
 
     if (localErr > maxSurfaceError) maxSurfaceError = localErr;
     const uOrig = vertOrigTris[u];
