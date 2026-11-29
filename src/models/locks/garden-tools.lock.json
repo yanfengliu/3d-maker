@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "entries": {
+    "brass-pressure-sprayer@default": {
+      "template": "brass-pressure-sprayer",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Pressurized copper sprayer tank with reciprocating brass T-pump, coiled hose, wand, and leather strap.",
+      "recipeHash": "sha256:069c9da9e0984044ad727e97721aa938504255fb89b73bf0250de8e1c6a18eb2",
+      "standardHash": "sha256:af33cb5fdf73fc71df5cf144bf140140b3fb296e2b3550aa8ade6d3c02deb127",
+      "hdHash": "sha256:6deb0ec1ba6b1c76b6d0803f28b35616ad88bcd98cfeb7355274e06ff4a97642",
+      "clips": [
+        "Pump Pressure"
+      ],
+      "riggedParts": [
+        "PumpPlunger"
+      ],
+      "detachableParts": [
+        "ShoulderStrap"
+      ]
+    },
+    "bypass-pruning-shears@default": {
+      "template": "bypass-pruning-shears",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Forged bypass secateurs with articulated cutting jaw seated on a timber bench cradle with leather holster.",
+      "recipeHash": "sha256:455191b1fc769722c17fc58b461323ecb1238b9c16225208c1583e361b78f1ad",
+      "standardHash": "sha256:5a3d7d65309a78a80b93bada9a35f8ce38fd2db029f12eea5bb8ca88a7e09fd5",
+      "hdHash": "sha256:e4ae847c981b7c14057cdbe0e50ac3a8b6dd622663b4d03f29a02a461eaf92bc",
+      "clips": [
+        "Snip Pruners"
+      ],
+      "riggedParts": [
+        "CuttingJaw"
+      ],
+      "detachableParts": [
+        "BeltHolster"
+      ]
+    },
+    "cedar-potting-bench@default": {
+      "template": "cedar-potting-bench",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Waist-high slatted cedar potting bench with galvanized soil sink, sliding cover, pot shelf, and terracotta stack.",
+      "recipeHash": "sha256:35a37c99d096dd05a12c9d37d0f99a1440fcd9aa217b80a165a4e95890f6173f",
+      "standardHash": "sha256:2dfe647c4af1e7a4f0cab9bf13ee46ea92e45b234bd1bdebac4368b5911d49c9",
+      "hdHash": "sha256:913fdb0d8771ea8c9899e16b992e30ce81096b32fafa98f996f8a4538e32fecf",
+      "clips": [
+        "Open Soil Bin"
+      ],
+      "riggedParts": [
+        "SoilBinCover"
+      ],
+      "detachableParts": [
+        "PotStack"
+      ]
+    },
+    "copper-watering-can@default": {
+      "template": "copper-watering-can",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rolled-copper greenhouse watering can with twin loop handles, swiveling collar, and detachable brass rose.",
+      "recipeHash": "sha256:2ef88a33ad2cb62142e03d9c8e1a90332282e04fe433f99d8fafbe21f171c1c7",
+      "standardHash": "sha256:d9dc489d84054e6070bee48fee2dee60a3a3bb917e0bd57f055a74073191c76d",
+      "hdHash": "sha256:6cad64ea7498a1fc612ab808051265ae2daa38aa4a6fe51a44f2523538a60c5c",
+      "clips": [
+        "Swivel Rose"
+      ],
+      "riggedParts": [
+        "SpoutHead"
+      ],
+      "detachableParts": [
+        "WateringRose"
+      ]
+    },
+    "folding-garden-kneeler-stool@default": {
+      "template": "folding-garden-kneeler-stool",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tubular garden kneeler bench with thick foam pad, folding side assist legs, and detachable tool pockets.",
+      "recipeHash": "sha256:4b6b020e331f2fc9d030a335ca2b20479a22eb864ff2097f90c481f09809be7d",
+      "standardHash": "sha256:3bf5bf9af31ea1149711b08ec165678e8c60fe395bdb2c4b9b41289e7c24e16f",
+      "hdHash": "sha256:1dd8eadc2c441306144931bb418fae86c47cafb6e18581df6c46ba5204703e7d",
+      "clips": [
+        "Fold Kneeler"
+      ],
+      "riggedParts": [
+        "LeftLeg",
+        "RightLeg"
+      ],
+      "detachableParts": [
+        "ToolPockets"
+      ]
+    },
+    "garden-hand-trowel-set@default": {
+      "template": "garden-hand-trowel-set",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Divided wooden carrier holding forged trowel, 3-prong cultivator, and dibber with pivoting handle and twine.",
+      "recipeHash": "sha256:240cd3c0852d91dd20a41c0b3ed25093a65943b05c6c9289a6f17323641acfed",
+      "standardHash": "sha256:d162aecf35c03ed70f2ab033d87ec9da45c7fb0af79d29daffa139b58b3b9c49",
+      "hdHash": "sha256:9cedc05df128041bcf2029262ea0b96da4cf6fc1954b9aaab94c961eed39ca56",
+      "clips": [
+        "Tilt Carry Handle"
+      ],
+      "riggedParts": [
+        "CarryHandle"
+      ],
+      "detachableParts": [
+        "TwineSpool"
+      ]
+    },
+    "garden-seed-packet-chest@default": {
+      "template": "garden-seed-packet-chest",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Dovetailed oak seed chest with brass corners, hinged lid over divided seed packets, and dibber and pencil.",
+      "recipeHash": "sha256:05fad2f3caba91856217f88ff8261f42098e4420199fb235e40c5e8b84a8156b",
+      "standardHash": "sha256:71a012f42fcfda8ec081c2c5050ed6a8083b85f72b54a699b8dbd1655c9a62ce",
+      "hdHash": "sha256:b36e7fac1bfb47d0728141214096e6053f0d51b0193df22963715d6d36895b9a",
+      "clips": [
+        "Open Seed Chest"
+      ],
+      "riggedParts": [
+        "ChestLid"
+      ],
+      "detachableParts": [
+        "SeedTools"
+      ]
+    },
+    "garden-tool-rack-stand@default": {
+      "template": "garden-tool-rack-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slotted cedar tool organizer holding upright spade, fork, bow rake, and hoe with swinging hose hook and pad.",
+      "recipeHash": "sha256:67959dc00b782e55fe3fe26ef9e5c265b9d8155bec862d2891f05fc70f65b589",
+      "standardHash": "sha256:911227d1f76dc27f5b2923ed4c24347526a3c8dfc75da272b50b87171433931c",
+      "hdHash": "sha256:7b2daaf4257546fe66c12e6013339655af6a68f6b06357aa8c821b8c7e4b8856",
+      "clips": [
+        "Swing Hose Hook"
+      ],
+      "riggedParts": [
+        "HoseHook"
+      ],
+      "detachableParts": [
+        "KneelingPad"
+      ]
+    },
+    "harvest-wicker-garden-trug@default": {
+      "template": "harvest-wicker-garden-trug",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved slatted willow Sussex harvest trug with tilting bentwood handle and detachable vegetables and herbs.",
+      "recipeHash": "sha256:2a13342831114a7e9f887d89727be8592170365d226fc4f2fd6e8f75d9b5c6d5",
+      "standardHash": "sha256:d5f51e330838c295160c6aa504c08094d7ef271730a2dbc3d2ea0cc954eb44e1",
+      "hdHash": "sha256:86d6a4a17c8175316c09450c47539a6c365f65041a37ed54ae3f44364e2d9e9e",
+      "clips": [
+        "Sway Handle"
+      ],
+      "riggedParts": [
+        "TrugHandle"
+      ],
+      "detachableParts": [
+        "HarvestBundle"
+      ]
+    },
+    "long-handle-hedge-shears@default": {
+      "template": "long-handle-hedge-shears",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Wavy-blade forged hedge shears with ash handles and scissor pivot standing in a timber block with oilstone.",
+      "recipeHash": "sha256:cc0b05643d5d0f6d36e9c45def8bdcab03a94ff092c93bd652362baa0bb3e421",
+      "standardHash": "sha256:a42631ac8601c27cdb18514084e7e7676bda82c20594e660a5afd351839453fe",
+      "hdHash": "sha256:60778970dc82ba467d222272a78639029e1534db7553c94b11e364b46da9ea3e",
+      "clips": [
+        "Trim Hedge"
+      ],
+      "riggedParts": [
+        "ShearBlade"
+      ],
+      "detachableParts": [
+        "SharpeningStone"
+      ]
+    },
+    "oak-rainwater-barrel@default": {
+      "template": "oak-rainwater-barrel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Iron-banded oak rainwater barrel on timber stand with hinged leaf-screen lid, brass tap, and overflow pipe.",
+      "recipeHash": "sha256:4d89f8753aea230dff2f25fb63792e6d1b677ac7bc4a87e2e1d625af3887b635",
+      "standardHash": "sha256:20f8f2bffedf693000ed46985af57e1314e953a826faa64f039e24fa1fe2b075",
+      "hdHash": "sha256:9842ed30c655101c015f5f331268813cf690bd33ec288c58eb0eb63441763bf2",
+      "clips": [
+        "Inspect & Tap"
+      ],
+      "riggedParts": [
+        "LeafScreenLid",
+        "BrassSpigot"
+      ],
+      "detachableParts": [
+        "OverflowPipe"
+      ]
+    },
+    "orchard-tripod-ladder@default": {
+      "template": "orchard-tripod-ladder",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-legged flared ash orchard ladder with flat rungs, pivoting rear tripod pole, and hanging fruit bucket.",
+      "recipeHash": "sha256:8eb394df28e3dc8c1482cdf881a50a6df19aec5afcde2a9fd5a748041f2c1276",
+      "standardHash": "sha256:438b353c7afe8a7550764c526d5881e10513394643b2ca264dc63ae43c5cf964",
+      "hdHash": "sha256:7916e900f538f9209f8d13ecdba52262f20ff71dc26dccc964f40c6b03547a8d",
+      "clips": [
+        "Adjust Tripod Leg"
+      ],
+      "riggedParts": [
+        "RearPole"
+      ],
+      "detachableParts": [
+        "FruitBucket"
+      ]
+    },
+    "oscillating-lawn-sprinkler@default": {
+      "template": "oscillating-lawn-sprinkler",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Sled-runner lawn sprinkler with oscillating perforated brass spray bar, coupling collar, and cleaning pin.",
+      "recipeHash": "sha256:e5f5439e1f40adfae2feba211653bd5e28ee50c2e4fa3f0023ea1ff464c36217",
+      "standardHash": "sha256:ecf028895ab542b6da2ee438ed75a0db2d295059c7f9e281fbf50c049e20a856",
+      "hdHash": "sha256:b2b3594ab6321e787505149ecf4da7ccc4a9a90501bf66a902863b62ae3320b7",
+      "clips": [
+        "Oscillate Spray"
+      ],
+      "riggedParts": [
+        "SprayBar"
+      ],
+      "detachableParts": [
+        "CleaningPin"
+      ]
+    },
+    "push-reel-lawn-mower@default": {
+      "template": "push-reel-lawn-mower",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Manual cylinder mower with cast-iron spoked wheels, spinning 5-blade reel, ash T-handle, and canvas catcher.",
+      "recipeHash": "sha256:aae6dad9f88bc245f9e57bb2a442759dfa37228a7b2cc6da7e6729a1481c9f28",
+      "standardHash": "sha256:ec5b8ebd677f597f0461be8f833c582f3dc9bd2e762e8042402b8d39da95a446",
+      "hdHash": "sha256:ba5df652d4e6d1f2d0d8df63e6740c35f4133c6a558a1730d0dba0eea8308385",
+      "clips": [
+        "Mow Lawn"
+      ],
+      "riggedParts": [
+        "CuttingReel",
+        "LeftWheel",
+        "RightWheel"
+      ],
+      "detachableParts": [
+        "GrassCatcher"
+      ]
+    },
+    "rolling-garden-work-seat@default": {
+      "template": "rolling-garden-work-seat",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Four-wheel pneumatic garden trolley with swiveling tractor seat, under-seat tool basket, and drink pouch.",
+      "recipeHash": "sha256:cc629fcdc0dc588040db432513d3e07b7bc5cddc5d81480863a185f1e9e5b439",
+      "standardHash": "sha256:1bdb88af200e0533196e46df32059bde34973445e7a7966d1bd95412f69a80f4",
+      "hdHash": "sha256:4aab2bc7d68e5b33ed2670fcb537d0ef7488a8c87800444b755a57b890ce27e1",
+      "clips": [
+        "Scoot & Swivel"
+      ],
+      "riggedParts": [
+        "TractorSeat",
+        "FrontLeftWheel",
+        "FrontRightWheel"
+      ],
+      "detachableParts": [
+        "DrinkPouch"
+      ]
+    },
+    "rotary-lawn-spreader@default": {
+      "template": "rotary-lawn-spreader",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Hopper-bin lawn spreader on spoked wheels with spinning impeller disc, hinged rain cover, and flow gauge.",
+      "recipeHash": "sha256:f1529aba5d8589245d7ca9281d52a76e990373db4326500e0814a09de5d44ca5",
+      "standardHash": "sha256:a7e6ed844b2f09427883fc7b333d23802e38d3f9e34efd78cca66560a57b595e",
+      "hdHash": "sha256:cbb45076f5fe80e0c95be8ba95132dd2fb4d31bc9a28514aa9c5957dff12c267",
+      "clips": [
+        "Broadcast Seed",
+        "Open Hopper Lid"
+      ],
+      "riggedParts": [
+        "SpinnerDisc",
+        "RainCover"
+      ],
+      "detachableParts": [
+        "FlowGauge"
+      ]
+    },
+    "tumbling-compost-drum@default": {
+      "template": "tumbling-compost-drum",
+      "variation": "default",
+      "label": "Default",
+      "situation": "A-frame stand cradling a ribbed octagonal rotating compost drum with sliding hatch and harvest tray below.",
+      "recipeHash": "sha256:87df9a8b1471cf03285386af092e28f6f1da7112b8f8bd7ab22e75a43d367afa",
+      "standardHash": "sha256:51e7de807892356efc8f68a605818d1250ac67eb3dc66459426ee4e0f03cacd7",
+      "hdHash": "sha256:d67ee87c568dfd379a686da40805c94cdc2e13c6f289eaaba4f8126a17561eab",
+      "clips": [
+        "Tumble Compost",
+        "Slide Hatch"
+      ],
+      "riggedParts": [
+        "CompostDrum",
+        "LoadingHatch"
+      ],
+      "detachableParts": [
+        "HarvestTray"
+      ]
+    },
+    "vintage-garden-wheelbarrow@default": {
+      "template": "vintage-garden-wheelbarrow",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slatted ash wheelbarrow with splayed sideboards, spinning spoked wheel, carved handles, and detachable soil sack.",
+      "recipeHash": "sha256:bdc8fe0f570a4d1ab53c1dd40d9f6f5c374e529d387f699948cd414cb616e8ea",
+      "standardHash": "sha256:d525381b9afb1d71f610587344c0230f4b25cca7969ba1fb60b9aa813598a8fe",
+      "hdHash": "sha256:a06e12e5cae96e1b7cdc42f1a0e4dba567feebe71fca29cebf543b62fcc9f576",
+      "clips": [
+        "Wheel Roll"
+      ],
+      "riggedParts": [
+        "FrontWheel"
+      ],
+      "detachableParts": [
+        "SoilSack"
+      ]
+    },
+    "wheeled-garden-hose-reel@default": {
+      "template": "wheeled-garden-hose-reel",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tubular garden hose cart on twin wheels with cranked rotating drum, coiled hose, and detachable brass nozzle.",
+      "recipeHash": "sha256:7adfdd1254bfdfabc89598ec5eb9647eb68809add556efaae6d176418c940574",
+      "standardHash": "sha256:063309976de90443649328c21257af035c925219bf91e340baf95c142ea1356e",
+      "hdHash": "sha256:0740faf10cf1f6314a5b9caa9939622be309ad3dde97d4257b2adc8649fe1c8d",
+      "clips": [
+        "Reel Hose"
+      ],
+      "riggedParts": [
+        "HoseDrum"
+      ],
+      "detachableParts": [
+        "SprayNozzle"
+      ]
+    },
+    "wooden-soil-sifter-bench@default": {
+      "template": "wooden-soil-sifter-bench",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cedar trestle sifter frame with sliding wire-mesh screen box over galvanized catch tub and hand scoop.",
+      "recipeHash": "sha256:1a8f84671604e4933e4108890727a41dee66dc8cc3309e18aede550144dcf69e",
+      "standardHash": "sha256:02b9131fd1c5661acfd49a24f68b4d5b422d12afcf90be2486560a9c9791acaf",
+      "hdHash": "sha256:6659e1efd7ef7dcf0251d4bb2274bc60f143d103673edcf524ce3e2a49d45b81",
+      "clips": [
+        "Riddle Soil"
+      ],
+      "riggedParts": [
+        "SifterTray"
+      ],
+      "detachableParts": [
+        "SoilScoop"
+      ]
+    }
+  },
+  "repairs": []
+}
