@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "entries": {
+    "bamboo-privacy-planter@default": {
+      "template": "bamboo-privacy-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Contemporary slatted cedar-and-slate privacy planter box with tall swaying bamboo culms and a detachable front brass strip.",
+      "recipeHash": "sha256:697d93833d86db6b9b9281d10a8ff7d0ff29b50def1984317ded915183b35599",
+      "standardHash": "sha256:ed36aeed621cb8803f8cc48fbb2bd4724492dfd2cd7a4cab52849665dd2ba369",
+      "hdHash": "sha256:57fe69f59ec1f0dc4e60573881dc48b1cafbec677204f7ea9be71b5063978ed8",
+      "clips": [
+        "Bamboo Wind Rustle"
+      ],
+      "riggedParts": [
+        "BambooCulms"
+      ],
+      "detachableParts": [
+        "BrassStrip"
+      ]
+    },
+    "cedar-raised-garden-bed@default": {
+      "template": "cedar-raised-garden-bed",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Framed cedar timber raised vegetable bed with soil rows, swaying leafy tops, hinged cold-guard rim, and detachable markers.",
+      "recipeHash": "sha256:a6a5c7b7a4aae046548c337d2b471f1d8d9e93119895de7e738d14d0ef6728a3",
+      "standardHash": "sha256:385a8bf87f286504cf8d56816c44c7ddd3fbac9d5974b3f62db0dccb02a74cb1",
+      "hdHash": "sha256:a31c64b45957412aa653571653d79cf6575c55262375df9e8df48166506e0dbe",
+      "clips": [
+        "Garden Breeze & Guard"
+      ],
+      "riggedParts": [
+        "ColdGuardRim",
+        "VegetableTops"
+      ],
+      "detachableParts": [
+        "PlantMarkers"
+      ]
+    },
+    "citrus-orangery-tub@default": {
+      "template": "citrus-orangery-tub",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Slatted square Versailles timber orangery tub with hinged root-check panel, swaying lemon tree crown, and detachable brass plates.",
+      "recipeHash": "sha256:37f490d2aca36bddf618375cd6054736163b794cb806f84f7f5232d11b9fa164",
+      "standardHash": "sha256:b124743362235490d062005c2862454d62e8f018d7074866e0c27c59861e5695",
+      "hdHash": "sha256:36010eb4830c8a0704a2b6d901a3c12585f4b6f8f4600da71c69470b0a86981f",
+      "clips": [
+        "Orangery Check & Sway"
+      ],
+      "riggedParts": [
+        "RootCheckPanel",
+        "CitrusCrown"
+      ],
+      "detachableParts": [
+        "CornerPlates"
+      ]
+    },
+    "climbing-rose-obelisk@default": {
+      "template": "climbing-rose-obelisk",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Pyramidal cedar-and-iron garden trellis wrapped in flowering rose vines with a swaying rose crown and detachable finial sphere.",
+      "recipeHash": "sha256:8133a32d894d3728895c60faa4740b8e658597b58222e7cdae25b31043943587",
+      "standardHash": "sha256:e1a2031b3003a5bb6e2b1134ae286feb8e4e73fe5affe43647292e8a10c0f50d",
+      "hdHash": "sha256:229144fb309aaa789d3fb1e85ff38322b6bb10d62e1eb71fc191ddccb730dddc",
+      "clips": [
+        "Rose Crown Sway"
+      ],
+      "riggedParts": [
+        "RoseCrown"
+      ],
+      "detachableParts": [
+        "FinialSphere"
+      ]
+    },
+    "hanging-fern-shepherd-stand@default": {
+      "template": "hanging-fern-shepherd-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved wrought-iron shepherd crook stand supporting twin swinging coir fern baskets and a detachable brass watering tag.",
+      "recipeHash": "sha256:21bd2f2b761f02e9c34e8a9017f60637c4f579ebaa1ba891a916f1ed7a3eddc9",
+      "standardHash": "sha256:846a4578ee8f0c33cdf2811553f5690215f4b14ee834835b071bab83ba2015ed",
+      "hdHash": "sha256:40a183202680aa786a3b4d927b467c22e441a89fe3aa632cdadee50d0c61cc32",
+      "clips": [
+        "Hanging Basket Sway"
+      ],
+      "riggedParts": [
+        "LeftFernBasket",
+        "RightFernBasket"
+      ],
+      "detachableParts": [
+        "WateringTag"
+      ]
+    },
+    "hydrangea-planter-trough@default": {
+      "template": "hydrangea-planter-trough",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Carved mossy limestone trough filled with lush swaying hydrangea blooms and trimmed with detachable corner bronze plaques.",
+      "recipeHash": "sha256:b1a36dc25cb74cf7e90947315d0dd1abd4a7cb22ffc5db45e6e489b43a6b38f0",
+      "standardHash": "sha256:6607375c9811280279ba6e406686fbc156192c3a0c162649ed56fb6e183a784f",
+      "hdHash": "sha256:4f264f8a4115e6b323688b638430fa3c65c667b66d5226d7d44247fae28bdd87",
+      "clips": [
+        "Hydrangea Sway"
+      ],
+      "riggedParts": [
+        "HydrangeaBlooms"
+      ],
+      "detachableParts": [
+        "BronzePlaques"
+      ]
+    },
+    "japanese-maple-planter@default": {
+      "template": "japanese-maple-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Octagonal dark granite planter holding a gnarled tiered crimson Japanese maple swaying above detachable moss-stone rocks.",
+      "recipeHash": "sha256:b776d7c2311d1d4cd9e72747ddf5d7376078b33ca18a1f03baa034fa3c865e37",
+      "standardHash": "sha256:766147f355d19d449cd8ca2afaa42f5965d4e29b849f9d4bcd81cfca652cf0c5",
+      "hdHash": "sha256:826aabb4f2fb11f757db4fab3b452c0beba1885dba816ccf8923525c7d4c0ccc",
+      "clips": [
+        "Maple Autumn Breeze"
+      ],
+      "riggedParts": [
+        "MapleCanopy"
+      ],
+      "detachableParts": [
+        "MossRocks"
+      ]
+    },
+    "lavender-barrel-planter@default": {
+      "template": "lavender-barrel-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Iron-hooped oak half-barrel overflowing with swaying purple lavender spikes and paired with a detachable wooden stake sign.",
+      "recipeHash": "sha256:bdbd91604fac5b30e699275057b0d7fee217e40e5c6484aa23d3cf3e0671a95c",
+      "standardHash": "sha256:0da958436352650eaa4866507cba7cd6dafb4e6558b5355bbf9619ff77cea4b5",
+      "hdHash": "sha256:6fd18610196babecbee568381a4c49863fe8f94d9409e06ebbd89831d0c03231",
+      "clips": [
+        "Lavender Breeze"
+      ],
+      "riggedParts": [
+        "LavenderSpikes"
+      ],
+      "detachableParts": [
+        "StakeSign"
+      ]
+    },
+    "mediterranean-olive-urn@default": {
+      "template": "mediterranean-olive-urn",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fluted terracotta amphora holding a gnarled olive trunk and swaying silvery-green canopy above a detachable clay drip dish.",
+      "recipeHash": "sha256:780201af99ae15ef17596e91cefd9f49dcf5aa2f4acd5da66bb67c543415c195",
+      "standardHash": "sha256:c6bca5a25282cab5cf7188f5a42750a9f835f41a061d3890bce47a042533ee31",
+      "hdHash": "sha256:fff447b4f6ca7682b8c7e207cf5a80735e438ba19a8b728a6782825e5e6876b7",
+      "clips": [
+        "Olive Breeze"
+      ],
+      "riggedParts": [
+        "OliveCanopy"
+      ],
+      "detachableParts": [
+        "DripDish"
+      ]
+    },
+    "ornamental-grass-planter@default": {
+      "template": "ornamental-grass-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Weathered corten-steel and cedar trough filled with arched swaying fountain grass plumes and a detachable river-stone border.",
+      "recipeHash": "sha256:17711161a9983b3adb1368df7b52a142c5ef486a87bb624b74b0a8b659e11f18",
+      "standardHash": "sha256:804312e894ce21b6c8571137e1047baae949544ca281bb2bab842f9835ca34a2",
+      "hdHash": "sha256:5031029e8d0c58d010b4e833255749079229598712a77a5b4313e02f946150fa",
+      "clips": [
+        "Fountain Grass Wave"
+      ],
+      "riggedParts": [
+        "GrassPlumes"
+      ],
+      "detachableParts": [
+        "RiverStoneBorder"
+      ]
+    },
+    "pumpkin-patch-mound@default": {
+      "template": "pumpkin-patch-mound",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Mulched autumn garden mound woven with curling vines, ribbed harvest pumpkins, swaying leaves, and a detachable wooden crate.",
+      "recipeHash": "sha256:2d05d543778c5992328d516ef7810eb4c0234711e1ca95ec4f02951e08391f5f",
+      "standardHash": "sha256:7e862a6247caec90c884b781f1c143577e0b9a94742b5a4970d1189791be8511",
+      "hdHash": "sha256:8ec21bd21f0f945cfed745d2d0baedd3a4172747f664476f11b057af051b6447",
+      "clips": [
+        "Autumn Patch Breeze"
+      ],
+      "riggedParts": [
+        "SquashLeaves"
+      ],
+      "detachableParts": [
+        "HarvestCrate"
+      ]
+    },
+    "spiral-boxwood-topiary@default": {
+      "template": "spiral-boxwood-topiary",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Carved limestone pedestal urn holding a helically sheared evergreen boxwood topiary swaying gently above a detachable clay collar.",
+      "recipeHash": "sha256:17d36efa03fd90dda4cd4cb3911e79f7fcfe08b43b43e93dbfb920cff06c1a48",
+      "standardHash": "sha256:af75918580a9a11e8f1b6c80b122c154d6b5b062d731442aca0344bbb530cb9b",
+      "hdHash": "sha256:63f0c8491a2967e7aa2ff67727a82ea5107635d54963db7b3f914c01f74f9873",
+      "clips": [
+        "Topiary Breeze"
+      ],
+      "riggedParts": [
+        "TopiarySpiral"
+      ],
+      "detachableParts": [
+        "TerracottaCollar"
+      ]
+    },
+    "strawberry-clay-tower@default": {
+      "template": "strawberry-clay-tower",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Multi-pocket terracotta strawberry jar on a rotating stone plinth sprouting leaves and red berries beneath a detachable clay lid.",
+      "recipeHash": "sha256:246de395f2574523a8c48a655bfe8d8a481c6892e851374d737898a4949e3de3",
+      "standardHash": "sha256:268dcdbbf6f2753421357e805948866707d823215b83f38352d07e4017d961a8",
+      "hdHash": "sha256:1718831706b852bb8684fae6b86eb2ef0b0f554ae3663c1298dcdbbdd749154f",
+      "clips": [
+        "Strawberry Jar Turn"
+      ],
+      "riggedParts": [
+        "JarPlinth"
+      ],
+      "detachableParts": [
+        "ClayCrownLid"
+      ]
+    },
+    "succulent-rockery-dish@default": {
+      "template": "succulent-rockery-dish",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Shallow carved granite stone bowl on a rotating pedestal with alpine succulent rosettes, pebbles, and a detachable bronze frog charm.",
+      "recipeHash": "sha256:110070acb21ddeeeb7a22eebc1ef491bbc3ab3c46a3502991bb1bc23ec336774",
+      "standardHash": "sha256:58ce426c921e8cfe4ae45f5bbebb17b1d05e91ad7f303fa2f38e00265b1919f6",
+      "hdHash": "sha256:99a2abb1dc9d8aa5c97ddd09d4ed72fdac682c6b0db6ab10be42e44e3e9ff9e3",
+      "clips": [
+        "Rockery Showcase Turn"
+      ],
+      "riggedParts": [
+        "DishPedestal"
+      ],
+      "detachableParts": [
+        "FrogCharm"
+      ]
+    },
+    "sunflower-lattice-planter@default": {
+      "template": "sunflower-lattice-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cedar planter box backed by a tall diamond lattice supporting swaying golden sunflowers with a detachable side seed box.",
+      "recipeHash": "sha256:269fbd2c52e9d7faf192d3c33f8bd195ef616e9fc403cc1c80cc535e1c7c26fa",
+      "standardHash": "sha256:94228f7f84c7307ec584f3e9c60a04ed9736d00597fb47dc30593d541c07285b",
+      "hdHash": "sha256:5e747abbba836e8345aa7757695f496ada196736730aee20e0b7cd19389fbe28",
+      "clips": [
+        "Sunflower Nod"
+      ],
+      "riggedParts": [
+        "SunflowerStalks"
+      ],
+      "detachableParts": [
+        "SeedBox"
+      ]
+    },
+    "terracotta-tiered-planter@default": {
+      "template": "terracotta-tiered-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-tier terracotta clay bowl planter with spilling rosemary and thyme, rotating upper herb turret, and detachable saucer.",
+      "recipeHash": "sha256:c06871f7128e4d24c78a2462df880807ed301cff821b549a4507547de41b912b",
+      "standardHash": "sha256:330eeb6e4d3054d4cc360612b51614d9beaeecc87bd056c9d6b391391da0458f",
+      "hdHash": "sha256:affcc2a3c88afbdb7322f22a173bf8e7f211dd40279fd4b2305df6be4af9670a",
+      "clips": [
+        "Sun Turntable"
+      ],
+      "riggedParts": [
+        "HerbTurret"
+      ],
+      "detachableParts": [
+        "ClaySaucer"
+      ]
+    },
+    "tulip-windowbox-stand@default": {
+      "template": "tulip-windowbox-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Scrolled wrought-iron waist-high stand holding a scalloped cedar window box with swaying tulips and a detachable glass watering bulb.",
+      "recipeHash": "sha256:3ceab8b32bb659719819c248c3c01b9b1b29a5218e2cde0cf615b8b85b7b59e1",
+      "standardHash": "sha256:0164bc96a6c7ca96bcbc56beda8f2675291a980472bf79fc1f58ac44a269b701",
+      "hdHash": "sha256:7f6271a2d0cb66c4f8439ae9b42e52e7b29ff198d9a2a24c566d5e6af4a2775e",
+      "clips": [
+        "Spring Tulip Breeze"
+      ],
+      "riggedParts": [
+        "TulipBlooms"
+      ],
+      "detachableParts": [
+        "WateringBulb"
+      ]
+    },
+    "vertical-herb-wall-rack@default": {
+      "template": "vertical-herb-wall-rack",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cedar A-frame vertical herb stand with a hinged rear leg, three tilting galvanized herb troughs, and detachable copper labels.",
+      "recipeHash": "sha256:66c418b33c9bc160bb0afe70ac68c42d18e43a3fd301a9f514a8950630d5b8f1",
+      "standardHash": "sha256:449df0789fbd44522855b0f0bff424ca5786883a2eaa0793e958b1fc628ded85",
+      "hdHash": "sha256:059ffed22d09a4761d024f184f83acf45e7642f718d6f34b7d6917f79e57e022",
+      "clips": [
+        "Sun-Tilt Herb Troughs"
+      ],
+      "riggedParts": [
+        "RearLeg",
+        "TopTrough",
+        "MidTrough",
+        "LowTrough"
+      ],
+      "detachableParts": [
+        "CopperLabels"
+      ]
+    },
+    "wisteria-patio-planter@default": {
+      "template": "wisteria-patio-planter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Glazed ceramic bonsai planter with a miniature cedar pergola draped in swaying purple wisteria racemes above a detachable tray.",
+      "recipeHash": "sha256:3d0a24a52af5f13ce3d403082b2da4fe0b24867c0f67f45274393c7638886850",
+      "standardHash": "sha256:449577d57f2b20f20bb4c5d5289b2ff22f70321602ae80d982be15a940076ec5",
+      "hdHash": "sha256:60ddc2973735627545f1bfe5021429af79e61708577964e9b092fd4d5e38533a",
+      "clips": [
+        "Wisteria Cascade Sway"
+      ],
+      "riggedParts": [
+        "WisteriaRacemes"
+      ],
+      "detachableParts": [
+        "DripTray"
+      ]
+    },
+    "wrought-iron-flower-cart@default": {
+      "template": "wrought-iron-flower-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Ornate wrought-iron wheeled floral barrow with spinning spoked wheels, tiered cedar bloom boxes, and detachable chalkboard sign.",
+      "recipeHash": "sha256:cfccfc31f3d734d0e4d174fa95e0bab81518535d33ec7474e7b31b2f91b24f6a",
+      "standardHash": "sha256:a71201c88974ed714fc96edb19ce936d00232491c65394a8d81f036dce1b04c8",
+      "hdHash": "sha256:b26d25ad922f488c28968b1b50a274ff4cb66a66469a0050d6ce9998c674bb8e",
+      "clips": [
+        "Cart Roll"
+      ],
+      "riggedParts": [
+        "LeftWheel",
+        "RightWheel"
+      ],
+      "detachableParts": [
+        "ChalkboardSign"
+      ]
+    }
+  },
+  "repairs": []
+}
