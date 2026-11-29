@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { registerSand3dReader } from './sand3d-registry';
 import { expandInstancedBounds } from '../instanced-bounds';
 import {
   axisTuple,
@@ -379,3 +380,5 @@ export function readSand3dCapabilities(
     ...(Object.keys(initialPose).length ? { state: { pose: initialPose } } : {}),
   };
 }
+
+registerSand3dReader(readSand3dCapabilities);

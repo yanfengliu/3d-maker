@@ -2,7 +2,7 @@ import * as T from 'three';
 import { computeRestRootWorld } from './compose-scope';
 import { findOwnNodeByName, getRiggedRestPose, hasHiddenAncestor, resolveLiveRiggedParts, traverseOwnSubtree } from './compose-tree';
 import { axisTuple, buildSweepSampleValues, listMimicFollowers, propagateMimicValues, slideOffsetFactor } from './rig-math';
-import { readSand3dCapabilities } from './sand3d';
+import { readRegisteredSand3dCapabilities } from './sand3d-registry';
 import {
   readCapabilities,
   type AssetCapabilities,
@@ -104,7 +104,7 @@ function isDescendantOf(candidate: T.Object3D, ancestor: T.Object3D, stopAt?: T.
 export function checkRiggedSweep(root: T.Object3D, options: RiggedSweepOptions = {}): RiggedSweepReport {
   const tolerance = options.tolerance ?? 0.015;
   const defaultObstacles = options.obstacles ?? [];
-  const caps = options.capabilities ?? readCapabilities(root) ?? readSand3dCapabilities(root);
+  const caps = options.capabilities ?? readCapabilities(root) ?? readRegisteredSand3dCapabilities(root);
   if (!caps || !caps.riggedParts.length) return { valid: true, checkedParts: 0, issues: [] };
 
   const prefix = options.nodePrefix ?? '';

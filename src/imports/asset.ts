@@ -1,4 +1,5 @@
 import { Color, Group } from 'three';
+import '../capabilities/sand3d';
 import { refreshLegacyInstanceDimensions } from '../capabilities/measure-dimensions';
 import type { GLTFLoader as GltfLoaderClass } from 'three/addons/loaders/GLTFLoader.js';
 import { createAssetController, inspectAsset, type AssetController } from '../capabilities/runtime';
@@ -13,8 +14,8 @@ import {
 import { abortableDelay } from '../data/polyfork';
 import { buildPolyforkCapabilities, fetchPolyforkDetail } from '../data/polyfork-detail';
 import { cacheGlb, downloadPolyforkGlb, getCachedGlb } from './glb-cache';
-import { applyPalette, buildPalette, listPaintSlots, validatePaint, type ImportPalette } from './paint';
-export { listPaintSlots };
+import { applyPalette, buildPalette, colorwayPaintPatch, listPaintSlots, pickPaintSlot, validatePaint, type ImportPalette } from './paint';
+export { colorwayPaintPatch, listPaintSlots, pickPaintSlot };
 
 let gltfLoaderPromise: Promise<{ GLTFLoader: typeof GltfLoaderClass }> | null = null;
 function loadGltfLoader() {

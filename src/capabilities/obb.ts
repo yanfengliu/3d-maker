@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { computeRestRootWorld, isAssetRootHidden } from './compose-scope';
 import { findOwnNodeByName, hasHiddenAncestor, isHiddenPartName, mountLocalMatrix } from './compose-tree';
-import { readSand3dCapabilities } from './sand3d';
+import { readRegisteredSand3dCapabilities } from './sand3d-registry';
 import {
   readCapabilities,
   type AssetCapabilities,
@@ -427,7 +427,7 @@ export function resolveAssetVolumes(
   const includeColliders = options.includeColliders ?? true;
   const includeClearanceZones = options.includeClearanceZones ?? true;
   const includeNoneLayer = options.includeNoneLayer ?? false;
-  const caps = item.capabilities ?? (item.object ? (readCapabilities(item.object) ?? readSand3dCapabilities(item.object) ?? undefined) : undefined);
+  const caps = item.capabilities ?? (item.object ? (readCapabilities(item.object) ?? readRegisteredSand3dCapabilities(item.object) ?? undefined) : undefined);
   if (!caps) return [];
 
   if (item.object) item.object.updateMatrixWorld(true);

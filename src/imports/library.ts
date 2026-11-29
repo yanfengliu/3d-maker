@@ -1,14 +1,21 @@
 import type { AssetCapabilities } from '../capabilities/schema';
+import type * as ModelPaintUi from '../ui/model-paint';
 import type * as ImportAsset from './asset';
 import type { ImportEdits, ImportedAsset, ImportSource } from './asset';
 import { publishImportChange } from './changes';
 
 type ImportAssetModule = typeof ImportAsset;
+type ModelPaintUiModule = typeof ModelPaintUi;
 let assetModule: ImportAssetModule | null = null;
+let paintUiModule: ModelPaintUiModule | null = null;
 let assetPromise: Promise<ImportAssetModule> | null = null;
 
 function loadAssetModule(): Promise<ImportAssetModule> {
-  assetPromise ??= import('./asset').then(mod => { assetModule = mod; return mod; });
+  assetPromise ??= Promise.all([import('./asset'), import('../ui/model-paint')]).then(([mod, ui]) => {
+    assetModule = mod;
+    paintUiModule = ui;
+    return mod;
+  });
   return assetPromise;
 }
 
@@ -25,6 +32,27 @@ export function openPolyforkGlbLazy(
 export function applyLoadedImportEdits(asset: ImportedAsset, next: ImportEdits): void {
   if (!assetModule) throw new Error('Import asset module is not loaded.');
   assetModule.applyImportEdits(asset, next);
+}
+
+export function listLoadedPaintSlots(asset: ImportedAsset): ReturnType<ImportAssetModule['listPaintSlots']> {
+  return assetModule ? assetModule.listPaintSlots(asset) : [];
+}
+
+export function pickLoadedPaintSlot(
+  ...args: Parameters<ImportAssetModule['pickPaintSlot']>
+): ReturnType<ImportAssetModule['pickPaintSlot']> {
+  return assetModule ? assetModule.pickPaintSlot(...args) : null;
+}
+
+export function colorwayLoadedPaintPatch(
+  ...args: Parameters<ImportAssetModule['colorwayPaintPatch']>
+): ReturnType<ImportAssetModule['colorwayPaintPatch']> {
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  return assetModule.colorwayPaintPatch(...args);
+}
+
+export function showLoadedModelPaint(...args: Parameters<ModelPaintUiModule['showModelPaint']>): void {
+  paintUiModule?.showModelPaint(...args);
 }
 
 export interface ImportEntry {

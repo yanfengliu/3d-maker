@@ -37,6 +37,11 @@ export default defineConfig(({ mode }) => {
           output: {
             entryFileNames: '[name].js',
             chunkFileNames: 'chunks/[name]-[hash].js',
+            codeSplitting: {
+              groups: [
+                { name: 'catalog-meta', test: /src[\\/]models[\\/](?:collections[\\/]meta|expansion[\\/](?:meta|.*-meta-helpers))/ },
+              ],
+            },
           },
         },
         copyPublicDir: false,
@@ -51,8 +56,9 @@ export default defineConfig(({ mode }) => {
         output: {
           codeSplitting: {
             groups: [
-              { name: 'three-vendor', test: /node_modules[\\/]three[\\/](?:build|src|examples[\\/]jsm[\\/](?:controls|environments))/ },
-              { name: 'catalog-meta', test: /src[\\/]models[\\/](?:collections[\\/]meta|expansion[\\/]meta)/ },
+              { name: 'three-vendor', test: /node_modules[\\/]three[\\/](?:build|src|examples[\\/]jsm[\\/](?:controls|environments|utils[\\/]BufferGeometryUtils))/ },
+              { name: 'catalog-meta', test: /src[\\/]models[\\/](?:collections[\\/]meta|expansion[\\/](?:meta|.*-meta-helpers))/ },
+              { name: 'studio-core', test: /src[\\/](?:capabilities[\\/](?:schema|spatial-schema|compose-schema|rig-math|rig-schedule|compose-tree|compose-scope|runtime|param-schema)|models[\\/](?:parts|hd-detail|hd-geometry|hd-suit))/ },
             ],
           },
         },

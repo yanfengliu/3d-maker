@@ -13,11 +13,9 @@ import { saveAsset } from '../data/inventory';
 import type { ImportedAsset, ImportEdits } from '../imports/asset';
 import { subscribeImportChanges } from '../imports/changes';
 import {
-  applyLoadedImportEdits, openLocalGlbLazy, openPolyforkGlbLazy, openSavedImport, saveImport,
+  applyLoadedImportEdits, listLoadedPaintSlots, openLocalGlbLazy, openPolyforkGlbLazy, openSavedImport, saveImport,
 } from '../imports/library';
-import { listPaintSlots } from '../imports/paint';
-import { buildStudioModel, ensureStudioTemplateLoaded, needsExpansionLoad } from '../models/studio-build';
-import { optimizeForGame } from '../models/optimize-game';
+import { buildStudioModel, ensureStudioTemplateLoaded, needsExpansionLoad, optimizeStudioModel } from '../models/studio-build';
 import { el, notify, report } from '../ui/dom';
 import { icon } from '../ui/icons';
 import { layout } from '../ui/layout';
@@ -153,7 +151,7 @@ function runForTemplate(template: string, variation: string | undefined, commit:
 
 function replaceOriginal(next: Recipe, prevState?: ReturnType<AssetController['getState']>) {
   const built = buildStudioModel(next);
-  optimizeForGame(built);
+  optimizeStudioModel(built);
   originalController?.dispose();
   originalController = createAssetController(built);
   recipe = next;
@@ -217,7 +215,7 @@ function choose(next: Recipe, id?: string, signal?: AbortSignal): Promise<void> 
   const valid = parseRecipe(next);
   return runForTemplate(valid.template, valid.variation, () => {
     const model = buildStudioModel(valid);
-    optimizeForGame(model);
+    optimizeStudioModel(model);
     imported?.controller.dispose();
     originalController?.dispose();
     recipe = valid;
@@ -337,7 +335,7 @@ function applyRecipe(input: unknown, carryPose = true): Promise<void> | void {
 const openRemote = (id: string, title: string, signal?: AbortSignal) =>
   openImport(() => openPolyforkGlbLazy(id, title, signal), undefined, signal);
 const getImportEdits = () => imported ? structuredClone(imported.edits) : null;
-const paintSlots = () => imported ? listPaintSlots(imported) : [];
+const paintSlots = () => imported ? listLoadedPaintSlots(imported) : [];
 
 function setImportEdits(edits: ImportEdits) {
   if (!imported) throw new Error('Open an imported GLB first.');
