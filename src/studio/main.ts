@@ -74,6 +74,7 @@ function toolbar() {
   if (imported?.source.kind === 'polyfork') source.href = 'https://polyfork.dev/asset/' + encodeURIComponent(imported.source.assetId);
   else source.removeAttribute('href');
   el('save').innerHTML = icon(selection.id ? 'save' : 'plus', 16) + (selection.id ? ' Save changes' : ' Save to inventory');
+  shelf.showModelTags(row?.tags ?? []);
   ui.syncViewportTools();
 }
 
@@ -471,7 +472,7 @@ const api = createAgentApi({
     stopPartPreviewAnimation();
     stage.setClip(index); stage.play(true); ui.renderControls();
   },
-  syncRigEdits, refreshRig: ui.refreshRig, syncViewportTools: ui.syncViewportTools, applyPreset: ui.applyPreset, setProjection, setView,
+  syncRigEdits, refreshRig: ui.refreshRig, syncViewportTools: ui.syncViewportTools, applyPreset: ui.applyPreset, setProjection, setView, setBrowseFilter: shelf.setBrowseFilter,
 });
 declare global { interface Window { forgeStudio: ForgeStudioApi; __shotReady: boolean; } }
 window.forgeStudio = api;

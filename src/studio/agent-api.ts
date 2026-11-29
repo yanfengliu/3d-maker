@@ -1,12 +1,20 @@
 import type { AssetController } from '../capabilities/runtime';
 import type { AssetCapabilities, ColorwayPresetSpec } from '../capabilities/schema';
-import { catalog, listVariations, type Recipe } from '../data/recipe';
+import {
+  catalog,
+  listTags,
+  listVariations,
+  searchCatalog,
+  type CatalogSearchQuery,
+  type Recipe,
+} from '../data/recipe';
 import { readInventory } from '../data/inventory';
 import { listImports, type ImportedAsset, type ImportEdits } from '../imports';
 import { showPlayback } from '../ui/inspector';
 import { stopPartPreviewAnimation } from '../ui/model-parts';
 import type { ExportOptions } from './export';
 import type { Projection } from './projection';
+import type { ActiveBrowseFilter, BrowseFilterPatch } from './shelf';
 import type { View, Viewport } from './viewport';
 
 export interface PaintSlotSummary {
@@ -39,6 +47,7 @@ export interface StudioHost {
   applyPreset: (preset: ColorwayPresetSpec) => void;
   setProjection: (projection: Projection) => void;
   setView: (view: View) => void;
+  setBrowseFilter: (patch: BrowseFilterPatch) => ActiveBrowseFilter;
 }
 
 export function createAgentApi(host: StudioHost) {
@@ -61,6 +70,9 @@ export function createAgentApi(host: StudioHost) {
 
   return {
     listTemplates: () => structuredClone(catalog),
+    searchTemplates: (query?: string | CatalogSearchQuery) => structuredClone(searchCatalog(query)),
+    listTags: (query?: string | CatalogSearchQuery) => structuredClone(listTags(query)),
+    setBrowseFilter: (patch: BrowseFilterPatch) => host.setBrowseFilter(patch),
     listVariations: (template?: string) => structuredClone(listVariations(template)),
     getRecipe: host.getRecipe,
     applyRecipe: host.applyRecipe,

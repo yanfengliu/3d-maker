@@ -282,7 +282,7 @@ export async function verifyBrowsing(page, fixture, out) {
   await page.screenshot({ path: join(out, 'inventory-category.png') });
 
   // A failed remote search leaves the current model intact and the page can recover in place.
-  const fieldOrigChars = templates.filter(row => row.category === 'Character' && row.recipe.name.toLowerCase().includes('field')).length;
+  const fieldOrigChars = await page.evaluate(() => window.forgeStudio.searchTemplates({ text: 'Field', category: 'character' }).total);
   fixture.failNext();
   await page.locator('#inventorySearch').fill('Field');
   await page.locator('#inventoryRetry').waitFor();
@@ -354,4 +354,31 @@ export async function verifyBrowsing(page, fixture, out) {
   await category(page, 'character').click();
   await waitGrid(page, Math.min(PAGE_SIZE, origChars));
   await open(page, 'Field Pilot').click();
+
+  // Verify versatile tag search across UI pills, #tag search, model tag pills, and window.forgeStudio API.
+  const tagApiCheck = await page.evaluate(() => {
+    const luggage = window.forgeStudio.searchTemplates({ tags: ['airport', 'luggage'] });
+    const inline = window.forgeStudio.searchTemplates('#airport -tag:suitcase');
+    const tags = window.forgeStudio.listTags({ tags: ['airport'] });
+    return { luggageTotal: luggage.total, inlineTotal: inline.total, hasAirportTag: tags.some(t => t.tag === 'airport') };
+  });
+  assert.ok(tagApiCheck.luggageTotal >= 14, 'Expected >= 14 airport+luggage models via searchTemplates');
+  assert.ok(tagApiCheck.inlineTotal > 0 && tagApiCheck.inlineTotal < tagApiCheck.luggageTotal, 'Expected negative tag exclusion to narrow results');
+  assert.ok(tagApiCheck.hasAirportTag, 'Expected listTags() to expose airport tag');
+
+  await page.evaluate(() => window.forgeStudio.setBrowseFilter({ source: 'original', category: 'all', query: '', tags: ['airport'] }));
+  await waitGrid(page, Math.min(PAGE_SIZE, tagApiCheck.luggageTotal));
+  await page.locator('#activeFilters [data-clear-filter="tag"][data-clear-value="airport"]').waitFor({ state: 'visible' });
+  await page.clock.fastForward(200);
+  await page.screenshot({ path: join(out, 'tag-search-active.png') });
+  await page.locator('#inventoryTags button[data-tag="suitcase"]').click();
+  await page.locator('#activeFilters [data-clear-filter="tag"][data-clear-value="suitcase"]').waitFor({ state: 'visible' });
+  await page.locator('#activeFilters [data-clear-filter="all"]').click();
+  await page.waitForFunction(
+    expected => new RegExp('\\b' + expected + '\\b').test(document.querySelector('#inventoryTotal')?.textContent ?? ''),
+    String(totalAssets),
+  );
+  await page.locator('#assetTags button[data-model-tag]').first().click();
+  await page.locator('#activeFilters [data-clear-filter="tag"]').first().waitFor({ state: 'visible' });
+  await page.locator('#activeFilters [data-clear-filter="tag"]').first().click();
 }

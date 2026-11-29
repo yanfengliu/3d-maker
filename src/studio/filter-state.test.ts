@@ -18,9 +18,11 @@ describe('inventory filter toggle state formatting', () => {
 
   it('builds removable filter chips for every active filter', () => {
     expect(buildActiveFilterChips({ source: 'all', category: 'all', query: '   ' }, 'All assets', 'All categories')).toEqual([]);
-    expect(buildActiveFilterChips({ source: 'original', category: 'character', query: ' knight ' }, 'Originals', 'Characters')).toEqual([
+    expect(buildActiveFilterChips({ source: 'original', category: 'character', query: ' knight ', tags: ['medieval', 'brass'] }, 'Originals', 'Characters')).toEqual([
       { kind: 'source', label: 'Source: Originals' },
       { kind: 'category', label: 'Category: Characters' },
+      { kind: 'tag', value: 'medieval', label: '#medieval' },
+      { kind: 'tag', value: 'brass', label: '#brass' },
       { kind: 'query', label: 'Search: “knight”' },
     ]);
   });

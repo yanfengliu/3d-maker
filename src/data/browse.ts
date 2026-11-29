@@ -1,14 +1,21 @@
-import { catalog, type Recipe, type TemplateId } from './recipe';
+import { catalog, type CatalogEntry, type Recipe, type TemplateId } from './recipe';
 import type { SavedAsset } from './inventory';
 import type { ImportEntry } from '../imports/library';
-import { extraAssetsMeta } from '../models/collections/meta';
-import { expansionMeta } from '../models/expansion/meta';
 import {
   PolyforkRateLimitError,
   searchPolyfork,
   type PolyforkAsset,
   type PolyforkPage,
 } from './polyfork';
+import {
+  countTags,
+  deriveCatalogTags,
+  parseSearchQuery,
+  scoreCatalogRecord,
+  stripTagOperatorsForRemote,
+  type TagCount,
+  type TaggedCatalogRecord,
+} from './tags';
 
 import legacyIds from './legacy-humanoids.json';
 
@@ -37,6 +44,7 @@ export interface BrowseQuery {
   source: BrowseSource;
   category: BrowseCategory | 'all';
   query: string;
+  tags?: readonly string[];
   page: number;
   pageSize?: number;
 }
@@ -49,6 +57,7 @@ interface Card {
   title: string;
   category: BrowseCategory;
   thumbnailUrl: string;
+  tags?: readonly string[];
 }
 export type BrowseItem = Card & (
   { source: 'original'; recipe: Recipe } |
@@ -64,23 +73,10 @@ export interface BrowsePage {
   retryAfterMs?: number;
 }
 
-const starterCategories: Record<string, BrowseCategory> = {
-  'relay-drone': 'vehicle',
-  'field-rover': 'vehicle',
-  'survey-bot': 'character',
-  'cargo-pod': 'prop',
-  'signal-tower': 'building',
-  'field-pilot': 'character',
-};
-
-const originalCategories = new Map<string, BrowseCategory>([
-  ...Object.entries(starterCategories),
-  ...extraAssetsMeta.map(asset => [asset.id, asset.browseCategory] as const),
-  ...expansionMeta.map(asset => [asset.id, asset.browseCategory] as const),
-]);
+const catalogById = new Map<TemplateId, CatalogEntry>(catalog.map(entry => [entry.id, entry]));
 
 function originalCategory(id: TemplateId): BrowseCategory {
-  return originalCategories.get(id) ?? 'prop';
+  return catalogById.get(id)?.browseCategory ?? 'prop';
 }
 
 export function categoryLabel(category: BrowseCategory): string {
@@ -91,30 +87,62 @@ function categoryOf(value: unknown): BrowseCategory {
   return categories.find(row => row.id === value)?.id ?? 'import';
 }
 
-function savedCard(entry: SavedAsset | ImportEntry): BrowseItem {
+function savedCard(entry: SavedAsset | ImportEntry): { item: BrowseItem; record: TaggedCatalogRecord } {
   if ('recipe' in entry) {
-    return {
+    const base = catalogById.get(entry.recipe.template);
+    const cat = base?.browseCategory ?? originalCategory(entry.recipe.template);
+    const tags = base?.tags ?? deriveCatalogTags({
+      id: entry.recipe.template, code: '', name: entry.recipe.name, description: '', browseCategory: cat,
+    });
+    const item: BrowseItem = {
       key: 'saved:' + entry.id, source: 'saved', entry, title: entry.recipe.name,
-      category: originalCategory(entry.recipe.template), thumbnailUrl: './previews/' + entry.recipe.template + '.webp',
+      category: cat, thumbnailUrl: './previews/' + entry.recipe.template + '.webp', tags,
+    };
+    return {
+      item,
+      record: {
+        id: entry.recipe.template,
+        code: base?.code ?? '',
+        name: entry.recipe.name,
+        description: base?.description ?? '',
+        browseCategory: cat,
+        pack: base?.pack ?? 'saved',
+        ...(base?.theme ? { theme: base.theme } : {}),
+        ...(base?.collection ? { collection: base.collection } : {}),
+        tags,
+      },
     };
   }
   const { source } = entry;
-  return {
+  const cat = source.kind === 'polyfork' && legacyHumanoids.has(source.assetId)
+    ? 'character' : categoryOf('category' in source ? source.category : undefined);
+  const tags = deriveCatalogTags({ id: entry.id, code: '', name: entry.name, description: '', browseCategory: cat });
+  const item: BrowseItem = {
     key: 'saved:' + entry.id, source: 'saved', entry, title: entry.name,
-    category: source.kind === 'polyfork' && legacyHumanoids.has(source.assetId)
-      ? 'character' : categoryOf('category' in source ? source.category : undefined),
+    category: cat,
     thumbnailUrl: source.kind === 'polyfork' && /^[a-z0-9][a-z0-9_-]{0,159}$/.test(source.assetId)
       ? 'https://polyfork.dev/files/' + source.assetId + '/renders/hero.png' : '',
+    tags,
+  };
+  return {
+    item,
+    record: { id: entry.id, code: '', name: entry.name, description: '', browseCategory: cat, pack: 'saved', tags },
   };
 }
 
-export function localBrowseItems(filters: BrowseQuery, locals: BrowseLocals): BrowseItem[] {
-  const items: BrowseItem[] = [];
+function collectLocalCandidates(
+  filters: BrowseQuery,
+  locals: BrowseLocals,
+): { item: BrowseItem; record: TaggedCatalogRecord }[] {
+  const candidates: { item: BrowseItem; record: TaggedCatalogRecord }[] = [];
   if (filters.source === 'all' || filters.source === 'original') {
     for (const row of catalog) {
-      items.push({
-        key: 'original:' + row.id, source: 'original', recipe: row.recipe, title: row.recipe.name,
-        category: originalCategory(row.id), thumbnailUrl: './previews/' + row.id + '.webp',
+      candidates.push({
+        item: {
+          key: 'original:' + row.id, source: 'original', recipe: row.recipe, title: row.recipe.name,
+          category: row.browseCategory, thumbnailUrl: './previews/' + row.id + '.webp', tags: row.tags,
+        },
+        record: { ...row, name: row.recipe.name },
       });
     }
   }
@@ -122,14 +150,35 @@ export function localBrowseItems(filters: BrowseQuery, locals: BrowseLocals): Br
     const saved = [...locals.recipes, ...locals.imports].sort(
       (a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id),
     );
-    for (const entry of saved) items.push(savedCard(entry));
+    for (const entry of saved) candidates.push(savedCard(entry));
   }
-  const terms = filters.query.trim().toLowerCase().split(/\s+/);
-  return items.filter(item => {
-    if (filters.category !== 'all' && item.category !== filters.category) return false;
-    const text = [item.title, item.category, categoryLabel(item.category)].join(' ').toLowerCase();
-    return terms.every(term => text.includes(term));
+  return candidates;
+}
+
+export function localBrowseItems(filters: BrowseQuery, locals: BrowseLocals): BrowseItem[] {
+  const candidates = collectLocalCandidates(filters, locals);
+  const parsed = parseSearchQuery({
+    text: filters.query,
+    ...(filters.tags?.length ? { tags: filters.tags } : {}),
+    ...(filters.category !== 'all' ? { category: filters.category } : {}),
   });
+  const matched: { item: BrowseItem; score: number; index: number }[] = [];
+  for (let index = 0; index < candidates.length; index++) {
+    const entry = candidates[index];
+    if (!entry) continue;
+    const score = scoreCatalogRecord(entry.record, parsed);
+    if (score > 0) matched.push({ item: entry.item, score, index });
+  }
+  if (parsed.terms.length > 0) {
+    matched.sort((a, b) => b.score - a.score || a.index - b.index);
+  }
+  return matched.map(row => row.item);
+}
+
+/** Compute contextual tag facets for the local subset matching `filters`. */
+export function localBrowseTags(filters: BrowseQuery, locals: BrowseLocals): readonly TagCount[] {
+  const items = localBrowseItems(filters, locals);
+  return countTags(items.map(item => ({ tags: item.tags ?? [] })));
 }
 
 function resolvePageSize(value?: number): number {
@@ -149,7 +198,7 @@ const inFlight = new Map<string, InFlightPage>();
 const cacheLimit = 160;
 const cacheLifetime = 120_000;
 function cachePrefix(filters: BrowseQuery, category: string, size: number) {
-  return JSON.stringify([category, filters.query.trim().toLowerCase(), size]) + '/';
+  return JSON.stringify([category, stripTagOperatorsForRemote(filters.query, filters.tags).toLowerCase(), size]) + '/';
 }
 
 function waitFor(entry: InFlightPage, signal: AbortSignal): Promise<PolyforkPage> {
@@ -197,7 +246,8 @@ async function remotePage(filters: BrowseQuery, page: number, signal: AbortSigna
   if (!entry) {
     const controller = new AbortController();
     const request = (async () => {
-      const value = await searchPolyfork(filters.query, controller.signal, page, category === 'all' ? undefined : category, size);
+      const remoteQuery = stripTagOperatorsForRemote(filters.query, filters.tags);
+      const value = await searchPolyfork(remoteQuery, controller.signal, page, category === 'all' ? undefined : category, size);
       if (value.page !== page) throw new Error('PolyFork returned an unexpected catalog page.');
       if (pageCache.size >= cacheLimit) {
         const first = pageCache.keys().next();

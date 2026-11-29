@@ -1,10 +1,12 @@
 import type { ModelParamValues } from '../capabilities/param-schema.ts';
-import type { ExpansionMetaItem } from '../models/expansion/types.ts';
+import type { ExpansionMetaItem, PackTaxonomyHint } from '../models/expansion/types.ts';
 import {
   DEFAULT_VARIATION_ID,
   variationsMetaForTemplate,
   type VariationSummary,
 } from '../models/variations-meta.ts';
+import type { BrowseCategory } from './browse.ts';
+import { deriveCatalogTags } from './tags.ts';
 
 export type TemplateId = string;
 
@@ -26,9 +28,23 @@ export interface CatalogEntry {
   id: TemplateId;
   code: string;
   category: 'Object' | 'Character';
+  browseCategory: BrowseCategory;
+  pack: string;
+  theme?: string;
+  collection?: string;
+  tags: readonly string[];
   recipe: Recipe;
   description: string;
   variations: readonly VariationSummary[];
+}
+
+interface EntryOptions {
+  readonly browseCategory: BrowseCategory;
+  readonly pack: string;
+  readonly theme?: string;
+  readonly collection?: string;
+  readonly explicitTags?: readonly string[];
+  readonly packTags?: readonly string[];
 }
 
 function starter(
@@ -39,12 +55,30 @@ function starter(
   primary: string,
   accent: string,
   description: string,
+  opts: EntryOptions,
 ): CatalogEntry {
   const named = variationsMetaForTemplate(id).map(v => ({ id: v.id, label: v.label, situation: v.situation }));
+  const tags = deriveCatalogTags({
+    id,
+    code,
+    name,
+    description,
+    browseCategory: opts.browseCategory,
+    pack: opts.pack,
+    ...(opts.theme ? { theme: opts.theme } : {}),
+    ...(opts.collection ? { collection: opts.collection } : {}),
+    ...(opts.explicitTags ? { explicitTags: opts.explicitTags } : {}),
+    ...(opts.packTags ? { packTags: opts.packTags } : {}),
+  });
   return {
     id,
     code,
     category,
+    browseCategory: opts.browseCategory,
+    pack: opts.pack,
+    ...(opts.theme ? { theme: opts.theme } : {}),
+    ...(opts.collection ? { collection: opts.collection } : {}),
+    tags,
     description,
     recipe: { version: 1, template: id, name, primary, accent, scale: 1, proportion: 1, detail: true, quality: 'hd' },
     variations: [{ id: DEFAULT_VARIATION_ID, label: 'Default', situation: description }, ...named],
@@ -52,26 +86,40 @@ function starter(
 }
 
 export const coreStarterCatalog: readonly CatalogEntry[] = [
-  starter('relay-drone', 'RD-01', 'Object', 'Relay Drone', '#efb634', '#e8e4cf', 'A field quadcopter built around a compact sensor pod.'),
-  starter('field-rover', 'FR-02', 'Object', 'Field Rover', '#d67c43', '#e9ddc6', 'An all-terrain rover for ground surveys.'),
-  starter('survey-bot', 'SB-03', 'Character', 'Survey Bot', '#a6bfc2', '#e9d58b', 'An articulated field robot built for inspection work.'),
-  starter('cargo-pod', 'CP-04', 'Object', 'Cargo Pod', '#91a68c', '#e7d9b7', 'A reinforced equipment pod for field transport.'),
-  starter('signal-tower', 'ST-05', 'Object', 'Signal Tower', '#ddc5a0', '#d86b4d', 'A remote communications station with a directional antenna.'),
-  starter('field-pilot', 'FP-06', 'Character', 'Field Pilot', '#cf8361', '#e7d7bb', 'A suited pilot equipped for field operations.'),
+  starter('relay-drone', 'RD-01', 'Object', 'Relay Drone', '#efb634', '#e8e4cf', 'A field quadcopter built around a compact sensor pod.', { browseCategory: 'vehicle', pack: 'core' }),
+  starter('field-rover', 'FR-02', 'Object', 'Field Rover', '#d67c43', '#e9ddc6', 'An all-terrain rover for ground surveys.', { browseCategory: 'vehicle', pack: 'core' }),
+  starter('survey-bot', 'SB-03', 'Character', 'Survey Bot', '#a6bfc2', '#e9d58b', 'An articulated field robot built for inspection work.', { browseCategory: 'character', pack: 'core' }),
+  starter('cargo-pod', 'CP-04', 'Object', 'Cargo Pod', '#91a68c', '#e7d9b7', 'A reinforced equipment pod for field transport.', { browseCategory: 'prop', pack: 'core' }),
+  starter('signal-tower', 'ST-05', 'Object', 'Signal Tower', '#ddc5a0', '#d86b4d', 'A remote communications station with a directional antenna.', { browseCategory: 'building', pack: 'core' }),
+  starter('field-pilot', 'FP-06', 'Character', 'Field Pilot', '#cf8361', '#e7d7bb', 'A suited pilot equipped for field operations.', { browseCategory: 'character', pack: 'core' }),
 ];
+
+function entryFromMeta(
+  asset: ExpansionMetaItem,
+  packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
+): CatalogEntry {
+  const hint = packTaxonomy?.get(asset.pack);
+  const theme = asset.theme ?? hint?.themeId;
+  const collection = asset.collection ?? hint?.collectionId;
+  return starter(asset.id, asset.code, asset.category, asset.name, asset.primary, asset.accent, asset.description, {
+    browseCategory: asset.browseCategory,
+    pack: asset.pack,
+    ...(theme ? { theme } : {}),
+    ...(collection ? { collection } : {}),
+    ...(asset.tags ? { explicitTags: asset.tags } : {}),
+    ...(hint?.tags ? { packTags: hint.tags } : {}),
+  });
+}
 
 /** Assemble the full ordered catalog from base collection metadata and discovered expansion packs. */
 export function buildCatalogEntries(
   extraMeta: readonly ExpansionMetaItem[],
   expansionMeta: readonly ExpansionMetaItem[],
+  packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
 ): readonly CatalogEntry[] {
   return [
     ...coreStarterCatalog,
-    ...extraMeta.map(asset =>
-      starter(asset.id, asset.code, asset.category, asset.name, asset.primary, asset.accent, asset.description),
-    ),
-    ...expansionMeta.map(asset =>
-      starter(asset.id, asset.code, asset.category, asset.name, asset.primary, asset.accent, asset.description),
-    ),
+    ...extraMeta.map(asset => entryFromMeta(asset, packTaxonomy)),
+    ...expansionMeta.map(asset => entryFromMeta(asset, packTaxonomy)),
   ];
 }
