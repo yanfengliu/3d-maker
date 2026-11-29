@@ -3,8 +3,25 @@ import { composeAsset as composeAssetRaw, type ComposeAssetOptions } from './cap
 import { parseRecipe } from './data/recipe';
 import { buildModel } from './models';
 import { optimizeForGame, type OptimizeForGameOptions } from './models/optimize-game';
-export { catalog, getModelParamSpecs, listVariations, parseRecipe, resolveVariationRecipe } from './data/recipe';
-export type { CatalogEntry, ModelVariationEntry, Recipe, TemplateId, VariationSummary } from './data/recipe';
+export {
+  catalog,
+  getModelParamSpecs,
+  listTags,
+  listVariations,
+  parseRecipe,
+  resolveVariationRecipe,
+  searchCatalog,
+} from './data/recipe';
+export type {
+  CatalogEntry,
+  CatalogSearchQuery,
+  CatalogSearchResult,
+  ModelVariationEntry,
+  Recipe,
+  TagCount,
+  TemplateId,
+  VariationSummary,
+} from './data/recipe';
 export { createAssetController, inspectAsset, synthesizeRigClips } from './capabilities/runtime';
 export type { AssetController } from './capabilities/runtime';
 export { hasSand3dJoints, readSand3dCapabilities } from './capabilities/sand3d';

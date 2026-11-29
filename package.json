@@ -21,6 +21,7 @@
     "inspect:model": "node scripts/inspect-model.mjs",
     "capture:posters": "node scripts/posters.mjs",
     "dataset": "node scripts/dataset.mjs",
+    "catalog:search": "node scripts/search-catalog.mjs",
     "variations:lock": "node scripts/lock-variations.mjs"
   },
   "dependencies": {

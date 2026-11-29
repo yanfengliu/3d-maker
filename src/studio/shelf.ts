@@ -1,7 +1,8 @@
 import {
-  browseAssets, categories, categoryLabel, DEFAULT_PAGE_SIZE, localBrowseItems, PAGE_SIZE_OPTIONS,
+  browseAssets, categories, categoryLabel, DEFAULT_PAGE_SIZE, localBrowseItems, localBrowseTags, PAGE_SIZE_OPTIONS,
   type BrowseCategory, type BrowseItem, type BrowseLocals, type BrowseQuery, type BrowseSource,
 } from '../data/browse';
+import { normalizeTag } from '../data/tags';
 import { clearPolyforkBackoff, expirePolyforkCooldown } from '../data/polyfork';
 import { catalog } from '../data/recipe';
 import { readInventory, removeAsset } from '../data/inventory';
@@ -49,15 +50,36 @@ interface Actions {
   deleted: (id: string) => void;
   activeKey: () => string | null;
 }
+const hiddenDefaultTags = new Set<string>(['prop', 'object', 'character', 'person', 'vehicle', 'building', 'animal', 'terrain', 'ultra', 'attachment', 'item']);
+
+export interface BrowseFilterPatch {
+  source?: BrowseSource;
+  category?: BrowseCategory | 'all';
+  query?: string;
+  tags?: readonly string[];
+}
+
+export interface ActiveBrowseFilter {
+  source: BrowseSource;
+  category: BrowseCategory | 'all';
+  query: string;
+  tags: string[];
+}
+
 export function setupShelf(actions: Actions) {
   const grid = el('assetGrid');
   const query = el<HTMLInputElement>('inventorySearch');
+  const tagSearch = el<HTMLInputElement>('tagFilterInput');
+  const tagsBox = el('inventoryTags');
+  const assetTagsBox = el('assetTags');
   const pageInput = el<HTMLInputElement>('inventoryPageNumber');
   const pageSizeSelect = el<HTMLSelectElement>('inventoryPageSize');
   const prev = el<HTMLButtonElement>('inventoryPrev'), next = el<HTMLButtonElement>('inventoryNext');
   let perPage = readPageSizePreference();
   pageSizeSelect.value = String(perPage);
-  const filters: BrowseQuery = { source: 'all', category: 'all', query: '', page: 1, pageSize: perPage };
+  const filters: BrowseQuery & { tags: string[] } = {
+    source: 'all', category: 'all', query: '', tags: [], page: 1, pageSize: perPage,
+  };
   let locals: BrowseLocals = { recipes: [], imports: [] };
   let load: AbortController | undefined, opening: AbortController | undefined;
   let timer = 0, retryTimer = 0, localsRevision = 0, pages = 1, pendingKey = '';
@@ -122,7 +144,7 @@ export function setupShelf(actions: Actions) {
     button.hidden = filters.category !== 'import' && !((filters.source === 'all' || filters.source === 'saved') && matches);
   }
   function updateSourceCounts() {
-    const narrowed = filters.category !== 'all' || filters.query.trim() !== '';
+    const narrowed = filters.category !== 'all' || filters.query.trim() !== '' || filters.tags.length > 0;
     const originalTotal = catalog.length;
     const originalMatch = narrowed ? localBrowseItems({ ...filters, source: 'original', page: 1 }, locals).length : originalTotal;
     const savedTotal = locals.recipes.length + locals.imports.length;
@@ -131,6 +153,33 @@ export function setupShelf(actions: Actions) {
     if (origEl) origEl.textContent = formatSourceBadge(originalMatch, originalTotal, narrowed);
     const savedEl = el('inventorySources').querySelector('button[data-source-filter="saved"] small');
     if (savedEl) savedEl.textContent = formatSourceBadge(savedMatch, savedTotal, narrowed);
+  }
+  function renderTagPills() {
+    const scope: BrowseQuery = {
+      ...filters,
+      source: filters.source === 'polyfork' ? 'original' : filters.source,
+      page: 1,
+    };
+    const counts = localBrowseTags(scope, locals);
+    const countMap = new Map(counts.map(row => [row.tag, row.count]));
+    const needle = normalizeTag(tagSearch.value);
+    const active = new Set(filters.tags);
+    const pinned = filters.tags.map(tag => ({ tag, count: countMap.get(tag) ?? 0 }));
+    const rest = counts.filter(row => {
+      if (active.has(row.tag)) return false;
+      if (needle) return row.tag.includes(needle);
+      return !hiddenDefaultTags.has(row.tag);
+    });
+    const shown = [...pinned, ...rest.slice(0, needle ? 28 : 16)];
+    if (!shown.length) {
+      tagsBox.innerHTML = '<p class="tag-empty">No matching tags</p>';
+      return;
+    }
+    tagsBox.innerHTML = shown.map(({ tag, count }) => {
+      const safe = escapeHtml(tag);
+      const pressed = active.has(tag) ? 'true' : 'false';
+      return `<button type="button" data-tag="${safe}" aria-pressed="${pressed}"><span>#${safe}</span><small>${String(count)}</small></button>`;
+    }).join('');
   }
   function renderActiveFilters() {
     const container = el('activeFilters');
@@ -142,15 +191,17 @@ export function setupShelf(actions: Actions) {
       container.innerHTML = '';
       return;
     }
-    const chipHtml = chips.map(chip =>
-      `<button type="button" class="filter-chip" data-clear-filter="${chip.kind}" title="Turn off ${escapeHtml(chip.label)}">${escapeHtml(chip.label)} ${icon('close', 11)}</button>`,
-    ).join('');
+    const chipHtml = chips.map(chip => {
+      const valAttr = chip.value ? ` data-clear-value="${escapeHtml(chip.value)}"` : '';
+      return `<button type="button" class="filter-chip" data-clear-filter="${chip.kind}"${valAttr} title="Turn off ${escapeHtml(chip.label)}">${escapeHtml(chip.label)} ${icon('close', 11)}</button>`;
+    }).join('');
     const clearAll = chips.length > 1 ? '<button type="button" class="clear-filters" data-clear-filter="all">Clear filters</button>' : '';
     container.innerHTML = chipHtml + clearAll;
   }
   function markFilters() {
     showImportCategory();
     updateSourceCounts();
+    renderTagPills();
     for (const b of el('inventorySources').querySelectorAll<HTMLButtonElement>('button')) {
       b.setAttribute('aria-pressed', String(b.dataset.sourceFilter === filters.source));
     }
@@ -299,15 +350,78 @@ export function setupShelf(actions: Actions) {
   el('inventorySources').innerHTML = sourcesMarkup();
   el('inventoryCategories').innerHTML = `<button type="button" data-category="all"><span class="filter-switch" aria-hidden="true"></span>${icon('layers',14)}<span class="filter-label">All categories</span></button>` +
     categories.map(c => `<button type="button" data-category="${c.id}"><span class="filter-switch" aria-hidden="true"></span>${icon(categoryIcons[c.id],14)}<span class="filter-label">${c.label}</span></button>`).join('');
+  function toggleTag(raw: string) {
+    const clean = normalizeTag(raw);
+    if (!clean) return;
+    if (filters.tags.includes(clean)) filters.tags = filters.tags.filter(t => t !== clean);
+    else filters.tags = [...filters.tags, clean];
+    filters.page = 1;
+    reload(true);
+  }
+  function setBrowseFilter(patch: BrowseFilterPatch): ActiveBrowseFilter {
+    if (patch.source !== undefined) {
+      if (!sources.some(s => s.id === patch.source)) throw new Error(`Unknown source filter "${patch.source}".`);
+      filters.source = patch.source;
+    }
+    if (patch.category !== undefined) {
+      if (patch.category !== 'all' && !categories.some(c => c.id === patch.category)) {
+        throw new Error(`Unknown category filter "${patch.category}".`);
+      }
+      if (patch.category === 'character') void loadCharacterAnimations();
+      filters.category = patch.category;
+    }
+    if (patch.query !== undefined) {
+      filters.query = patch.query;
+      query.value = filters.query;
+    }
+    if (patch.tags !== undefined) {
+      const unique = new Set<string>();
+      for (const raw of patch.tags) {
+        const clean = normalizeTag(raw);
+        if (clean) unique.add(clean);
+      }
+      filters.tags = [...unique];
+    }
+    filters.page = 1;
+    reload(true);
+    return { source: filters.source, category: filters.category, query: filters.query, tags: [...filters.tags] };
+  }
+  function showModelTags(tags: readonly string[]) {
+    const shown = tags.filter(tag => !hiddenDefaultTags.has(tag)).slice(0, 10);
+    assetTagsBox.hidden = shown.length === 0;
+    assetTagsBox.innerHTML = shown
+      .map(tag => `<button type="button" class="asset-tag-pill" data-model-tag="${escapeHtml(tag)}" title="Filter inventory by #${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`)
+      .join('');
+  }
   el('activeFilters').onclick = event => {
-    const kind = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-clear-filter]')?.dataset.clearFilter : undefined;
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-clear-filter]') : null;
+    const kind = button?.dataset.clearFilter;
     if (!kind) return;
     if (kind === 'source' || kind === 'all') filters.source = 'all';
     if (kind === 'category' || kind === 'all') filters.category = 'all';
+    if (kind === 'tag') {
+      const val = button.dataset.clearValue;
+      filters.tags = val ? filters.tags.filter(t => t !== val) : [];
+    } else if (kind === 'all') {
+      filters.tags = [];
+    }
     if (kind === 'query' || kind === 'all') { filters.query = ''; query.value = ''; }
     filters.page = 1;
     reload(true);
   };
+  tagsBox.onclick = event => {
+    const tag = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-tag]')?.dataset.tag : undefined;
+    if (tag) toggleTag(tag);
+  };
+  assetTagsBox.onclick = event => {
+    const tag = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-model-tag]')?.dataset.modelTag : undefined;
+    if (tag) {
+      if (!filters.tags.includes(tag)) filters.tags = [...filters.tags, tag];
+      filters.page = 1;
+      reload(true);
+    }
+  };
+  tagSearch.oninput = () => { renderTagPills(); };
   el('inventorySources').onclick = event=>{
     const id = event.target instanceof Element ? event.target.closest('button')?.dataset.sourceFilter : undefined;
     const source = sources.find(s=>s.id===id); if (!source) return;
@@ -338,6 +452,8 @@ export function setupShelf(actions: Actions) {
   return {
     markSelection,
     refreshSaved,
+    setBrowseFilter,
+    showModelTags,
     start: () => {
       try { locals = { ...locals, recipes: readInventory() }; } catch (error) { report(error); }
       updateSourceCounts();

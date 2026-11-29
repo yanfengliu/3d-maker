@@ -1,8 +1,9 @@
 import type { BrowseQuery } from '../data/browse';
 
 export interface ActiveFilterChip {
-  kind: 'source' | 'category' | 'query';
+  kind: 'source' | 'category' | 'tag' | 'query';
   label: string;
+  value?: string;
 }
 
 /** Format a sidebar source count, showing `matching / total` whenever another filter narrows it. */
@@ -25,13 +26,16 @@ export function formatListingTitle(
 
 /** Return removable filter chips for every non-default active inventory filter. */
 export function buildActiveFilterChips(
-  filters: Pick<BrowseQuery, 'source' | 'category' | 'query'>,
+  filters: Pick<BrowseQuery, 'source' | 'category' | 'query' | 'tags'>,
   sourceLabel: string,
   categoryLabel: string,
 ): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
   if (filters.source !== 'all') chips.push({ kind: 'source', label: `Source: ${sourceLabel}` });
   if (filters.category !== 'all') chips.push({ kind: 'category', label: `Category: ${categoryLabel}` });
+  for (const tag of filters.tags ?? []) {
+    chips.push({ kind: 'tag', value: tag, label: `#${tag}` });
+  }
   const trimmed = filters.query.trim();
   if (trimmed) chips.push({ kind: 'query', label: `Search: “${trimmed}”` });
   return chips;

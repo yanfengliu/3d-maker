@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Plugin } from 'vite';
 import { extraAssetsMeta } from '../models/collections/meta.ts';
-import type { ExpansionMetaItem } from '../models/expansion/types.ts';
+import type { ExpansionMetaItem, PackTaxonomyHint } from '../models/expansion/types.ts';
 import { buildAgentSchema } from './agent-schema.ts';
 import { buildCatalogEntries, type CatalogEntry } from './catalog-core.ts';
 
@@ -25,6 +25,16 @@ function extractMetaItems(mod: Record<string, unknown>, file: string): readonly 
   return candidate as readonly ExpansionMetaItem[];
 }
 
+function extractTaxonomyHint(mod: Record<string, unknown>): PackTaxonomyHint | undefined {
+  const raw = mod.packTaxonomy;
+  if (!raw || typeof raw !== 'object') return undefined;
+  const hint = raw as Partial<PackTaxonomyHint>;
+  if (typeof hint.themeId === 'string' && typeof hint.collectionId === 'string' && typeof hint.collectionLabel === 'string') {
+    return hint as PackTaxonomyHint;
+  }
+  return undefined;
+}
+
 /** Discover all expansion pack IDs directly from `src/models/expansion/meta/*.ts` for Node/Vite config. */
 export function discoverExpansionPackIds(): string[] {
   return readdirSync(metaDir)
@@ -33,15 +43,19 @@ export function discoverExpansionPackIds(): string[] {
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-async function loadNodeCatalog(): Promise<readonly CatalogEntry[]> {
+/** Load the full tagged catalog directly in Node (for Vite build, catalog.json, and CLI search). */
+export async function loadNodeCatalog(): Promise<readonly CatalogEntry[]> {
   const ids = discoverExpansionPackIds();
   const expansionItems: ExpansionMetaItem[] = [];
+  const taxonomy = new Map<string, PackTaxonomyHint>();
   for (const id of ids) {
     const url = pathToFileURL(resolve(metaDir, `${id}.ts`)).href;
     const mod = (await import(url)) as Record<string, unknown>;
     expansionItems.push(...extractMetaItems(mod, `${id}.ts`));
+    const hint = extractTaxonomyHint(mod);
+    if (hint) taxonomy.set(id, hint);
   }
-  return buildCatalogEntries(extraAssetsMeta, expansionItems);
+  return buildCatalogEntries(extraAssetsMeta, expansionItems, taxonomy);
 }
 
 /**

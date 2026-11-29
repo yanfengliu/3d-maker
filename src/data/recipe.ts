@@ -3,7 +3,7 @@ import {
   type ModelParamSpec,
 } from '../capabilities/param-schema.ts';
 import { extraAssetsMeta } from '../models/collections/meta.ts';
-import { expansionMeta } from '../models/expansion/meta.ts';
+import { discoveredPackTaxonomy, expansionMeta } from '../models/expansion/meta.ts';
 import {
   DEFAULT_VARIATION_ID,
   findVariationMeta as findVariation,
@@ -12,8 +12,14 @@ import {
   type VariationSummary,
 } from '../models/variations-meta.ts';
 import { buildCatalogEntries, type CatalogEntry, type Recipe, type TemplateId } from './catalog-core.ts';
+import {
+  searchCatalogEntries,
+  type CatalogSearchQuery,
+  type CatalogSearchResult,
+  type TagCount,
+} from './tags.ts';
 
-export type { CatalogEntry, Recipe, TemplateId, VariationSummary };
+export type { CatalogEntry, CatalogSearchQuery, CatalogSearchResult, Recipe, TagCount, TemplateId, VariationSummary };
 
 export interface ModelVariationEntry extends VariationSummary {
   key: string;
@@ -22,7 +28,37 @@ export interface ModelVariationEntry extends VariationSummary {
   recipe: Recipe;
 }
 
-export const catalog: readonly CatalogEntry[] = buildCatalogEntries(extraAssetsMeta, expansionMeta);
+export const catalog: readonly CatalogEntry[] = buildCatalogEntries(
+  extraAssetsMeta,
+  expansionMeta,
+  discoveredPackTaxonomy,
+);
+
+const catalogById = new Map<string, CatalogEntry>(catalog.map(entry => [entry.id, entry]));
+
+interface SearchableCatalogRecord extends CatalogEntry {
+  readonly name: string;
+}
+
+const searchableCatalog: readonly SearchableCatalogRecord[] = catalog.map(entry => ({
+  ...entry,
+  name: entry.recipe.name,
+}));
+
+/** Search starter catalog entries by tags, theme, category, pack, or free text (supporting `#tag`, `tag:`, `-tag`). */
+export function searchCatalog(query?: string | CatalogSearchQuery): CatalogSearchResult<CatalogEntry> {
+  const result = searchCatalogEntries(searchableCatalog, query);
+  return {
+    items: result.items.map(item => catalogById.get(item.id) ?? item),
+    total: result.total,
+    facets: result.facets,
+  };
+}
+
+/** Return sorted tag counts across the full catalog or narrowed to a search/filter query. */
+export function listTags(query?: string | CatalogSearchQuery): readonly TagCount[] {
+  return searchCatalogEntries(searchableCatalog, query).facets.tags;
+}
 
 const templateIds = new Set<string>(catalog.map(entry => entry.id));
 
