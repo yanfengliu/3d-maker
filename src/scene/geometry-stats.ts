@@ -12,6 +12,11 @@ export function isSkinnedMeshNode(node: T.Object3D): node is T.SkinnedMesh {
   return (node as { isSkinnedMesh?: boolean }).isSkinnedMesh === true;
 }
 
+export function hasValidSkeleton(node: T.SkinnedMesh): boolean {
+  const bones = (node as { skeleton?: { bones?: (T.Bone | undefined)[] } }).skeleton?.bones;
+  return Boolean(bones && bones.length > 0 && bones.every(Boolean));
+}
+
 export interface ObjectGeometryStats {
   triangles: number;
   vertices: number;
@@ -129,21 +134,22 @@ export function ensureIndexedNormalizedGeometry(
   return out;
 }
 
-/** Measure visible triangle, vertex, draw-call counts and root-local bounding box/sphere for an Object3D. */
+/** Measure visible triangle, vertex, draw-call counts and root-local (or world) bounding box/sphere for an Object3D. */
 export function measureObjectGeometryStats(
   root: T.Object3D,
-  options: { includeHidden?: boolean; ignoreRootVisibility?: boolean } = {},
+  options: { includeHidden?: boolean; ignoreRootVisibility?: boolean; rootRelative?: boolean } = {},
 ): ObjectGeometryStats {
   const includeHidden = options.includeHidden ?? false;
   const ignoreRootVisibility = options.ignoreRootVisibility ?? false;
+  const rootRelative = options.rootRelative ?? true;
   root.updateWorldMatrix(true, true);
-  const invRoot = new T.Matrix4()
-    .makeScale(root.scale.x, root.scale.y, root.scale.z)
-    .multiply(new T.Matrix4().copy(root.matrixWorld).invert());
+  const invRoot = new T.Matrix4();
+  if (rootRelative) invRoot.copy(root.matrixWorld).invert();
   const rel = new T.Matrix4();
   const instMat = new T.Matrix4();
   const box = new T.Box3();
   const tempBox = new T.Box3();
+  const tempVec = new T.Vector3();
   let triangles = 0;
   let vertices = 0;
   let drawCalls = 0;
@@ -197,6 +203,16 @@ export function measureObjectGeometryStats(
                 tempBox.copy(localBox).applyMatrix4(rel.clone().multiply(instMat));
                 box.union(tempBox);
               }
+            }
+          } else if (isSkinnedMeshNode(node) && hasValidSkeleton(node)) {
+            triangles += sliceTris;
+            vertices += pos.count;
+            node.skeleton.update();
+            for (let i = 0; i < pos.count; i++) {
+              tempVec.fromBufferAttribute(pos, i);
+              node.applyBoneTransform(i, tempVec);
+              tempVec.applyMatrix4(rel);
+              box.expandByPoint(tempVec);
             }
           } else {
             triangles += sliceTris;

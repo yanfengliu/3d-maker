@@ -1,7 +1,7 @@
 import type * as T from 'three';
 
 /** Exact squared distance from point `(px, py, pz)` to triangle `(a, b, c)` (Ericson, Real-Time Collision Detection). */
-function pointToTriDistSq(
+export function pointToTriDistSq(
   px: number,
   py: number,
   pz: number,
@@ -85,18 +85,26 @@ interface TriSoup {
   count: number;
   samples: Float32Array;
   sampleCount: number;
+  diag: number;
 }
 
 function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
   const pos = geo.getAttribute('position') as T.BufferAttribute | undefined;
   if (!pos || pos.count < 3) {
-    return { tris: new Float32Array(0), aabbs: new Float32Array(0), count: 0, samples: new Float32Array(0), sampleCount: 0 };
+    return { tris: new Float32Array(0), aabbs: new Float32Array(0), count: 0, samples: new Float32Array(0), sampleCount: 0, diag: 0 };
   }
   const idx = geo.getIndex();
   const triCount = Math.floor((idx ? idx.count : pos.count) / 3);
   const tris = new Float32Array(triCount * 9);
   const aabbs = new Float32Array(triCount * 6);
+  const maxEdgeSq = new Float32Array(triCount);
   let valid = 0;
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
 
   for (let t = 0; t < triCount; t++) {
     const i0 = idx ? idx.getX(t * 3) : t * 3;
@@ -126,18 +134,35 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
     tris[o + 7] = cy;
     tris[o + 8] = cz;
     const b = valid * 6;
-    aabbs[b] = Math.min(ax, bx, cx);
-    aabbs[b + 1] = Math.min(ay, by, cy);
-    aabbs[b + 2] = Math.min(az, bz, cz);
-    aabbs[b + 3] = Math.max(ax, bx, cx);
-    aabbs[b + 4] = Math.max(ay, by, cy);
-    aabbs[b + 5] = Math.max(az, bz, cz);
+    const tMinX = Math.min(ax, bx, cx);
+    const tMinY = Math.min(ay, by, cy);
+    const tMinZ = Math.min(az, bz, cz);
+    const tMaxX = Math.max(ax, bx, cx);
+    const tMaxY = Math.max(ay, by, cy);
+    const tMaxZ = Math.max(az, bz, cz);
+    aabbs[b] = tMinX;
+    aabbs[b + 1] = tMinY;
+    aabbs[b + 2] = tMinZ;
+    aabbs[b + 3] = tMaxX;
+    aabbs[b + 4] = tMaxY;
+    aabbs[b + 5] = tMaxZ;
+    if (tMinX < minX) minX = tMinX;
+    if (tMinY < minY) minY = tMinY;
+    if (tMinZ < minZ) minZ = tMinZ;
+    if (tMaxX > maxX) maxX = tMaxX;
+    if (tMaxY > maxY) maxY = tMaxY;
+    if (tMaxZ > maxZ) maxZ = tMaxZ;
+    const e0 = (bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2;
+    const e1 = (cx - bx) ** 2 + (cy - by) ** 2 + (cz - bz) ** 2;
+    const e2 = (ax - cx) ** 2 + (ay - cy) ** 2 + (az - cz) ** 2;
+    maxEdgeSq[valid] = Math.max(e0, e1, e2);
     valid++;
   }
 
-  // Deterministic samples: extreme vertices + strided vertices + triangle centroids (catches far-away voids & omitted parts).
+  const diag = valid > 0 ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) : 0;
   const pts: number[] = [];
   if (valid > 0) {
+    // 1. Axis extremes (catches outer silhouette shrinks).
     let minXi = 0;
     let maxXi = 0;
     let minYi = 0;
@@ -155,14 +180,28 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
     for (const ei of [minXi, maxXi, minYi, maxYi, minZi, maxZi]) {
       pts.push(pos.getX(ei), pos.getY(ei), pos.getZ(ei));
     }
-    const vertBudget = Math.max(16, Math.floor(maxSamples * 0.6));
-    const vStep = Math.max(1, Math.floor(pos.count / vertBudget));
-    for (let i = 0; i < pos.count && pts.length / 3 < vertBudget + 6; i += vStep) {
-      pts.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+
+    // 2. Spatial-grid vertex representatives (guarantees small omitted interior/non-extreme parts get sampled).
+    const gridN = 12;
+    const invX = maxX > minX ? gridN / (maxX - minX) : 0;
+    const invY = maxY > minY ? gridN / (maxY - minY) : 0;
+    const invZ = maxZ > minZ ? gridN / (maxZ - minZ) : 0;
+    const occupied = new Set<number>();
+    const cellLimit = Math.max(64, Math.floor(maxSamples * 0.55));
+    for (let i = 0; i < pos.count && occupied.size < cellLimit; i++) {
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      const pz = pos.getZ(i);
+      const gx = Math.min(gridN - 1, Math.max(0, Math.floor((px - minX) * invX)));
+      const gy = Math.min(gridN - 1, Math.max(0, Math.floor((py - minY) * invY)));
+      const gz = Math.min(gridN - 1, Math.max(0, Math.floor((pz - minZ) * invZ)));
+      const cellKey = (gx * gridN + gy) * gridN + gz;
+      if (occupied.has(cellKey)) continue;
+      occupied.add(cellKey);
+      pts.push(px, py, pz);
     }
-    const triBudget = Math.max(16, maxSamples - Math.floor(pts.length / 3));
-    const tStep = Math.max(1, Math.floor((valid * 4) / triBudget));
-    for (let t = 0; t < valid && pts.length / 3 < maxSamples; t += Math.max(1, Math.floor(tStep / 4))) {
+
+    const pushTriMidpoints = (t: number): void => {
       const o = t * 9;
       const ax = tris[o] ?? 0;
       const ay = tris[o + 1] ?? 0;
@@ -173,13 +212,41 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
       const cx = tris[o + 6] ?? 0;
       const cy = tris[o + 7] ?? 0;
       const cz = tris[o + 8] ?? 0;
-      // Sample triangle centroid and all 3 edge midpoints so stretched bridging triangles reveal mid-span deviation.
       pts.push(
         (ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3,
         (ax + bx) * 0.5, (ay + by) * 0.5, (az + bz) * 0.5,
         (bx + cx) * 0.5, (by + cy) * 0.5, (bz + cz) * 0.5,
         (cx + ax) * 0.5, (cy + ay) * 0.5, (cz + az) * 0.5,
       );
+    };
+
+    // 3. Longest-edge triangles (always catches stretched bridging HLOD/simplified faces).
+    const topLongest: number[] = [];
+    for (let t = 0; t < valid; t++) {
+      const eSq = maxEdgeSq[t] ?? 0;
+      if (topLongest.length < 6) {
+        topLongest.push(t);
+      } else {
+        let minIdx = 0;
+        let minVal = maxEdgeSq[topLongest[0] ?? 0] ?? 0;
+        for (let k = 1; k < topLongest.length; k++) {
+          const val = maxEdgeSq[topLongest[k] ?? 0] ?? 0;
+          if (val < minVal) {
+            minVal = val;
+            minIdx = k;
+          }
+        }
+        if (eSq > minVal) topLongest[minIdx] = t;
+      }
+    }
+    for (const t of topLongest) pushTriMidpoints(t);
+
+    // 4. Uniform stride across 100% of triangles [0..valid-1] for centroids & edge midpoints.
+    const remainingPts = Math.max(16, maxSamples - Math.floor(pts.length / 3));
+    const triSamples = Math.min(valid, Math.max(8, Math.floor(remainingPts / 4)));
+    for (let s = 0; s < triSamples; s++) {
+      const t = Math.floor((s * valid) / triSamples);
+      pushTriMidpoints(t);
     }
   }
 
@@ -189,6 +256,7 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
     count: valid,
     samples: Float32Array.from(pts),
     sampleCount: pts.length / 3,
+    diag,
   };
 }
 
@@ -243,11 +311,15 @@ function directedDistance(from: TriSoup, to: TriSoup): number {
 export function estimateSymmetricSurfaceError(
   geoA: T.BufferGeometry | null,
   geoB: T.BufferGeometry | null,
-  maxSamples = 160,
+  maxSamples = 256,
 ): number {
-  if (!geoA || !geoB) return 0;
-  const soupA = buildTriSoup(geoA, maxSamples);
-  const soupB = buildTriSoup(geoB, maxSamples);
-  if (soupA.count === 0 || soupB.count === 0) return 0;
+  const soupA = geoA ? buildTriSoup(geoA, maxSamples) : null;
+  const soupB = geoB ? buildTriSoup(geoB, maxSamples) : null;
+  const hasA = Boolean(soupA && soupA.count > 0);
+  const hasB = Boolean(soupB && soupB.count > 0);
+  if (!hasA && !hasB) return 0;
+  if (hasA && !hasB) return Math.max(1e-3, soupA?.diag ?? 0);
+  if (!hasA && hasB) return Math.max(1e-3, soupB?.diag ?? 0);
+  if (!soupA || !soupB) return 0;
   return Math.max(directedDistance(soupA, soupB), directedDistance(soupB, soupA));
 }

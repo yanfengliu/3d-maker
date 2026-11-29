@@ -110,12 +110,15 @@ describe('Round 0 runtime, BatchedMesh, SSE, SpatialHashGrid, and HLOD lifecycle
 
   it('enforces minScreenPx minimum polarity, camera.view offset, off-axis forward depth, reversed-Z frustum, and batch.group translation', () => {
     const tiers = [
-      { errorMeters: 0 },
-      { errorMeters: 0.01, minScreenPx: 100 },
+      { errorMeters: 0, minScreenPx: 120 },
+      { errorMeters: 0.05, minScreenPx: 40 },
+      { errorMeters: 0.25, minScreenPx: 8 },
     ];
-    // At dist 50 (screenPx = 200 >= 100), tier 1 meets its minimum pixel floor and is selected; at dist 1000 (screenPx = 10 < 100), tier 1 is rejected.
-    expect(selectLodLevel(tiers, 5, 50, 1000, -1, { maxErrorPx: 100, hysteresis: 0, cullBelowPx: 1 })).toBe(1);
-    expect(selectLodLevel(tiers, 5, 1000, 1000, -1, { maxErrorPx: 100, hysteresis: 0, cullBelowPx: 1 })).toBe(0);
+    // Monotonic minScreenPx: shrinks step coarser or cull, never promoting to finer LOD as objects get smaller.
+    expect(selectLodLevel(tiers, 5, 50, 1000, -1, { maxErrorPx: 0.1, hysteresis: 0, cullBelowPx: 1 })).toBe(0);
+    expect(selectLodLevel(tiers, 5, 125, 1000, -1, { maxErrorPx: 0.1, hysteresis: 0, cullBelowPx: 1 })).toBe(1);
+    expect(selectLodLevel(tiers, 5, 500, 1000, -1, { maxErrorPx: 0.1, hysteresis: 0, cullBelowPx: 1 })).toBe(2);
+    expect(selectLodLevel(tiers, 5, 2500, 1000, -1, { maxErrorPx: 0.1, hysteresis: 0, cullBelowPx: 1 })).toBe(-1);
 
     // Half-height camera.view sub-window doubles projection scale.
     const cam = new T.PerspectiveCamera(45, 16 / 9, 0.5, 500);
@@ -261,21 +264,23 @@ describe('Round 0 runtime, BatchedMesh, SSE, SpatialHashGrid, and HLOD lifecycle
     ctrl.setZoneVisible('interior', true);
     ctrl.update(cam, 900);
 
-    // Moving h1 near the camera (inside frustum) detaches it from stale clusters so it renders live at LOD0.
+    // Moving h1 outside its cluster immediately invalidates stale baked proxies so no ghost of h1 renders while h2 expands live.
     ctrl.updateBatchedTransform(h1, new T.Matrix4().makeTranslation(0, 8, -15));
     const moved = ctrl.update(cam, 900);
     expect(ctrl.getItemState(h1)?.visible).toBe(true);
-    expect(moved.hlodCollapsedObjects).toBe(1);
+    expect(ctrl.getItemState(h2)?.visible).toBe(true);
+    expect(moved.hlodActiveClusters).toBe(0);
+    expect(moved.hlodCollapsedObjects).toBe(0);
+    expect(hlodA.mesh.visible).toBe(false);
+    expect(hlodB.mesh.visible).toBe(false);
 
-    // Removing all remaining members tears down active HLOD proxies cleanly.
+    // Removing all remaining members leaves zero objects and zero active HLOD proxies.
     ctrl.remove(h1);
     ctrl.remove(h2);
     const empty = ctrl.update(cam, 900);
     expect(empty.totalObjects).toBe(0);
     expect(empty.hlodActiveClusters).toBe(0);
     expect(ctrl.hlodGroup.children.length).toBe(0);
-    expect(hlodA.mesh.visible).toBe(false);
-    expect(hlodB.mesh.visible).toBe(false);
 
     ctrl.dispose();
     batch.dispose();

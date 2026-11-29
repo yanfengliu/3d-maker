@@ -2,6 +2,7 @@ import * as T from 'three';
 import {
   collectMaterialSlices,
   ensureIndexedNormalizedGeometry,
+  hasValidSkeleton,
   isBatchedMeshNode,
   isInstancedMeshNode,
   isSkinnedMeshNode,
@@ -50,6 +51,7 @@ interface PendingPart {
   metalness: number;
   opacity: number;
   transparent: boolean;
+  prebakedEmissive: boolean;
   bucket: 'opaque' | 'emissive' | 'transparent';
 }
 
@@ -61,6 +63,7 @@ function readMaterialProps(mat: {
   metalness?: unknown;
   opacity?: unknown;
   transparent?: unknown;
+  userData?: Record<string, unknown>;
 }): {
   color: T.Color;
   emissive: T.Color;
@@ -69,6 +72,7 @@ function readMaterialProps(mat: {
   metalness: number;
   opacity: number;
   transparent: boolean;
+  prebakedEmissive: boolean;
 } {
   const color = mat.color instanceof T.Color ? mat.color.clone() : new T.Color(0xffffff);
   const emissive = mat.emissive instanceof T.Color ? mat.emissive.clone() : new T.Color(0x000000);
@@ -77,7 +81,8 @@ function readMaterialProps(mat: {
   const metalness = typeof mat.metalness === 'number' && Number.isFinite(mat.metalness) ? mat.metalness : 0.08;
   const opacity = typeof mat.opacity === 'number' && Number.isFinite(mat.opacity) ? mat.opacity : 1;
   const transparent = mat.transparent === true || opacity < 0.99;
-  return { color, emissive, emissiveIntensity, roughness, metalness, opacity, transparent };
+  const prebakedEmissive = mat.userData?.formFoundryEmissive === true;
+  return { color, emissive, emissiveIntensity, roughness, metalness, opacity, transparent, prebakedEmissive };
 }
 
 function classifyBucket(
@@ -86,6 +91,7 @@ function classifyBucket(
 ): 'opaque' | 'emissive' | 'transparent' {
   if (collapseAllToOpaque) return 'opaque';
   if (props.transparent) return 'transparent';
+  if (props.prebakedEmissive) return 'emissive';
   const emissiveLum = props.emissive.r + props.emissive.g + props.emissive.b;
   if (emissiveLum > 0.02 && props.emissiveIntensity > 0.05) return 'emissive';
   return 'opaque';
@@ -122,8 +128,8 @@ function mergePendingParts(parts: readonly PendingPart[]): T.BufferGeometry | nu
     if (triCount <= 0) continue;
 
     normalMat.getNormalMatrix(part.matrix);
-    // For emissive buckets, bake the material's emissive color so multi-color emitters preserve exact hue.
-    const tint = part.bucket === 'emissive'
+    // For emissive buckets, bake the material's emissive color unless vertex colors already carry prebaked emission.
+    const tint = part.bucket === 'emissive' && !part.prebakedEmissive
       ? new T.Color(
           Math.min(1, part.color.r * 0.25 + part.emissive.r * Math.min(1.5, part.emissiveIntensity)),
           Math.min(1, part.color.g * 0.25 + part.emissive.g * Math.min(1.5, part.emissiveIntensity)),
@@ -138,7 +144,7 @@ function mergePendingParts(parts: readonly PendingPart[]): T.BufferGeometry | nu
       const dst = outPosArr.length / 3;
       localRemap.set(srcVi, dst);
       v.fromBufferAttribute(pos, srcVi);
-      if (part.skinned) part.skinned.applyBoneTransform(srcVi, v);
+      if (part.skinned && hasValidSkeleton(part.skinned)) part.skinned.applyBoneTransform(srcVi, v);
       v.applyMatrix4(part.matrix);
       outPosArr.push(v.x, v.y, v.z);
       if (norm && !part.skinned) {
@@ -244,11 +250,7 @@ export function bakeObjectToUnifiedGeometry(
 
   root.updateWorldMatrix(true, true);
   const invRoot = new T.Matrix4();
-  if (rootRelative) {
-    invRoot
-      .makeScale(root.scale.x, root.scale.y, root.scale.z)
-      .multiply(new T.Matrix4().copy(root.matrixWorld).invert());
-  }
+  if (rootRelative) invRoot.copy(root.matrixWorld).invert();
 
   const opaqueParts: PendingPart[] = [];
   const emissiveParts: PendingPart[] = [];
@@ -293,6 +295,7 @@ export function bakeObjectToUnifiedGeometry(
       metalness: props.metalness,
       opacity: props.opacity,
       transparent: props.transparent,
+      prebakedEmissive: props.prebakedEmissive,
       bucket,
     };
     if (bucket === 'opaque') {

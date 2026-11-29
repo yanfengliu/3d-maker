@@ -2,7 +2,7 @@ import * as T from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import type { AssetLodTierSpec } from '../capabilities/lod-schema';
 import { bakeObjectToUnifiedGeometry, measureObjectGeometryStats } from './geometry-normalize';
-import { isBatchedMeshNode, isInstancedMeshNode } from './geometry-stats';
+import { isBatchedMeshNode, isInstancedMeshNode, isSkinnedMeshNode } from './geometry-stats';
 import { simplifyGeometry } from './simplify';
 import { distanceForProjectedError } from './sse';
 import { estimateSymmetricSurfaceError } from './surface-error';
@@ -113,21 +113,12 @@ function deepCloneOwned(source: T.Object3D): T.Group {
     }
   });
 
+  // Always keep an identity wrapper around `cloned` so Group and Mesh sources transform identically across LOD0/LOD1/LOD2.
   const wrapper = new T.Group();
   wrapper.name = cloned.name;
   wrapper.userData = { ...cloned.userData };
   wrapper.animations = source.animations.map(c => c.clone());
-  if (cloned.type === 'Group') {
-    wrapper.position.copy(cloned.position);
-    wrapper.quaternion.copy(cloned.quaternion);
-    wrapper.scale.copy(cloned.scale);
-    while (cloned.children.length) {
-      const child = cloned.children[0];
-      if (child) wrapper.add(child);
-    }
-  } else {
-    wrapper.add(cloned);
-  }
+  wrapper.add(cloned);
   return wrapper;
 }
 
@@ -208,6 +199,7 @@ function buildBucketedTierGroup(
   }
   if (baked.emissive) {
     const mat = new T.MeshBasicMaterial({ vertexColors: true });
+    mat.userData.formFoundryEmissive = true;
     emitBucket(baked.emissive, `${label}_Emissive`, mat, Math.min(8, minTriangles));
   }
   if (baked.transparent) {
@@ -228,7 +220,13 @@ function buildBucketedTierGroup(
 function simplifyObjectStaticMeshesInPlace(root: T.Object3D, targetRatio: number, minTriangles: number): number {
   let maxError = 0;
   root.traverse(node => {
-    if (node.userData.studioOverlay || !(node instanceof T.Mesh) || node instanceof T.SkinnedMesh || node instanceof T.InstancedMesh) {
+    if (
+      node.userData.studioOverlay
+      || !(node instanceof T.Mesh)
+      || isSkinnedMeshNode(node)
+      || isInstancedMeshNode(node)
+      || isBatchedMeshNode(node)
+    ) {
       return;
     }
     const geo = node.geometry as T.BufferGeometry | undefined;

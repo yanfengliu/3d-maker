@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { pointToTriDistSq } from './surface-error';
 
 export interface WeldedMeshData {
   numVerts: number;
@@ -11,6 +12,8 @@ export interface WeldedMeshData {
   hasUv: boolean;
   hasGroups: boolean;
   weldSeam: Uint8Array;
+  weldColSeam: Uint8Array;
+  weldUvSeam: Uint8Array;
   tv: Int32Array;
   triMatIdx: Int32Array;
   triCornerCol: Float32Array | null;
@@ -50,6 +53,8 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
   const weldColSum: number[] = [];
   const weldCount: number[] = [];
   const weldSeamArr: number[] = [];
+  const weldColSeamArr: number[] = [];
+  const weldUvSeamArr: number[] = [];
 
   for (let i = 0; i < srcPos.count; i++) {
     const x = srcPos.getX(i);
@@ -63,6 +68,8 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
       weldPosArr.push(x, y, z);
       weldCount.push(1);
       weldSeamArr.push(0);
+      weldColSeamArr.push(0);
+      weldUvSeamArr.push(0);
       if (hasColor && srcCol) {
         const r = srcCol.getX(i);
         const g = srcCol.getY(i);
@@ -85,14 +92,20 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
           Math.abs(r - (weldColFirst[wi * 3] ?? 0))
           + Math.abs(g - (weldColFirst[wi * 3 + 1] ?? 0))
           + Math.abs(b - (weldColFirst[wi * 3 + 2] ?? 0));
-        if (dCol > 0.08) weldSeamArr[wi] = 1;
+        if (dCol > 0.08) {
+          weldSeamArr[wi] = 1;
+          weldColSeamArr[wi] = 1;
+        }
         weldColSum[wi * 3] = (weldColSum[wi * 3] ?? 0) + r;
         weldColSum[wi * 3 + 1] = (weldColSum[wi * 3 + 1] ?? 0) + g;
         weldColSum[wi * 3 + 2] = (weldColSum[wi * 3 + 2] ?? 0) + b;
       }
       if (hasUv && srcUv) {
         const dUv = Math.abs(srcUv.getX(i) - (weldUvFirst[wi * 2] ?? 0)) + Math.abs(srcUv.getY(i) - (weldUvFirst[wi * 2 + 1] ?? 0));
-        if (dUv > 0.01) weldSeamArr[wi] = 1;
+        if (dUv > 0.01) {
+          weldSeamArr[wi] = 1;
+          weldUvSeamArr[wi] = 1;
+        }
       }
     }
     srcToWeld[i] = wi;
@@ -112,6 +125,8 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
   }
   const vUv = hasUv ? Float32Array.from(weldUvFirst) : null;
   const weldSeam = Uint8Array.from(weldSeamArr);
+  const weldColSeam = Uint8Array.from(weldColSeamArr);
+  const weldUvSeam = Uint8Array.from(weldUvSeamArr);
 
   const triVerts: number[] = [];
   const triMatArr: number[] = [];
@@ -188,6 +203,8 @@ export function weldSourceGeometry(source: T.BufferGeometry, weldEps: number): W
     hasUv,
     hasGroups,
     weldSeam,
+    weldColSeam,
+    weldUvSeam,
     tv: Int32Array.from(triVerts),
     triMatIdx: Int32Array.from(triMatArr),
     triCornerCol: hasColor ? Float32Array.from(triCornerColArr) : null,
@@ -448,15 +465,30 @@ export function pruneTinyComponents(
     const comp = sorted[i];
     if (!comp || remaining - comp.tris.length < minTriangles) continue;
     const compRadius = 0.5 * Math.hypot(comp.maxX - comp.minX, comp.maxY - comp.minY, comp.maxZ - comp.minZ);
-    let nearestSep = Infinity;
+    const cx = 0.5 * (comp.minX + comp.maxX);
+    const cy = 0.5 * (comp.minY + comp.maxY);
+    const cz = 0.5 * (comp.minZ + comp.maxZ);
+    let bestSurfSq = Infinity;
     for (let j = 0; j < sorted.length; j++) {
       if (j === i || dropped[j] === 1) continue;
       const other = sorted[j];
       if (!other) continue;
-      const sep = boxSeparation(comp, other);
-      if (sep < nearestSep) nearestSep = sep;
+      const bSep = boxSeparation(comp, other);
+      if (bSep * bSep >= bestSurfSq) continue;
+      for (const t of other.tris) {
+        const a = tv[t * 3] ?? 0;
+        const b = tv[t * 3 + 1] ?? 0;
+        const c = tv[t * 3 + 2] ?? 0;
+        const dSq = pointToTriDistSq(
+          cx, cy, cz,
+          pos[a * 3] ?? 0, pos[a * 3 + 1] ?? 0, pos[a * 3 + 2] ?? 0,
+          pos[b * 3] ?? 0, pos[b * 3 + 1] ?? 0, pos[b * 3 + 2] ?? 0,
+          pos[c * 3] ?? 0, pos[c * 3 + 1] ?? 0, pos[c * 3 + 2] ?? 0,
+        );
+        if (dSq < bestSurfSq) bestSurfSq = dSq;
+      }
     }
-    const err = compRadius + (Number.isFinite(nearestSep) ? nearestSep : 0);
+    const err = Math.max(compRadius, Number.isFinite(bestSurfSq) ? Math.sqrt(bestSurfSq) : 0);
     if (maxErrorMeters !== undefined && err > maxErrorMeters) continue;
     dropped[i] = 1;
     for (const t of comp.tris) triAlive[t] = 0;

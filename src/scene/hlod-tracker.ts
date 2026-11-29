@@ -34,6 +34,7 @@ export interface HlodEvaluationContext {
 export class HlodClusterTracker {
   readonly group = new T.Group();
   private readonly clusters = new Map<number, TrackedHlodCluster>();
+  private readonly allClusters: HlodCluster[] = [];
   private readonly memberClusters = new Map<number, Set<number>>();
   private readonly activeCollapseCount = new Map<number, number>();
   private readonly tempSphere = new T.Sphere();
@@ -59,6 +60,7 @@ export class HlodClusterTracker {
   ): number {
     const id = this.nextId++;
     cluster.mesh.visible = false;
+    this.allClusters.push(cluster);
     if (!validMembers.length) return id;
     const members = new Set<number>();
     const memberZoneCounts = new Map<string, number>();
@@ -80,39 +82,38 @@ export class HlodClusterTracker {
     return id;
   }
 
-  private detachFromCluster(
-    handle: number,
-    memberZone: string | undefined,
+  /**
+   * Invalidate and unmount a static HLOD proxy as soon as any member leaves or is removed,
+   * so stale baked geometry never renders ghost copies of moved/deleted objects.
+   */
+  private invalidateCluster(
     entry: TrackedHlodCluster,
+    excludedHandle: number,
     onExpanded?: (handle: number) => void,
   ): void {
-    if (!entry.members.delete(handle)) return;
-    if (memberZone) {
-      const next = (entry.memberZoneCounts.get(memberZone) ?? 1) - 1;
-      if (next <= 0) entry.memberZoneCounts.delete(memberZone);
-      else entry.memberZoneCounts.set(memberZone, next);
-    }
-    this.memberClusters.get(handle)?.delete(entry.id);
-    if (entry.active) {
-      const prev = this.activeCollapseCount.get(handle) ?? 0;
-      if (prev <= 1) {
-        this.activeCollapseCount.delete(handle);
-        onExpanded?.(handle);
-      } else {
-        this.activeCollapseCount.set(handle, prev - 1);
+    const wasActive = entry.active;
+    entry.active = false;
+    entry.cluster.mesh.visible = false;
+    this.group.remove(entry.cluster.mesh);
+    this.clusters.delete(entry.id);
+    for (const h of entry.members) {
+      this.memberClusters.get(h)?.delete(entry.id);
+      if (wasActive) {
+        const prev = this.activeCollapseCount.get(h) ?? 0;
+        if (prev <= 1) {
+          this.activeCollapseCount.delete(h);
+          if (h !== excludedHandle) onExpanded?.(h);
+        } else {
+          this.activeCollapseCount.set(h, prev - 1);
+        }
       }
     }
-    if (entry.members.size === 0) {
-      entry.active = false;
-      entry.cluster.mesh.visible = false;
-      this.group.remove(entry.cluster.mesh);
-      this.clusters.delete(entry.id);
-    }
+    entry.members.clear();
+    entry.memberZoneCounts.clear();
   }
 
   detachIfOutside(
     handle: number,
-    memberZone: string | undefined,
     cx: number,
     cy: number,
     cz: number,
@@ -121,24 +122,27 @@ export class HlodClusterTracker {
   ): void {
     const cids = this.memberClusters.get(handle);
     if (!cids) return;
+    this.group.updateWorldMatrix(true, false);
     for (const cid of [...cids]) {
       const entry = this.clusters.get(cid);
       if (!entry) {
         cids.delete(cid);
         continue;
       }
-      const s = entry.cluster.boundingSphere;
-      const d = Math.hypot(cx - s.center.x, cy - s.center.y, cz - s.center.z);
-      if (d > s.radius + radius * 0.5) this.detachFromCluster(handle, memberZone, entry, onExpanded);
+      this.tempSphere.copy(entry.cluster.boundingSphere).applyMatrix4(this.group.matrixWorld);
+      const d = Math.hypot(cx - this.tempSphere.center.x, cy - this.tempSphere.center.y, cz - this.tempSphere.center.z);
+      if (d > this.tempSphere.radius + radius * 0.5) {
+        this.invalidateCluster(entry, -1, onExpanded);
+      }
     }
   }
 
-  removeMember(handle: number, memberZone: string | undefined): void {
+  removeMember(handle: number, onExpanded?: (handle: number) => void): void {
     const cids = this.memberClusters.get(handle);
     if (cids) {
       for (const cid of [...cids]) {
         const entry = this.clusters.get(cid);
-        if (entry) this.detachFromCluster(handle, memberZone, entry);
+        if (entry) this.invalidateCluster(entry, handle, onExpanded);
       }
       this.memberClusters.delete(handle);
     }
@@ -146,6 +150,7 @@ export class HlodClusterTracker {
   }
 
   evaluate(ctx: HlodEvaluationContext): { activeClusters: number; collapsedObjects: number; triangles: number } {
+    this.group.updateWorldMatrix(true, false);
     let activeClusters = 0;
     let triangles = 0;
 
@@ -160,9 +165,9 @@ export class HlodClusterTracker {
         }
       }
 
-      const sphere = entry.cluster.boundingSphere;
-      this.tempSphere.copy(sphere);
-      const inFrustum = zoneOk && ctx.frustum.intersectsSphere(this.tempSphere);
+      this.tempSphere.copy(entry.cluster.boundingSphere).applyMatrix4(this.group.matrixWorld);
+      const sphere = this.tempSphere;
+      const inFrustum = zoneOk && ctx.frustum.intersectsSphere(sphere);
       let shouldCollapse = false;
 
       if (inFrustum) {
@@ -215,10 +220,11 @@ export class HlodClusterTracker {
   }
 
   dispose(): void {
-    for (const entry of this.clusters.values()) {
-      this.group.remove(entry.cluster.mesh);
-      entry.cluster.dispose();
+    for (const cluster of this.allClusters) {
+      this.group.remove(cluster.mesh);
+      cluster.dispose();
     }
+    this.allClusters.length = 0;
     this.clusters.clear();
     this.memberClusters.clear();
     this.activeCollapseCount.clear();

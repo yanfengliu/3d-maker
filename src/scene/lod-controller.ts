@@ -3,6 +3,7 @@ import type { BatchInstanceOptions, SceneBatchManager } from './batch-manager';
 import type { HlodCluster } from './hlod';
 import { HlodClusterTracker } from './hlod-tracker';
 import {
+  assertFiniteBounds,
   buildScaledTiers,
   computeViewDepth,
   extractCameraFrustum,
@@ -154,6 +155,7 @@ export class SceneLodController {
 
   /** Register any external scene object (`THREE.LOD`, `Group`, `InstancedMesh` bucket, etc.) for SSE + spatial control. */
   registerObject(desc: ManagedLodObjectDescriptor): number {
+    assertFiniteBounds(desc.center, desc.radius, 'SceneLodController.registerObject');
     const handle = this.nextHandle++;
     const worldScale = Math.max(1e-4, desc.worldScale ?? 1);
     const item: ManagedItem = {
@@ -220,7 +222,7 @@ export class SceneLodController {
       item.worldScale = nextScale;
       item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
     }
-    this.hlodTracker.detachIfOutside(handle, item.zone, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
+    this.hlodTracker.detachIfOutside(handle, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
     if (!this.hlodTracker.isMemberCollapsed(handle)) {
       this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
     }
@@ -229,6 +231,7 @@ export class SceneLodController {
 
   /** Update a custom registered object's world bounding sphere and optional world scale for SSE tier errors. */
   updateObjectBounds(handle: number, center: T.Vector3, radius: number, worldScale?: number): boolean {
+    assertFiniteBounds(center, radius, 'SceneLodController.updateObjectBounds');
     const item = this.items.get(handle);
     if (!item) return false;
     item.localCx = center.x;
@@ -246,7 +249,7 @@ export class SceneLodController {
         item.scaledTiers = buildScaledTiers(item.tiers, nextScale);
       }
     }
-    this.hlodTracker.detachIfOutside(handle, item.zone, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
+    this.hlodTracker.detachIfOutside(handle, item.cx, item.cy, item.cz, item.radius, this.onMemberDetached);
     if (!this.hlodTracker.isMemberCollapsed(handle)) {
       this.grid.upsert(handle, item.cx, item.cy, item.cz, item.radius, item.zone);
     }
@@ -256,7 +259,7 @@ export class SceneLodController {
   remove(handle: number): boolean {
     const item = this.items.get(handle);
     if (!item) return false;
-    this.hlodTracker.removeMember(handle, item.zone);
+    this.hlodTracker.removeMember(handle, this.onMemberDetached);
     if (item.batchHandle >= 0 && this.batchManager) {
       this.batchManager.removeInstance(item.batchHandle);
     }

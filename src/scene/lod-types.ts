@@ -141,6 +141,12 @@ export function extractCameraFrustum(
   return { isOrtho, nearDist };
 }
 
+export function assertFiniteBounds(center: T.Vector3, radius: number, context: string): void {
+  if (!Number.isFinite(center.x) || !Number.isFinite(center.y) || !Number.isFinite(center.z) || !Number.isFinite(radius)) {
+    throw new RangeError(`${context}: bounds must be finite.`);
+  }
+}
+
 export function computeViewDepth(
   item: ManagedItem,
   camPos: T.Vector3,

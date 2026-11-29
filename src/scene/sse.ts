@@ -123,8 +123,7 @@ export function selectLodLevel(
     if (screenPx < cullThreshold) return -1;
   }
 
-  // Evaluate from coarsest to finest: pick coarsest tier whose projected error fits within budget
-  // AND whose optional `minScreenPx` floor is satisfied (`screenPx >= minScreenPx`).
+  // 1. Choose coarsest tier whose projected geometric error fits within budget.
   let chosen = 0;
   for (let i = tiers.length - 1; i >= 1; i--) {
     const tier = tiers[i];
@@ -135,22 +134,23 @@ export function selectLodLevel(
       else budget = maxErrorPx * (1 - hysteresis);
     }
     const errPx = computeProjectedErrorPx(tier.errorMeters, distanceMeters, projectionScale, isOrthographic);
-    const fitsError = errPx <= budget;
-
-    let fitsMinPx = true;
-    if (tier.minScreenPx !== undefined && tier.minScreenPx > 0) {
-      const pxCutoff = currentLevel === i
-        ? tier.minScreenPx * (1 - hysteresis)
-        : tier.minScreenPx * (1 + hysteresis);
-      fitsMinPx = screenPx >= pxCutoff;
-    }
-
-    if (fitsError && fitsMinPx) {
+    if (errPx <= budget) {
       chosen = i;
       break;
     }
   }
-  return chosen;
+
+  // 2. Enforce monotonic `minScreenPx`: if too small for `chosen`, step coarser (or cull `-1` past coarsest tier).
+  while (chosen < tiers.length) {
+    const tier = tiers[chosen];
+    if (!tier || tier.minScreenPx === undefined || tier.minScreenPx <= 0) return chosen;
+    const pxFloor = currentLevel === chosen
+      ? tier.minScreenPx * (1 - hysteresis)
+      : tier.minScreenPx * (1 + hysteresis);
+    if (screenPx >= pxFloor) return chosen;
+    chosen++;
+  }
+  return -1;
 }
 
 /**

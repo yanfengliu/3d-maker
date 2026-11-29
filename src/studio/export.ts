@@ -348,15 +348,18 @@ export function cloneForExport(
     });
     lodBundle.dispose();
   } else if (capabilities.lods?.length) {
-    const measuredRadius = measureObjectGeometryStats(root).boundingSphere.radius;
+    const measured = measureObjectGeometryStats(root, { rootRelative: false });
     const priorRadius = capabilities.lods[0]?.boundingRadius ?? 0;
-    if (priorRadius > 1e-4 && Math.abs(measuredRadius - priorRadius) / priorRadius > 0.02) {
-      // Scale or geometry edits invalidated cached LOD radii/errors; drop stale metadata rather than exporting lies.
+    const priorTris = capabilities.lods[0]?.triangles ?? -1;
+    const radiusDrifted = priorRadius > 1e-4 && Math.abs(measured.boundingSphere.radius - priorRadius) / priorRadius > 0.02;
+    const trisDrifted = priorTris >= 0 && measured.triangles !== priorTris;
+    if (radiusDrifted || trisDrifted) {
+      // Scale, visibility, or geometry edits invalidated cached LOD specs; drop stale metadata rather than exporting lies.
       delete capabilities.lods;
     } else {
       capabilities.lods = capabilities.lods.map(spec => {
         const copy = { ...spec };
-        delete copy.node;
+        if (copy.node && !root.getObjectByName(copy.node)) delete copy.node;
         return copy;
       });
     }

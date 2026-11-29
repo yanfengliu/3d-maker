@@ -332,17 +332,27 @@ export function buildHlodCluster(
 
   if (desiredTris >= prepared.length * 28) {
     const budgets = allocateBudgets(prepared.map(p => p.area), desiredTris, 12);
+    let remainingTris = desiredTris;
     for (let i = 0; i < prepared.length; i++) {
+      const p = prepared[i];
       const wg = worldGeosForError[i];
-      if (!wg) continue;
-      const itemBudget = budgets[i] ?? 12;
+      if (!p || !wg) continue;
+      const reserveAfter = (prepared.length - 1 - i) * 12;
+      const itemCap = Math.max(12, Math.min(budgets[i] ?? 12, remainingTris - reserveAfter));
       const simplified = simplifyGeometry(wg, {
-        targetTriangles: itemBudget,
-        minTriangles: Math.min(12, itemBudget),
+        targetTriangles: itemCap,
+        minTriangles: Math.min(12, itemCap),
         flatShading: true,
       });
-      if (simplified.errorMeters > maxErr) maxErr = simplified.errorMeters;
-      proxyParts.push(simplified.geometry);
+      if (simplified.outputTriangles <= itemCap) {
+        if (simplified.errorMeters > maxErr) maxErr = simplified.errorMeters;
+        proxyParts.push(simplified.geometry);
+        remainingTris -= simplified.outputTriangles;
+      } else {
+        simplified.geometry.dispose();
+        proxyParts.push(makeTwoToneProxyBox(p.localBox, p.topColor, p.sideColor, p.worldMatrix));
+        remainingTris -= 12;
+      }
     }
   } else if (prepared.length * 12 <= targetTriangles) {
     for (const p of prepared) {

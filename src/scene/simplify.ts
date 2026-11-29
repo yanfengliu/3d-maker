@@ -8,6 +8,7 @@ import {
   edgeKey,
   MinHeap,
   solveOptimalPoint,
+  updateCollapsedAttributes,
 } from './qem-math';
 import { emitSimplifiedGeometry, pruneTinyComponents, weldSourceGeometry } from './qem-weld';
 import { estimateSymmetricSurfaceError } from './surface-error';
@@ -68,7 +69,7 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
 
   const weldEps = Math.max(1e-7, options.weldEpsilon ?? 1e-5);
   const data = weldSourceGeometry(source, weldEps);
-  const { numVerts, numTris, pos, vCol, vUv, hasColor, weldSeam, tv, triMatIdx, diag } = data;
+  const { numVerts, numTris, pos, vCol, vUv, hasColor, weldSeam, weldColSeam, weldUvSeam, tv, triMatIdx, triCornerCol, triCornerUv, diag } = data;
   if (numTris === 0) return buildEmptyIndexedGeometry(source);
   if (numTris <= targetTriangles) return buildPassthroughGeometry(source);
 
@@ -131,13 +132,15 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
   const boundaryWeight = options.boundaryWeight ?? 100;
   const preserveColorSeams = options.preserveColorSeams ?? true;
   const origTriNormals = triNormals.slice();
-  const vertOrigTris: number[][] = vertTris.map(list => list.slice(0, 16));
+  const maxOrigTris = options.maxErrorMeters !== undefined ? 64 : 24;
+  const maxBoundaryFloats = options.maxErrorMeters !== undefined ? 128 : 48;
+  const vertOrigTris: number[][] = vertTris.map(list => list.slice(0, maxOrigTris));
   const boundary = new Uint8Array(numVerts);
   const vertBoundaryPlanes: number[][] = Array.from({ length: numVerts }, () => []);
 
   const addBoundaryPlane = (vid: number, bx: number, by: number, bz: number, bd: number): void => {
     const planes = vertBoundaryPlanes[vid];
-    if (!planes || planes.length >= 48) return;
+    if (!planes || planes.length >= maxBoundaryFloats) return;
     for (let i = 0; i < planes.length; i += 4) {
       const dot = Math.abs((planes[i] ?? 0) * bx + (planes[i + 1] ?? 0) * by + (planes[i + 2] ?? 0) * bz);
       if (dot > 1 - 1e-6 && Math.abs(Math.abs(planes[i + 3] ?? 0) - Math.abs(bd)) < 1e-5) return;
@@ -345,7 +348,7 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
     const uOrig = vertOrigTris[u];
     const vOrig = vertOrigTris[v];
     if (uOrig && vOrig) {
-      for (let i = 0; i < vOrig.length && uOrig.length < 24; i++) {
+      for (let i = 0; i < vOrig.length && uOrig.length < maxOrigTris; i++) {
         const ot = vOrig[i];
         if (ot !== undefined && !uOrig.includes(ot)) uOrig.push(ot);
       }
@@ -356,18 +359,15 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
         addBoundaryPlane(u, vBPlanes[i] ?? 0, vBPlanes[i + 1] ?? 0, vBPlanes[i + 2] ?? 0, vBPlanes[i + 3] ?? 0);
       }
     }
+    const oldUx = pos[u * 3] ?? 0;
+    const oldUy = pos[u * 3 + 1] ?? 0;
+    const oldUz = pos[u * 3 + 2] ?? 0;
+    const oldVx = pos[v * 3] ?? 0;
+    const oldVy = pos[v * 3 + 1] ?? 0;
+    const oldVz = pos[v * 3 + 2] ?? 0;
     pos[u * 3] = px;
     pos[u * 3 + 1] = py;
     pos[u * 3 + 2] = pz;
-    if (vCol) {
-      vCol[u * 3] = 0.5 * ((vCol[u * 3] ?? 0) + (vCol[v * 3] ?? 0));
-      vCol[u * 3 + 1] = 0.5 * ((vCol[u * 3 + 1] ?? 0) + (vCol[v * 3 + 1] ?? 0));
-      vCol[u * 3 + 2] = 0.5 * ((vCol[u * 3 + 2] ?? 0) + (vCol[v * 3 + 2] ?? 0));
-    }
-    if (vUv) {
-      vUv[u * 2] = 0.5 * ((vUv[u * 2] ?? 0) + (vUv[v * 2] ?? 0));
-      vUv[u * 2 + 1] = 0.5 * ((vUv[u * 2 + 1] ?? 0) + (vUv[v * 2 + 1] ?? 0));
-    }
     if (boundary[v] === 1) boundary[u] = 1;
     const ou = u * 10;
     const ov = v * 10;
@@ -407,6 +407,10 @@ export function simplifyGeometry(source: T.BufferGeometry, options: SimplifyOpti
     }
     vertTris[u] = combined;
     vertTris[v] = [];
+    updateCollapsedAttributes(
+      u, v, oldUx, oldUy, oldUz, oldVx, oldVy, oldVz, px, py, pz,
+      combined, tv, vCol, vUv, triCornerCol, triCornerUv, weldColSeam, weldUvSeam,
+    );
 
     markStamp++;
     for (const t of combined) {

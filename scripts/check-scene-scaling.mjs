@@ -372,8 +372,8 @@ try {
   assert.ok(optWide.lodStats.hlodActiveClusters >= 4, `Expected 4 HLOD clusters active in wide view, got ${optWide.lodStats.hlodActiveClusters}`);
   assert.equal(optHlodClose.lodStats.hlodActiveClusters, 0, 'Expected nearby HLOD district to expand when camera approaches it');
   assert.ok(zoneCulled > 50, `Expected semantic zone occlusion to cull interior items, got ${zoneCulled}`);
-  assert.ok(wideMeanPixelDiff <= 14, `Expected optimized wide view pixel diff <= 14/255 vs baseline, got ${wideMeanPixelDiff}`);
-  assert.ok(wideForegroundRatio >= 0.75 && wideForegroundRatio <= 1.25, `Expected optimized wide foreground coverage ratio near baseline (0.75..1.25), got ${wideForegroundRatio}`);
+  assert.ok(wideMeanPixelDiff <= 5, `Expected optimized wide view pixel diff <= 5/255 vs baseline, got ${wideMeanPixelDiff}`);
+  assert.ok(wideForegroundRatio >= 0.85 && wideForegroundRatio <= 1.15, `Expected optimized wide foreground coverage ratio near baseline (0.85..1.15), got ${wideForegroundRatio}`);
   assert.ok(swapTrisLod0 > 400 && swapTrisLod2 > 0 && swapTrisLod2 < swapTrisLod0 * 0.4, `Expected unculled/unsorted BatchedMesh LOD swap to drop GPU triangles (${swapTrisLod0} -> ${swapTrisLod2})`);
 
   console.log(

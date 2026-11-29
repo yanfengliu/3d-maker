@@ -325,3 +325,76 @@ export function canCollapseMaterialGroups(
   );
   return dist < 1e-3;
 }
+
+/** Update interpolated vertex & non-seam triangle corner color/UV attributes after collapsing `v` into `u` at `(px, py, pz)`. */
+export function updateCollapsedAttributes(
+  u: number,
+  v: number,
+  ux: number,
+  uy: number,
+  uz: number,
+  vx: number,
+  vy: number,
+  vz: number,
+  px: number,
+  py: number,
+  pz: number,
+  combinedTris: readonly number[],
+  tv: Int32Array,
+  vCol: Float32Array | null,
+  vUv: Float32Array | null,
+  triCornerCol: Float32Array | null,
+  triCornerUv: Float32Array | null,
+  weldColSeam: Uint8Array,
+  weldUvSeam: Uint8Array,
+): void {
+  const ex = vx - ux;
+  const ey = vy - uy;
+  const ez = vz - uz;
+  const lenSq = ex * ex + ey * ey + ez * ez;
+  const alpha = lenSq > 1e-16
+    ? Math.max(0, Math.min(1, ((px - ux) * ex + (py - uy) * ey + (pz - uz) * ez) / lenSq))
+    : 0.5;
+  const inv = 1 - alpha;
+
+  if (vCol) {
+    const r = inv * (vCol[u * 3] ?? 0) + alpha * (vCol[v * 3] ?? 0);
+    const g = inv * (vCol[u * 3 + 1] ?? 0) + alpha * (vCol[v * 3 + 1] ?? 0);
+    const b = inv * (vCol[u * 3 + 2] ?? 0) + alpha * (vCol[v * 3 + 2] ?? 0);
+    vCol[u * 3] = r;
+    vCol[u * 3 + 1] = g;
+    vCol[u * 3 + 2] = b;
+    const isSeam = weldColSeam[u] === 1 || weldColSeam[v] === 1;
+    if (isSeam) weldColSeam[u] = 1;
+    if (triCornerCol && !isSeam) {
+      for (const t of combinedTris) {
+        for (let k = 0; k < 3; k++) {
+          if (tv[t * 3 + k] === u) {
+            triCornerCol[t * 9 + k * 3] = r;
+            triCornerCol[t * 9 + k * 3 + 1] = g;
+            triCornerCol[t * 9 + k * 3 + 2] = b;
+          }
+        }
+      }
+    }
+  }
+
+  if (vUv) {
+    const uu = inv * (vUv[u * 2] ?? 0) + alpha * (vUv[v * 2] ?? 0);
+    const vv = inv * (vUv[u * 2 + 1] ?? 0) + alpha * (vUv[v * 2 + 1] ?? 0);
+    vUv[u * 2] = uu;
+    vUv[u * 2 + 1] = vv;
+    const isSeam = weldUvSeam[u] === 1 || weldUvSeam[v] === 1;
+    if (isSeam) weldUvSeam[u] = 1;
+    if (triCornerUv && !isSeam) {
+      for (const t of combinedTris) {
+        for (let k = 0; k < 3; k++) {
+          if (tv[t * 3 + k] === u) {
+            triCornerUv[t * 6 + k * 2] = uu;
+            triCornerUv[t * 6 + k * 2 + 1] = vv;
+          }
+        }
+      }
+    }
+  }
+}
