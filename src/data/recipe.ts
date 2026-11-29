@@ -11,6 +11,7 @@ import {
   variationsMetaForTemplate as variationsForTemplate,
   type VariationSummary,
 } from '../models/variations-meta.ts';
+import { currentVariation } from './model-replacements.ts';
 import { buildCatalogEntries, type CatalogEntry, type Recipe, type TemplateId } from './catalog-core.ts';
 import {
   searchCatalogEntries,
@@ -87,8 +88,9 @@ const extraParamsById = new Map<string, readonly ModelParamSpec[] | undefined>([
 
 /** Return declared model-specific structural parameter specs for a template/variation pair. */
 export function getModelParamSpecs(template: TemplateId, variation?: string): readonly ModelParamSpec[] | undefined {
-  const varDef = findVariation(template, variation);
-  return varDef?.paramSpecs ?? extraParamsById.get(template);
+  const current = currentVariation(template, variation);
+  const varDef = findVariation(current.template, current.variation);
+  return varDef?.paramSpecs ?? extraParamsById.get(current.template);
 }
 
 /** Validate inputs at the point of import. Recipes carry data only. */
@@ -98,19 +100,15 @@ export function parseRecipe(input: unknown): Recipe {
   const allowed = ['version', 'template', 'variation', 'name', 'primary', 'accent', 'scale', 'proportion', 'detail', 'quality', 'params'];
   if (Object.keys(value).some(key => !allowed.includes(key))) throw new Error('The recipe contains an unknown field.');
   if (value.version !== 1) throw new Error('The recipe must use version 1.');
-  if (!isTemplate(value.template)) throw new Error('Choose a template from the studio catalog.');
-  let variation: string | undefined;
-  if (value.variation !== undefined) {
-    if (typeof value.variation !== 'string' || !value.variation.trim()) {
-      throw new Error('variation must be a registered variation id.');
-    }
-    const clean = value.variation.trim();
-    if (clean !== DEFAULT_VARIATION_ID) {
-      if (!findVariation(value.template, clean)) {
-        throw new Error(`Unknown variation "${clean}" for template "${value.template}".`);
-      }
-      variation = clean;
-    }
+  if (typeof value.template !== 'string') throw new Error('Choose a template from the studio catalog.');
+  if (value.variation !== undefined && (typeof value.variation !== 'string' || !value.variation.trim())) {
+    throw new Error('variation must be a registered variation id.');
+  }
+  const current = currentVariation(value.template, value.variation?.trim());
+  if (!isTemplate(current.template)) throw new Error('Choose a template from the studio catalog.');
+  const variation = current.variation === DEFAULT_VARIATION_ID ? undefined : current.variation;
+  if (variation && !findVariation(current.template, variation)) {
+    throw new Error(`Unknown variation "${variation}" for template "${current.template}".`);
   }
   if (typeof value.name !== 'string' || !value.name.trim() || Array.from(value.name).length > 80) {
     throw new Error('Give the recipe a name between 1 and 80 characters.');
@@ -119,10 +117,10 @@ export function parseRecipe(input: unknown): Recipe {
   if (value.quality !== undefined && value.quality !== 'standard' && value.quality !== 'hd') {
     throw new Error('quality must be standard or hd.');
   }
-  const paramSpecs = getModelParamSpecs(value.template, variation);
+  const paramSpecs = getModelParamSpecs(current.template, variation);
   const params = parseRecipeParams(value.params, paramSpecs);
   return {
-    version: 1, template: value.template, ...(variation ? { variation } : {}), name: value.name.trim(), detail: value.detail,
+    version: 1, template: current.template, ...(variation ? { variation } : {}), name: value.name.trim(), detail: value.detail,
     ...(value.quality === undefined ? {} : { quality: value.quality }),
     ...(params ? { params } : {}),
     primary: color(value.primary, 'primary'), accent: color(value.accent, 'accent'),
@@ -132,6 +130,7 @@ export function parseRecipe(input: unknown): Recipe {
 
 /** Resolve the full recipe for a given template and variation id (defaults to the base model). */
 export function resolveVariationRecipe(template: TemplateId, variation?: string): Recipe {
+  ({ template, variation } = currentVariation(template, variation));
   const entry = catalog.find(row => row.id === template);
   if (!entry) throw new Error('Choose a template from the studio catalog.');
   if (!variation || variation === DEFAULT_VARIATION_ID) return { ...entry.recipe };

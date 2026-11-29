@@ -4,7 +4,7 @@
 
 The [site asset catalog](../public/datasets/site-assets/catalog.json) lists reusable, versioned GLBs extracted from procedural scenes. Paths in the catalog are relative to its directory. Each version has a byte count, a SHA-256 digest, dimensions in metres and source attribution. The studio serves the catalog at `./datasets/site-assets/catalog.json`. Open a downloaded GLB with **Import** in Form Foundry. The 3d-maker primary checkout keeps a local copy of the catalog and its verified GLBs under `dataset/site-assets/` for other workspaces on the same machine.
 
-To add a version, append the new metadata, give its GLB a new path, and append its metadata digest in `src/data/site-assets.test.ts`. The full-history check compares every earlier version, and the pinned records also work in shallow checkouts.
+To add a version, append the new metadata, give its GLB a new path, and append its metadata digest in `src/data/site-assets.test.ts`. The history check compares earlier releases, and pinned records protect shallow checkouts. A release can be retired after a strictly better successor passes the [model replacement rules](policies/local-rules.md). Preserve its version number and metadata pin in the audit history.
 
 The first asset is the [SFO International Terminal departures roof, v1](../public/datasets/site-assets/sfo-international-roof/v1.glb). Its local origin is the supporting podium. The airport renderer places the model using the mapped headhouse footprint. The source scene determines the public-facing roof design, and the GLB preserves that revision for reuse.
 

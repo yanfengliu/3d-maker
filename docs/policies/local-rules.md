@@ -2,14 +2,13 @@
 
 Repository-specific rules that complement the fleet constitution in `AGENTS.md`.
 
-## Append-only model variations
+## Model versions and replacements
 
-Every procedural model in the catalog supports multiple stored variations so older versions remain usable for different situations (seasons, lighting, attachments, structural alternatives).
+Give new models, variations and dataset releases their own version or ID. Keep alternatives that serve different purposes, including seasons, attachments, silhouettes and performance tiers.
 
-- **Never overwrite or delete an existing model or variation to create a new version.** Register a new variation ID in `src/models/variations.ts` (using `recipe` overrides, `modify(root, p, detail)` for additive geometry, or `replaceBase: true` for a full alternate build) while keeping `default` and all prior variations intact.
-- **Lock new variations with `npm run variations:lock`.** This appends each new `(template, variation)` entry and its deterministic recipe/standard/HD geometry fingerprints to `src/models/variations.lock.json`.
-- **Never delete entries from `src/models/variations.lock.json`, and never edit locked hashes by hand.** `src/models/variations-guard.test.ts` (run inside `npm run verify` locally and in CI) checks live models against the lockfile AND checks the lockfile against reachable Git history (`HEAD`, `HEAD~1`, `main`, `origin/main`) to block accidental or silent variation wipes.
-- **Bug fixes on an existing variation require an explicit audited repair.** Only when fixing a genuine geometry or rendering defect on an existing variation (such as disconnected parts or occluded geometry — never to replace a working look with a new design), run `npm run variations:lock -- --repair <template@variation> --reason "<bug fix explanation>"` so the exact hash transition and bug-fix reason stay recorded permanently in `repairs[]`.
+- An older version may be removed when a newer version is strictly better for every supported use, with at least one demonstrated improvement and no regression or side effect. Compare the versions where they are used. Check applicable appearance, animation, rig and attachment contracts, saved scenes and links, collision geometry, size and rendering cost. Keep both when a tradeoff or unverified use remains.
+- Record a retirement in `src/data/model-replacements.json`. Under `variations`, use the original `template@variation` as the key. Under `siteAssets`, use `asset/version`. Each record names its `successor`, the demonstrated `improvement`, and the repository-relative `evidence` file containing the comparison and compatibility checks. Remove the old implementation or binary while retaining its historical fingerprint. Saved recipes and studio links resolve retired procedural IDs to their live successors. For a published GLB, verify existing consumers, file URLs and any pinned digests remain compatible or have been migrated before removing the old release.
+- Lock new procedural variations with `npm run variations:lock`. The verification gate compares live assets and retired fingerprints to the base and per-pack locks and reachable Git history. Keep locked hashes and release metadata pins intact. For an in-place defect repair, use `npm run variations:lock -- --repair <template@variation> --reason "<bug fix explanation>"` so the exact hash transition and reason remain recorded.
 
 ## Deterministic craft checks and six-angle visual inspection
 

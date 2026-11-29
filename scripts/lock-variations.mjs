@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { replacementErrors, variationReplacements } from '../src/data/model-replacements.ts';
 import { createServer } from 'vite';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,9 +101,8 @@ try {
 
   const { files, ownerByKey } = loadLockFiles();
   const targetShardRel = packFilter ? `${shardsRelDir}/${packFilter}.lock.json` : null;
-  const items = packFilter
-    ? listVariations().filter(item => expansionPackOf(item.template) === packFilter)
-    : listVariations();
+  const allItems = listVariations();
+  const items = packFilter ? allItems.filter(item => expansionPackOf(item.template) === packFilter) : allItems;
 
   const liveMap = new Map();
   for (const item of items) {
@@ -110,7 +110,7 @@ try {
     liveMap.set(variationKey(entry.template, entry.variation), entry);
   }
 
-  const errors = [];
+  const errors = replacementErrors(variationReplacements, new Set(ownerByKey.keys()), new Set(allItems.map(item => item.key)));
   for (const [key, ownerRel] of ownerByKey) {
     if (packFilter && ownerRel !== targetShardRel && expansionPackOf(key.split('@')[0]) !== packFilter) {
       continue;
@@ -118,6 +118,7 @@ try {
     const prev = files.get(ownerRel).entries[key];
     const live = liveMap.get(key);
     if (!live) {
+      if (Object.hasOwn(variationReplacements, key)) continue; // The verification gate checks its live successor and compatibility.
       errors.push(`Refusing to update lockfile: previously locked variation "${key}" (${ownerRel}) is missing from code.`);
       continue;
     }

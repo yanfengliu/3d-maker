@@ -3,6 +3,7 @@ import * as T from 'three';
 import { inspectAsset } from '../capabilities/runtime';
 import type { ModelVariationEntry, Recipe } from '../data/recipe';
 import { buildModel } from './index';
+import { currentModelKey, replacementErrors, variationReplacements, type Replacements } from '../data/model-replacements';
 import { DEFAULT_VARIATION_ID, variationKey } from './variations';
 
 export interface VariationLockEntry {
@@ -225,13 +226,14 @@ function repairMatches(
 }
 
 /**
- * Pure append-only verification of the committed lockfile against live models and Git baselines.
+ * Verify historical locks and documented retirements against live models and Git baselines.
  * Returns a list of human-readable violation messages (empty when all invariants hold).
  */
 export function validateVariationLock(
   lock: VariationLockfile,
   liveEntries: readonly VariationLockEntry[],
   baselines: readonly BaselineLock[] = [],
+  replacements: Replacements = variationReplacements,
 ): string[] {
   const errors: string[] = [];
   const raw = lock as unknown as Record<string, unknown>;
@@ -246,6 +248,7 @@ export function validateVariationLock(
     liveByKey.set(key, entry);
   }
 
+  errors.push(...replacementErrors(replacements, new Set(Object.keys(lock.entries)), new Set(liveByKey.keys())));
   for (const [key, locked] of Object.entries(lock.entries)) {
     const expectedKey = variationKey(locked.template, locked.variation);
     if (key !== expectedKey) {
@@ -253,9 +256,21 @@ export function validateVariationLock(
       continue;
     }
     const live = liveByKey.get(key);
+    if (!live && Object.hasOwn(replacements, key)) {
+      if (!errors.length) {
+        const next = liveByKey.get(currentModelKey(key, replacements));
+        if (!next) continue; // replacementErrors reports a missing successor.
+        for (const capability of ['clips', 'riggedParts', 'detachableParts'] as const) {
+          for (const name of locked[capability]) {
+            if (!next[capability].includes(name)) errors.push(`Replacement for "${key}" lost ${capability} "${name}".`);
+          }
+        }
+      }
+      continue;
+    }
     if (!live) {
       errors.push(
-        `Variation "${key}" was deleted or renamed in code. Stored model variations are append-only so older versions stay available; restore "${key}" and add a new variation ID instead.`,
+        `Variation "${key}" was deleted or renamed in code. Restore it or register its verified replacement.`,
       );
       continue;
     }
@@ -277,9 +292,16 @@ export function validateVariationLock(
       const current = lock.entries[key];
       if (!current) {
         errors.push(
-          `Variation "${key}" existed in Git baseline (${baseline.ref}) but was wiped from src/models/variations.lock.json. Deleting stored variations is forbidden.`,
+          `Variation "${key}" existed in Git baseline (${baseline.ref}) but was wiped from src/models/variations.lock.json. Keep the original fingerprint when retiring a version.`,
         );
         continue;
+      }
+      if (Object.hasOwn(replacements, key) && sameHashes(prev, current)) {
+        for (const capability of ['clips', 'riggedParts', 'detachableParts'] as const) {
+          if (JSON.stringify(prev[capability]) !== JSON.stringify(current[capability])) {
+            errors.push(`Retired variation "${key}" changed its locked ${capability} from ${baseline.ref}.`);
+          }
+        }
       }
       if (!sameHashes(prev, current) && !repairMatches(lock.repairs, key, prev, current)) {
         errors.push(
