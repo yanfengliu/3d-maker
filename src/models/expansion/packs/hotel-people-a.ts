@@ -1,4 +1,5 @@
 import type * as T from 'three';
+import { matteMaterial } from '../../kit-materials';
 import type { Finish } from '../../parts';
 import {
   HPI, addBibApron, addCoatTorso, addCollarRing, addCuffs, addDutyBelt, addHeadset,
@@ -28,70 +29,87 @@ function addBowTie(chest: T.Bone, p: Finish, mat: T.Material) {
 /** HP-01 Hero #5: Bellhop & Porter Attendant matching turnaround reference. */
 export function buildHotelBellhopPorter(root: T.Group, p: Finish, detail: boolean) {
   const j = startCharacter(root, p, detail, true);
-  // Detachable tilted burgundy-and-gold pillbox cap with brass chin strap
+  const leatherMat = matteMaterial('#6d4329', 0.85);
+  // Detachable tilted burgundy-and-gold pillbox cap with symmetric upright-framed brass chinstrap
   const cap = addPeakedCap(j.head, 'BellhopCap', p, detail, {
-    style: 'pillbox', capMat: p.primary, bandMat: p.accent, tiltZ: -0.07,
+    style: 'pillbox', capMat: p.primary, bandMat: p.accent, tiltZ: -0.04,
   });
-  hose(cap, [
-    [-0.205, 0.018, 0.05], [-0.232, -0.11, 0.105], [-0.17, -0.245, 0.175],
-    [0, -0.282, 0.215], [0.17, -0.245, 0.175], [0.232, -0.11, 0.105], [0.205, 0.018, 0.05],
+  const strapFrame = group(cap, '', [0, 0, 0]);
+  strapFrame.rotation.z = 0.04;
+  hose(strapFrame, [
+    [-0.209, 0.024, 0.06], [-0.226, -0.042, 0.112], [-0.238, -0.145, 0.138],
+    [-0.204, -0.245, 0.186], [-0.115, -0.282, 0.242], [0, -0.288, 0.256],
+    [0.115, -0.282, 0.242], [0.204, -0.245, 0.186], [0.238, -0.145, 0.138],
+    [0.226, -0.042, 0.112], [0.210, 0.008, 0.06],
   ], 0.011, p.accent, p);
   if (detail) {
-    for (const s of [-1, 1]) {
-      sphere(cap, [s * 0.214, 0.02, 0.048], [0.018, 0.018, 0.018], p.accent, p);
+    sphere(strapFrame, [-0.209, 0.024, 0.06], [0.018, 0.018, 0.018], p.accent, p);
+    sphere(strapFrame, [0.210, 0.008, 0.06], [0.018, 0.018, 0.018], p.accent, p);
+  }
+  // Double-breasted burgundy tunic (cleanly encloses base chest harness & shoulder hardware) + stand collar
+  shell(j.chest, [0, 0.010, 0.048], [0.714, 0.428, 0.514], p.primary, 0.44);
+  addCollarRing(j.chest, p.dark, 0.212, 0.024, 0.180);
+  addCollarRing(j.chest, p.accent, 0.206, 0.054, 0.204);
+  // Tailored burgundy upper-arm sleeves cleanly sheathing base yellow shoulder blocks + gold epaulettes on top
+  for (const [arm, s] of [[j.leftArm, 1], [j.rightArm, -1]] as const) {
+    shell(arm, [0, -0.03, 0], [0.270, 0.224, 0.290], p.primary, 0.62);
+    shell(arm, [s * 0.026, 0.100, 0], [0.194, 0.042, 0.146], p.primary, 0.4);
+    if (detail) {
+      for (const x of [0.038, 0.082]) box(arm, [s * x, 0.124, 0], [0.022, 0.014, 0.126], p.accent);
+      sphere(arm, [-s * 0.036, 0.124, 0], [0.016, 0.012, 0.016], p.accent, p);
     }
   }
-  // Double-breasted burgundy tunic + stand collar + gold epaulettes + braided cuffs + white gloves
-  addCoatTorso(j, p, detail, {
-    coatMat: p.primary, trimMat: p.accent, buttons: false,
-  });
-  addCollarRing(j.chest, p.accent, 0.205, 0.062, 0.192);
-  addShoulderEpaulets(j, p, detail, p.primary, p.accent);
-  // Double-breasted brass piping placket and dual button rows
-  strut(j.chest, [-0.092, 0.15, 0.278], [0.092, 0.172, 0.278], 0.011, p.accent, 8);
-  box(j.chest, [-0.092, 0.01, 0.276], [0.016, 0.27, 0.014], p.accent);
+  // Double-breasted brass piping placket and dual 4-button rows
+  strut(j.chest, [-0.092, 0.148, 0.308], [0.088, 0.180, 0.308], 0.011, p.accent, 8);
+  box(j.chest, [-0.092, 0.012, 0.306], [0.016, 0.272, 0.014], p.accent);
   for (const s of [-1, 1]) {
     for (const y of [-0.095, 0.065]) {
-      tube(j.chest, [s * 0.088, y, 0.276], 0.017, 0.017, 0.018, p.accent, 10).rotation.x = HPI;
+      tube(j.chest, [s * 0.088, y, 0.306], 0.017, 0.017, 0.018, p.accent, 10).rotation.x = HPI;
     }
     if (detail) {
       for (const y of [-0.015, 0.135]) {
-        tube(j.chest, [s * 0.088, y, 0.276], 0.017, 0.017, 0.018, p.accent, 10).rotation.x = HPI;
+        tube(j.chest, [s * 0.088, y, 0.306], 0.017, 0.017, 0.018, p.accent, 10).rotation.x = HPI;
       }
     }
   }
-  addCuffs(j, p, p.primary, p.accent);
+  // Tailored burgundy lower-forearm sleeves cleanly sheathing base wrist monitors + unbroken brass cuff bands + flush chevrons
   for (const [fore, s] of [[j.leftForeArm, 1], [j.rightForeArm, -1]] as const) {
-    tube(fore, [0, -0.198, 0.002], 0.132, 0.132, 0.02, p.accent, 14);
+    const sleeve = tube(fore, [0, -0.178, 0.022], 0.114, 0.116, 0.194, p.primary, 16);
+    sleeve.scale.set(1, 1, 1.24);
+    const lowerBraid = tube(fore, [0, -0.258, 0.022], 0.120, 0.120, 0.024, p.accent, 16);
+    lowerBraid.scale.set(1, 1, 1.24);
+    const upperBraid = tube(fore, [0, -0.214, 0.022], 0.119, 0.119, 0.020, p.accent, 16);
+    upperBraid.scale.set(1, 1, 1.24);
     if (detail) {
-      strut(fore, [s * 0.128, -0.19, -0.04], [s * 0.132, -0.155, 0], 0.01, p.accent, 8);
-      strut(fore, [s * 0.128, -0.19, 0.04], [s * 0.132, -0.155, 0], 0.01, p.accent, 8);
+      strut(fore, [s * 0.116, -0.204, -0.022], [s * 0.116, -0.168, 0.022], 0.01, p.accent, 8);
+      strut(fore, [s * 0.116, -0.204, 0.066], [s * 0.116, -0.168, 0.022], 0.01, p.accent, 8);
+      sphere(fore, [s * 0.116, -0.168, 0.022], [0.011, 0.011, 0.011], p.accent, p);
     }
   }
   addWhiteGloves(j, p, detail);
-  // Dark charcoal tailored trousers from waist to ankle with continuous satin-brass outer seam stripes
-  shell(j.hips, [0, -0.015, 0.012], [0.615, 0.3, 0.428], p.dark, 0.38);
+  // Dark charcoal tailored trousers from waist to ankle with aligned continuous outer seam gold stripes (world Z = +0.011)
+  shell(j.hips, [0, -0.015, 0.011], [0.615, 0.3, 0.428], p.dark, 0.38);
   for (const s of [-1, 1]) {
-    box(j.hips, [s * 0.314, -0.015, 0.012], [0.018, 0.24, 0.036], p.accent);
+    box(j.hips, [s * 0.312, -0.015, 0.011], [0.018, 0.25, 0.036], p.accent);
   }
   const legs = getLegJoints(root);
   for (const [upLeg, shin, s] of [
     [legs.leftUpLeg, legs.leftLeg, 1],
     [legs.rightUpLeg, legs.rightLeg, -1],
   ] as const) {
-    shell(upLeg, [s * 0.014, -0.163, 0], [0.296, 0.33, 0.296], p.dark, 0.42);
-    box(upLeg, [s * 0.17, -0.163, 0], [0.018, 0.31, 0.036], p.accent);
-    shell(shin, [0, -0.178, 0.008], [0.228, 0.34, 0.238], p.dark, 0.48);
-    box(shin, [s * 0.12, -0.178, 0.008], [0.018, 0.32, 0.034], p.accent);
+    shell(upLeg, [s * 0.014, -0.180, 0.011], [0.296, 0.365, 0.296], p.dark, 0.42);
+    box(upLeg, [s * 0.166, -0.180, 0.011], [0.018, 0.355, 0.036], p.accent);
+    shell(shin, [0, -0.165, 0], [0.232, 0.365, 0.244], p.dark, 0.48);
+    box(shin, [s * 0.120, -0.165, 0], [0.018, 0.355, 0.036], p.accent);
   }
   // Rigged brass-and-leather LuggageTag held cleanly in j.leftHand
   const tag = group(j.leftHand, 'LuggageTag', [0.025, -0.115, 0.035]);
-  torus(tag, [0, 0.01, 0], 0.036, 0.01, p.dark, p);
+  torus(tag, [0, 0.01, 0], 0.036, 0.01, leatherMat, p);
   box(tag, [0, -0.035, 0], [0.034, 0.026, 0.022], p.accent);
   shell(tag, [0, -0.125, 0], [0.095, 0.145, 0.024], p.accent, 0.28);
   box(tag, [0, -0.128, 0], [0.068, 0.105, 0.032], p.stencil);
   if (detail) {
-    ring(tag, [0, -0.068, 0], 0.016, 0.006, 0.028, p.dark).rotation.x = HPI;
+    ring(tag, [0, -0.068, 0], 0.016, 0.006, 0.028, leatherMat).rotation.x = HPI;
   }
 }
 

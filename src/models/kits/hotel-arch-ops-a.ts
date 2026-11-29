@@ -116,8 +116,11 @@ export function buildGrandBoutiqueHotel(root: T.Group, p: Finish, detail: boolea
   hBox(root, [0, 0.59, -0.14], [3.18, 0.90, 1.98], sandstone, hd, 0.012);
   for (const s of [-1, 1]) box(root, [s * 1.02, 0.59, 0.98], [1.14, 0.90, 0.30], sandstone);
   box(root, [0, 0.94, 0.98], [1.02, 0.20, 0.30], sandstone);
-  box(root, [0, 0.034, 1.22], [1.04, 0.068, 0.22], stoneTrim);
-  box(root, [0, 0.034, -1.21], [0.76, 0.068, 0.16], stoneTrim);
+  // Butt front & rear stone steps cleanly outside plinth z = ±1.18 (zero coplanar y = 0 Z-fighting!)
+  box(root, [0, 0.034, 1.26], [1.04, 0.068, 0.16], stoneTrim);
+  box(root, [0, 0.052, 1.185], [1.02, 0.032, 0.05], stoneTrim);
+  box(root, [0, 0.034, -1.24], [0.76, 0.068, 0.12], stoneTrim);
+  box(root, [0, 0.052, -1.185], [0.74, 0.032, 0.05], stoneTrim);
   for (const s of [-1, 1]) box(root, [s * 0.455, 0.50, 1.12], [0.06, 0.72, 0.08], sandstoneDark);
   box(root, [0, 0.85, 1.12], [0.98, 0.06, 0.09], sandstoneDark);
 
@@ -180,6 +183,7 @@ export function buildGrandBoutiqueHotel(root: T.Group, p: Finish, detail: boolea
       const dh = 0.46 + (dx === 0 ? 0.06 : 0);
       addArchSolid(root, [dx, 2.82, dir * 0.92], 0.44, dh, 0.34, stoneTrim, hd);
       addArchSolid(root, [dx, 2.84, dir * 1.08], 0.31, dh - 0.08, 0.05, winPane, hd);
+      box(root, [dx, 2.82, dir * 1.085], [0.47, 0.036, 0.085], stoneTrim);
       if (detail) {
         box(root, [dx, 2.84 + (dh - 0.14) * 0.5, dir * 1.11], [0.02, dh - 0.16, 0.02], m.metalDark);
         if (hd) box(root, [dx, 2.98, dir * 1.11], [0.28, 0.02, 0.02], m.metalDark);
@@ -203,9 +207,9 @@ export function buildGrandBoutiqueHotel(root: T.Group, p: Finish, detail: boolea
     }
   }
   for (const s of [-1, 1]) {
-    hBox(root, [s * 1.44, 3.16, 0], [0.28, 0.96, 0.58], sandstone, hd, 0.012);
-    box(root, [s * 1.44, 3.66, 0], [0.34, 0.07, 0.64], stoneTrim);
-    for (const fz of [-0.14, 0.14]) hCyl(root, [s * 1.44, 3.745, fz], 0.052, 0.058, 0.12, m.brass, hd, 10, 6);
+    hBox(root, [s * 1.46, 3.18, 0], [0.30, 0.92, 0.58], sandstone, hd, 0.012);
+    box(root, [s * 1.46, 3.66, 0], [0.36, 0.07, 0.64], stoneTrim);
+    for (const fz of [-0.14, 0.14]) hCyl(root, [s * 1.46, 3.745, fz], 0.052, 0.058, 0.12, m.brass, hd, 10, 6);
   }
 
   // 4. Rigged twin bronze-and-glass lobby doors + emerald entrance canopy + detachable lanterns
@@ -228,15 +232,15 @@ export function buildGrandBoutiqueHotel(root: T.Group, p: Finish, detail: boolea
   }).group;
   addFrustum(canopy, [0, -0.11, 0.21], 0.14, 1.06, 0.42, 1.02, 0.22, m.accent);
   hBox(canopy, [0, -0.13, 0.21], [1.08, 0.055, 0.44], m.accent, hd, 0.01);
-  box(canopy, [0, -0.168, 0.436], [1.10, 0.022, 0.026], m.brass);
+  box(canopy, [0, -0.158, 0.432], [1.10, 0.018, 0.022], m.brass);
   if (detail) {
-    for (const rxPos of [-0.36, -0.12, 0.12, 0.36]) box(canopy, [rxPos, -0.04, 0.34], [0.024, 0.13, 0.24], stoneTrim);
+    box(canopy, [0, -0.104, 0.428], [1.08, 0.012, 0.016], m.brass);
   }
   mergeStaticParts(canopy, { tone: 0.15, seed: 1104 });
 
   const lanterns = group(root, 'CoachLanterns', [0, 0, 0]);
-  addCoachLantern(lanterns, [-0.58, 0.69, 1.16], 1, m, hd);
-  addCoachLantern(lanterns, [0.58, 0.69, 1.16], 1, m, hd);
+  addCoachLantern(lanterns, [-0.61, 0.57, 1.16], 1, m, hd);
+  addCoachLantern(lanterns, [0.61, 0.57, 1.16], 1, m, hd);
   addCoachLantern(lanterns, [0, 0.87, -1.16], -1, m, hd);
   mergeStaticParts(lanterns, { tone: 0.16, seed: 1105 });
 
@@ -274,9 +278,11 @@ export function buildRetroRoadsideMotel(root: T.Group, p: Finish, detail: boolea
   box(root, [-0.62, 1.48, 0.97], [2.74, 0.032, 0.036], m.metalDark);
   box(root, [-0.62, 1.31, 0.97], [2.72, 0.022, 0.016], m.accent);
   for (const rxPos of [-1.96, -1.28, -0.62, 0.05, 0.72]) box(root, [rxPos, 1.31, 0.97], [0.028, 0.36, 0.038], m.metalDark);
-  for (let i = 0; i < 6; i++) box(root, [1.02, 0.22 + (i / 5) * 0.84, 0.86 - (i / 5) * 0.22], [0.54, 0.045, 0.22], concrete);
-  hStrut(root, [0.76, 0.10, 0.94], [0.76, 1.12, 0.64], 0.028, m.metalDark, hd);
-  hStrut(root, [0.76, 0.44, 0.94], [0.76, 1.48, 0.64], 0.02, m.accent, hd);
+  for (let i = 0; i < 7; i++) box(root, [1.02, 0.16 + (i / 6) * 0.90, 0.90 - (i / 6) * 0.26], [0.54, 0.048, 0.22], concrete);
+  for (const sx of [0.76, 1.28]) {
+    hStrut(root, [sx, 0.10, 0.96], [sx, 1.12, 0.64], 0.028, m.metalDark, hd);
+    hStrut(root, [sx, 0.44, 0.96], [sx, 1.48, 0.64], 0.02, m.accent, hd);
+  }
 
   hBox(root, [0.02, 2.20, 0.02], [4.24, 0.14, 2.18], concrete, hd, 0.014);
   box(root, [0.02, 2.22, 1.115], [4.26, 0.08, 0.03], m.accent);

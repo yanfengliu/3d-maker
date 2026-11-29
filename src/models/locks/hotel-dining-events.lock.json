@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "entries": {
+    "architectural-wine-cabinet@default": {
+      "template": "architectural-wine-cabinet",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tall walnut and brass wine showcase cabinet with angled racks, amber backlit wall, glazed doors, and curated bottles.",
+      "recipeHash": "sha256:8f0c0b915cedde40fa0425f0408fd9885858675a41c57e441a6a208b96ffcdc4",
+      "standardHash": "sha256:394d4342236d70a2198d4c9538ef7b09c49756cc3be07165c3a38e4cb05b6ffd",
+      "hdHash": "sha256:9ebd44d22f1f8b87d797364ed2f6d8347831c692887ee2c78598eed0ff7dd567",
+      "clips": [
+        "Cellar Showcase"
+      ],
+      "riggedParts": [
+        "WineDoorL",
+        "WineDoorR"
+      ],
+      "detachableParts": [
+        "WineBottles"
+      ]
+    },
+    "ballroom-speaker-lectern@default": {
+      "template": "ballroom-speaker-lectern",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Walnut-and-brass presentation podium with slatted front acoustic panel, slanted deck, gooseneck mic, notes shelf, and carafe.",
+      "recipeHash": "sha256:1cccf948f3d621809d721deba4ca8bb8bca7e79f0ddc3b52b44d1ae2977cb95d",
+      "standardHash": "sha256:cdf871660fee77687e41ef065161e2c57d61886a07582933c416337c2c3e5754",
+      "hdHash": "sha256:de878682f0a0b5400f6346e9a3946fe61c365f511396e34cbb93cc17156d26b1",
+      "clips": [
+        "Keynote Adjust"
+      ],
+      "riggedParts": [
+        "GooseneckMic",
+        "StorageShelf"
+      ],
+      "detachableParts": [
+        "WaterCarafe"
+      ]
+    },
+    "brass-carving-gueridon@default": {
+      "template": "brass-carving-gueridon",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rolling mahogany-and-brass dining gueridon on swivel casters with gallery rails, hinged leaf, roll-top dome, and burner.",
+      "recipeHash": "sha256:110490fd8124c82ddae978b8ead72f011651db87faad9171cb28b98a02a2d498",
+      "standardHash": "sha256:ffc05140bc9bfc6dd25433bd0a9a0ba677cc5bcd2f1c97353c36a6c5fec4899a",
+      "hdHash": "sha256:abfdbdbdd4086c2c825e324e78750e5ac76664e868921a968f5633294d148762",
+      "clips": [
+        "Tableside Carving"
+      ],
+      "riggedParts": [
+        "DropLeaf",
+        "CarvingDome"
+      ],
+      "detachableParts": [
+        "CarvingBoard"
+      ]
+    },
+    "chafing-buffet-counter@default": {
+      "template": "chafing-buffet-counter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fluted walnut and travertine buffet credenza on a brass plinth with twin chafing dishes, glass sneeze guard, and plates.",
+      "recipeHash": "sha256:b4900c2c4ecfcde2683df529eb02e07795eaa79c675dd5e7e9eec12390e4644d",
+      "standardHash": "sha256:9cc64c24abf997c7d80becd0cc4d46fc276c202844dc4d85a517f7fc4b3e9c1b",
+      "hdHash": "sha256:4126a6908fd2b0f6cb5da59fccf3b56ff9c46940293f2654dd4098865c73548e",
+      "clips": [
+        "Buffet Service"
+      ],
+      "riggedParts": [
+        "ChafingLidL",
+        "ChafingLidR"
+      ],
+      "detachableParts": [
+        "BuffetPlates"
+      ]
+    },
+    "champagne-bucket-stand@default": {
+      "template": "champagne-bucket-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Travertine marble and fluted-brass tableside cooler pedestal with brushed-silver ice bucket, tongs, and chilled bottle.",
+      "recipeHash": "sha256:8517723daed658f88c5d4407887f3b6644b19da5399c9b9a834cc97d3278a674",
+      "standardHash": "sha256:d15a469ceaead545d31643079d26e23d7a9d4e51be7c9ee8d5bd8104486bbf07",
+      "hdHash": "sha256:26f04cd0ef3a10d16b3d2282328a87caeadbded6a45cacf5a3a7cf0c7a813eef",
+      "clips": [
+        "Tableside Pour"
+      ],
+      "riggedParts": [
+        "IceTongs"
+      ],
+      "detachableParts": [
+        "ChampagneBottle"
+      ]
+    },
+    "curved-bistro-dining-booth@default": {
+      "template": "curved-bistro-dining-booth",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Semicircular channel-tufted velvet banquette and travertine bistro table on a hardwood-and-brass deck with vase and menu.",
+      "recipeHash": "sha256:1d6d4586448efafbee0871a4517a2f04125600dded04c2612abfd3d6ab70d3d8",
+      "standardHash": "sha256:984c79ede14f2d5d75adbda172787ebaee69bd73b0652a83565f54df84be736a",
+      "hdHash": "sha256:124199061190db9b00ade7ff32d4042be2149c1d2017f7b86456eceb37143ea0",
+      "clips": [
+        "Bistro Spin"
+      ],
+      "riggedParts": [
+        "BistroTableTop"
+      ],
+      "detachableParts": [
+        "TableVaseAndMenu"
+      ]
+    },
+    "dressed-banquet-table@default": {
+      "template": "dressed-banquet-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Pleated ivory linen draped round banquet table with velvet overlay, six brass chargers, travertine riser, and floral urn.",
+      "recipeHash": "sha256:e8dfda0f0b0ce0b7ef585298986930658c4d5d1be48fb2535c8f7a3db2898868",
+      "standardHash": "sha256:e3b2465e9531ba349436dd80231704b3bd76cc8abc2790c73d4945d82844935e",
+      "hdHash": "sha256:24f5f13cac0ad3424888381f730c6421653b4c3798367ea9bcdc2f8893e314f9",
+      "clips": [
+        "Turntable Spin"
+      ],
+      "riggedParts": [
+        "LazySusan"
+      ],
+      "detachableParts": [
+        "FloralCenterpiece"
+      ]
+    },
+    "executive-boardroom-table@default": {
+      "template": "executive-boardroom-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Boat-shaped walnut and travertine boardroom table on twin fluted pedestals with hinged brass AV hatches and folios.",
+      "recipeHash": "sha256:19e1de66e25a99d38c1a927ce5bd17903406ba4a618dfd702cdb8af5bf7de470",
+      "standardHash": "sha256:8cde3184fc7df095fcdc3b05996590ccd36d3861c23bf0b534363e2f1c2ceebe",
+      "hdHash": "sha256:046246df32ce8cddd597d8d8ef1d7860f34e8c411c8224082e27854320b5d8f8",
+      "clips": [
+        "Power Bay Open"
+      ],
+      "riggedParts": [
+        "PowerHatchL",
+        "PowerHatchR"
+      ],
+      "detachableParts": [
+        "ConferencePhone"
+      ]
+    },
+    "fluted-cocktail-bar-counter@default": {
+      "template": "fluted-cocktail-bar-counter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Curved fluted walnut and travertine cocktail bar with brass footrail, ice well, drawer, backlit riser, and bottles.",
+      "recipeHash": "sha256:15e4c913b2c10f1e209ce18f63165f2c45d0ac2176eb43440ccc477dc71f5897",
+      "standardHash": "sha256:30d1c940b8b5908f3bfd919051d71f5e3fc630aa9c84c355e392394237222633",
+      "hdHash": "sha256:da31b1be8be594daedddcb3ecc49b58e4d3f26d1a3d95b4be3218034c9142cfa",
+      "clips": [
+        "Cocktail Prep"
+      ],
+      "riggedParts": [
+        "IceWellLid",
+        "BarDrawer"
+      ],
+      "detachableParts": [
+        "BottleLineup"
+      ]
+    },
+    "modular-event-stage-riser@default": {
+      "template": "modular-event-stage-riser",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Carpeted hardwood event platform with pleated velvet skirting, two-step side stairs, tilting footlights, and brass rails.",
+      "recipeHash": "sha256:ac66ff8af029c831433b2868cd4c244979978b4a962a07cdf3ccb40d9ba9e0f2",
+      "standardHash": "sha256:66ea61a0e7ecfd25622760712a20d255c5e3bb55369e22cbcdfa5182ae1114db",
+      "hdHash": "sha256:4f3224f64547c09e7a70acaa0200d7e3a0cc0ddf8a5a8906b14e8d1c8a9ae5d9",
+      "clips": [
+        "Stage Footlights"
+      ],
+      "riggedParts": [
+        "StageSpotlightL",
+        "StageSpotlightR"
+      ],
+      "detachableParts": [
+        "StepHandrail"
+      ]
+    },
+    "pyramid-patio-heater@default": {
+      "template": "pyramid-patio-heater",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tapered bronze-and-brass terrace heater with weighted cabinet, hinged door, glowing quartz glass flame tube, and hood.",
+      "recipeHash": "sha256:c8ca7c973363248a6d3b58d75a923ae34656e9de38e01857825b338823ffd68b",
+      "standardHash": "sha256:b27b7b9c0c6f93380daa676086ef6828a8341b491488ca8d33abc1fab72cc5ff",
+      "hdHash": "sha256:ca68eaef4fe9ee655492024cf338315cf1314ff626991e646314627e046ef03c",
+      "clips": [
+        "Tank Service"
+      ],
+      "riggedParts": [
+        "TankAccessDoor"
+      ],
+      "detachableParts": [
+        "ReflectorHood"
+      ]
+    },
+    "restaurant-maitre-d-stand@default": {
+      "template": "restaurant-maitre-d-stand",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fluted-walnut dining host stand on a brass plinth with travertine top, hinged ledger, cubbies, door, and menu stack.",
+      "recipeHash": "sha256:7b2750ce2496c357d0fffb2a39c09ad5e30061a4e0769b0197f7a27b0dafe08f",
+      "standardHash": "sha256:21c7aa02a66eefa135fd54d7b86bf96c7bada467f5eddd2cb0d7c75139ad9a14",
+      "hdHash": "sha256:95736b2ce4813402984609e1fa9c47a63448636a9c1b7e9438884c20fbcb7f8c",
+      "clips": [
+        "Host Greeting"
+      ],
+      "riggedParts": [
+        "HostDoor",
+        "LedgerCover"
+      ],
+      "detachableParts": [
+        "MenuStack"
+      ]
+    },
+    "rolling-av-projector-cart@default": {
+      "template": "rolling-av-projector-cart",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Two-tier matte-slate and brass AV cart on swivel casters with amplifier, laptop tray, and tilting optical projector.",
+      "recipeHash": "sha256:3aa7ba630843e87e5c3ddea010d84234af38d918f956486209d30a2a5ae930e3",
+      "standardHash": "sha256:cc75cbcac5f8f1d1648e41681577292a324df0d46212d79a5ea96f5d0dabc1ee",
+      "hdHash": "sha256:447f520c2b901c6494f297de5e116febad2fa3ccfeef1edf5985f192fdd7ffc5",
+      "clips": [
+        "AV Presentation Setup"
+      ],
+      "riggedParts": [
+        "LaptopShelf",
+        "ProjectorLens"
+      ],
+      "detachableParts": [
+        "PresentationProjector"
+      ]
+    },
+    "room-service-trolley@default": {
+      "template": "room-service-trolley",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rolling brass-and-walnut dining trolley with warming box, pleated ivory linen cloth, lifting silver cloche, and tableware.",
+      "recipeHash": "sha256:a61275d4329c7a6579ecf5b0941d0914bfa636a4d309995651489e581d78b5b4",
+      "standardHash": "sha256:b435a063c4308857935dc284c6dcf22f01dd5b41c8ed97c27980bacaa28e6447",
+      "hdHash": "sha256:6d14633a64b0414fc1e67f39ea89a04eb907b95b01f8c2baf1453884b920d4b2",
+      "clips": [
+        "Room Service Reveal"
+      ],
+      "riggedParts": [
+        "FrontLeftCaster",
+        "FrontRightCaster",
+        "ServingCloche"
+      ],
+      "detachableParts": [
+        "TableSetting"
+      ]
+    },
+    "tiered-pastry-tea-table@default": {
+      "template": "tiered-pastry-tea-table",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Round travertine parlor table on a flared brass pedestal topped with a rotating three-tier porcelain stand and tea set.",
+      "recipeHash": "sha256:2e8e4fa12ee317a27a67f5b10bc6fa9f2bc405d09d3046391820ad2786574ff8",
+      "standardHash": "sha256:4c4fb8632016c900d533ee3d97e9a53c63681431844e860b6a43fd7f0e5509c9",
+      "hdHash": "sha256:2b9f91d16feeb83ccc64df72467a78bfec9ba73858e0e6ef07e3efb721baf74d",
+      "clips": [
+        "Tea Stand Spin"
+      ],
+      "riggedParts": [
+        "PastryTierStand"
+      ],
+      "detachableParts": [
+        "TeaService"
+      ]
+    },
+    "velvet-brass-bar-stool@default": {
+      "template": "velvet-brass-bar-stool",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Swivel counter bar stool on a flared brass four-leg base with footrest ring, plush velvet seat, and lumbar cushion.",
+      "recipeHash": "sha256:750cd717ab5a817a2034de23dae4a4a333b6a689bbc0dd14493e86b218238431",
+      "standardHash": "sha256:0bab40679546794964cfb19e793d7142a6cf4fe63b75ff1077d21ad48b7db3da",
+      "hdHash": "sha256:d0650b6f4a67bb414106fa1d2287a393bb34a364408d446e738cfe77b228a1af",
+      "clips": [
+        "Swivel Turn"
+      ],
+      "riggedParts": [
+        "StoolSeat"
+      ],
+      "detachableParts": [
+        "BackPillow"
+      ]
+    }
+  },
+  "repairs": []
+}

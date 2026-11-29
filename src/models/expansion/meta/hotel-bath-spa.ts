@@ -25,13 +25,12 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Freestanding Sculpted Soaking Tub',
       primary: '#dcd1bd',
       accent: '#a68952',
-      description:
-        'Flared matte limestone oval soaking tub on a recessed satin-brass plinth and honed stone hearth with calm aqua water, swiveling floor-mount brass gooseneck filler, handheld wand, and detachable slatted teak bath caddy.',
-      tags: ['home', 'residential', 'bathtub', 'tub', 'limestone', 'brass', 'teak', 'water', 'interior'],
+      description: 'Flared limestone oval soaking tub on a brass plinth and stone hearth with aqua water, brass filler, wand, and teak caddy.',
+      tags: ['home', 'residential', 'limestone', 'water', 'interior'],
       params: [
         hotelCw('coastal-resort'),
-        hotelTog('bathWater', 'Calm bath water', true, 'Fill the hollow stone soaking basin with calm translucent aqua water'),
-        hotelTog('handheldWand', 'Handheld shower wand', true, 'Include the cradled brass handheld shower wand and looped flex hose'),
+        hotelTog('bathWater', 'Calm bath water', true, 'Translucent aqua water inside soaking basin'),
+        hotelTog('handheldWand', 'Handheld shower wand', true, 'Cradled brass shower wand and flex hose'),
         HOTEL_TONE_PARAM,
       ],
     },
@@ -41,10 +40,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Double Marble Bath Vanity',
       primary: '#4e3525',
       accent: '#a88a50',
-      description:
-        'Wide fluted walnut bath vanity console topped with honed travertine, twin porcelain vessel basins, curved brass gooseneck faucets, backlit arched dual mirrors, sliding drawers, and detachable countertop soap amenities.',
-      tags: ['home', 'residential', 'vanity', 'sink', 'mirror', 'marble', 'walnut', 'brass', 'furniture'],
-      params: hotelParams('grand-heritage', 'backlitMirrors', 'Backlit arched mirrors', 'Illuminate the twin arched vanity mirrors with warm halo backlights'),
+      description: 'Fluted walnut vanity topped with travertine, twin basins, brass faucets, backlit arched mirrors, drawers, and amenities.',
+      tags: ['home', 'residential', 'sink', 'furniture'],
+      params: hotelParams('grand-heritage', 'backlitMirrors', 'Backlit arched mirrors', 'Warm halo backlight behind twin mirrors'),
     },
     {
       id: 'walk-in-rain-shower',
@@ -52,10 +50,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Walk-In Glass Rain Shower',
       primary: '#3c454e',
       accent: '#ab966e',
-      description:
-        'Architectural corner marble walk-in rain shower with linear brass floor drain, clear framed glass enclosure, outward-swinging glass door, overhead rain rose, built-in corner stone bench, and detachable caddy.',
-      tags: ['home', 'residential', 'shower', 'glass', 'marble', 'brass', 'fixture', 'interior'],
-      params: hotelParams('boutique-slate', 'showerBench', 'Built-in marble bench', 'Include an integrated cantilevered stone seating ledge inside the corner shower'),
+      description: 'Corner marble walk-in rain shower with linear brass drain, framed glass door, overhead rain rose, stone bench, and caddy.',
+      tags: ['home', 'residential', 'fixture', 'interior'],
+      params: hotelParams('boutique-slate', 'showerBench', 'Built-in marble bench', 'Cantilevered stone seating ledge inside shower'),
     },
     {
       id: 'modern-bidet-toilet',
@@ -63,10 +60,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Modern Ceramic Bidet Toilet',
       primary: '#dcd1bd',
       accent: '#a68952',
-      description:
-        'Monolithic matte ceramic bidet toilet paired with a concealed-tank architectural rear column, brass dual-flush actuator plate, hinged soft-close lid, and detachable side tissue roll stand.',
-      tags: ['home', 'residential', 'toilet', 'bidet', 'ceramic', 'brass', 'fixture', 'interior'],
-      params: hotelParams('coastal-resort', 'bidetPanel', 'Side bidet console', 'Add a slim brass-and-ceramic bidet control panel beside the sculpted rim'),
+      description: 'Monolithic matte ceramic bidet toilet with concealed rear column, brass dual-flush plate, soft-close lid, and tissue stand.',
+      tags: ['home', 'residential', 'fixture', 'interior'],
+      params: hotelParams('coastal-resort', 'bidetPanel', 'Side bidet console', 'Slim brass-and-ceramic side bidet control panel'),
     },
     {
       id: 'heated-towel-warmer',
@@ -74,10 +70,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Freestanding Brass Towel Warmer',
       primary: '#c2b49b',
       accent: '#a88a50',
-      description:
-        'Weighted travertine-and-brass floor plinth supporting a heated satin-brass vertical towel warming ladder with a swiveling upper drying arm and detachable draped cream bath towels.',
-      tags: ['home', 'residential', 'towel', 'warmer', 'rack', 'brass', 'marble', 'interior'],
-      params: hotelParams('grand-heritage', 'extraRails', 'Upper warming rails', 'Add an extra pair of heated satin-brass cross rails along the upper frame'),
+      description: 'Travertine-and-brass floor plinth supporting a heated brass towel warming ladder with swiveling arm and draped bath towels.',
+      tags: ['home', 'residential', 'warmer', 'rack', 'interior'],
+      params: hotelParams('grand-heritage', 'extraRails', 'Upper warming rails', 'Extra heated brass rails along upper frame'),
     },
     {
       id: 'teak-towel-valet-cabinet',
@@ -85,10 +80,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Poolside Teak Towel Valet',
       primary: '#8f6742',
       accent: '#a68952',
-      description:
-        'Slatted warm teakwood poolside towel station featuring upper open cubbies stacked with neatly rolled aqua and ivory pool towels and a hinged lower drop-in laundry return chute.',
-      tags: ['pool', 'outdoor', 'cabinet', 'towel', 'teak', 'wood', 'brass', 'furniture'],
-      params: hotelParams('coastal-resort', 'slattedSides', 'Slatted teak cheeks', 'Add horizontal resort-style teak louver slats along both cabinet sides'),
+      description: 'Slatted warm teak poolside towel station with upper cubbies of rolled pool towels and a hinged lower laundry return chute.',
+      tags: ['outdoor', 'furniture', 'brass'],
+      params: hotelParams('coastal-resort', 'slattedSides', 'Slatted teak cheeks', 'Horizontal teak louver slats on cabinet sides'),
     },
     {
       id: 'teak-sun-lounger',
@@ -96,10 +90,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Teak Poolside Sun Lounger',
       primary: '#8f6742',
       accent: '#a68952',
-      description:
-        'Slatted teak outdoor chaise lounge on rolling rear teak-and-brass wheels with a plush oatmeal cushion, reclining slatted backrest, sliding side drink tray, and detachable headrest bolster.',
-      tags: ['pool', 'outdoor', 'patio', 'home', 'lounger', 'chair', 'teak', 'furniture'],
-      params: hotelParams('coastal-resort', 'armrests', 'Sculpted teak armrests', 'Add curved slatted teak armrests flanking the sun lounger seat'),
+      description: 'Slatted teak outdoor chaise on rolling wheels with plush cushion, reclining backrest, side drink tray, and bolster.',
+      tags: ['outdoor', 'patio', 'home', 'chair', 'furniture'],
+      params: hotelParams('coastal-resort', 'armrests', 'Sculpted teak armrests', 'Curved slatted teak armrests flanking seat'),
     },
     {
       id: 'cedar-pergola-daybed',
@@ -107,10 +100,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Resort Pergola Cabana Daybed',
       primary: '#8f6742',
       accent: '#a68952',
-      description:
-        'Four-post architectural cedar-and-teak poolside cabana pavilion with tilting overhead pergola shade louvers, sliding sheer linen side curtain, wide outdoor mattress, and detachable throw pillows.',
-      tags: ['pool', 'outdoor', 'patio', 'cabana', 'pergola', 'daybed', 'cedar', 'furniture'],
-      params: hotelParams('coastal-resort', 'sheerDrapes', 'Corner sheer curtains', 'Hang gathered linen corner drapes along the cabana posts'),
+      description: 'Four-post cedar poolside cabana with tilting pergola louvers, sliding sheer linen curtain, outdoor mattress, and pillows.',
+      tags: ['outdoor', 'patio', 'pergola', 'furniture'],
+      params: hotelParams('coastal-resort', 'sheerDrapes', 'Corner sheer curtains', 'Gathered linen corner drapes along cabana posts'),
     },
     {
       id: 'cantilever-patio-umbrella',
@@ -118,10 +110,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Cantilever Resort Patio Umbrella',
       primary: '#4c757c',
       accent: '#a68952',
-      description:
-        'Weighted octagonal stone ballast base supporting a swiveling arched satin-brass cantilever mast and tilting wide octagonal matte canvas canopy with wind-relief vent cap and detachable base weights.',
-      tags: ['pool', 'outdoor', 'patio', 'garden', 'umbrella', 'canopy', 'brass', 'fabric'],
-      params: hotelParams('coastal-resort', 'windVent', 'Double-tier wind vent', 'Crown the octagonal resort canopy with an elevated wind-relief vent cap'),
+      description: 'Stone ballast base supporting a swiveling brass cantilever mast, tilting octagonal canvas canopy, wind vent, and weights.',
+      tags: ['pool', 'outdoor', 'garden', 'fabric'],
+      params: hotelParams('coastal-resort', 'windVent', 'Double-tier wind vent', 'Elevated wind-relief vent cap atop canopy'),
     },
     {
       id: 'cedar-outdoor-hot-tub',
@@ -129,10 +120,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Cedar-Clad Spa Hot Tub',
       primary: '#8f6742',
       accent: '#a68952',
-      description:
-        'Octagonal slatted cedarwood outdoor hydro-spa tub with satin-brass barrel bands, integrated two-tier teak entry steps, molded inner bench ring, swirling aqua jet water, and detachable drink tray.',
-      tags: ['pool', 'outdoor', 'home', 'residential', 'hottub', 'jacuzzi', 'cedar', 'water'],
-      params: hotelParams('coastal-resort', 'spaWater', 'Heated spa water', 'Fill the contoured cedar hot tub interior with shimmering aqua water'),
+      description: 'Octagonal slatted cedar outdoor hot tub with brass barrel bands, teak entry steps, inner bench, swirling water, and tray.',
+      tags: ['pool', 'outdoor', 'home', 'residential', 'water'],
+      params: hotelParams('coastal-resort', 'spaWater', 'Heated spa water', 'Shimmering aqua water inside hot tub'),
     },
     {
       id: 'spa-massage-table',
@@ -140,10 +130,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Upholstered Spa Massage Table',
       primary: '#4e3525',
       accent: '#a88a50',
-      description:
-        'Architectural walnut H-frame wellness treatment table with slatted lower linen shelf, plush rounded leather-and-linen cushion deck, lifting backrest, tilting face cradle, and detachable towel stack.',
-      tags: ['clinic', 'salon', 'massage', 'table', 'walnut', 'leather', 'furniture', 'interior'],
-      params: hotelParams('grand-heritage', 'lowerShelf', 'Lower linen shelf', 'Include a slatted walnut lower towel and stone storage shelf between the legs'),
+      description: 'Walnut H-frame treatment table with lower linen shelf, rounded leather cushion, lifting backrest, face cradle, and towels.',
+      tags: ['clinic', 'salon', 'furniture', 'interior'],
+      params: hotelParams('grand-heritage', 'lowerShelf', 'Lower linen shelf', 'Slatted walnut lower storage shelf'),
     },
     {
       id: 'cedar-sauna-cabin',
@@ -151,10 +140,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Nordic Cedar Sauna Cabin',
       primary: '#8f6742',
       accent: '#a68952',
-      description:
-        'Compact architectural Nordic cedarwood dry-sauna booth with framed clear glass front window, outward-swinging glazed cedar door, two-tier slatted benches, basalt stone stove, and detachable bucket and ladle.',
-      tags: ['home', 'residential', 'gym', 'sauna', 'cabin', 'cedar', 'glass', 'interior'],
-      params: hotelParams('coastal-resort', 'warmGlow', 'Under-bench ambient glow', 'Illuminate the cedar benches and basalt stove embers with warm amber light'),
+      description: 'Nordic cedar dry-sauna booth with clear glass window, glazed door, two-tier benches, stone stove, and bucket and ladle.',
+      tags: ['home', 'residential', 'gym', 'interior'],
+      params: hotelParams('coastal-resort', 'warmGlow', 'Under-bench ambient glow', 'Warm amber light under benches and stove'),
     },
     {
       id: 'spa-aroma-trolley',
@@ -162,10 +150,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Rolling Spa Treatment Trolley',
       primary: '#4e3525',
       accent: '#a88a50',
-      description:
-        'Three-tier brushed-brass and walnut salon treatment cart on four rolling swivel casters with curved push handles, sliding utility drawer, gallery rails, and detachable diffuser and essential oil bottles.',
-      tags: ['salon', 'clinic', 'trolley', 'cart', 'walnut', 'brass', 'wheeled', 'furniture'],
-      params: hotelParams('grand-heritage', 'guardRails', 'Brass gallery rails', 'Add slim satin-brass perimeter guard rails around the upper and middle shelves'),
+      description: 'Three-tier brass and walnut salon cart on swivel casters with curved push handles, drawer, gallery rails, and diffuser.',
+      tags: ['salon', 'clinic', 'furniture'],
+      params: hotelParams('grand-heritage', 'guardRails', 'Brass gallery rails', 'Slim brass perimeter rails on shelves'),
     },
     {
       id: 'pool-lifeguard-chair',
@@ -173,10 +160,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Elevated Pool Lifeguard Chair',
       primary: '#e5dfd3',
       accent: '#a68952',
-      description:
-        'Elevated poolside architectural observation stand with angled teak ladder treads, slatted contoured seat with wide armrests, tilting fabric sun canopy, and detachable side-mounted rescue buoy.',
-      tags: ['pool', 'outdoor', 'beach', 'lifeguard', 'chair', 'stand', 'teak', 'brass'],
-      params: hotelParams('coastal-resort', 'footrest', 'Teak footrest bar', 'Add an extended slatted teak footrest platform below the elevated chair seat'),
+      description: 'Elevated poolside observation stand with teak ladder treads, slatted contoured seat, tilting fabric canopy, and rescue buoy.',
+      tags: ['outdoor', 'beach', 'brass'],
+      params: hotelParams('coastal-resort', 'footrest', 'Teak footrest bar', 'Slatted teak footrest below elevated seat'),
     },
     {
       id: 'poolside-rinse-shower',
@@ -184,10 +170,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Teak & Brass Poolside Shower',
       primary: '#8f6742',
       accent: '#a68952',
-      description:
-        'Slatted square teakwood duckboard floor deck paired with a tall arched brushed-brass outdoor rinse shower column, tilting rain rose, rotating mixing valve, foot-wash tap, and detachable soap tray.',
-      tags: ['pool', 'outdoor', 'patio', 'garden', 'shower', 'teak', 'brass', 'fixture'],
-      params: hotelParams('coastal-resort', 'footWash', 'Lower foot-wash tap', 'Include a brushed-brass ankle-height sand-rinse spigot near the base of the column'),
+      description: 'Slatted teak duckboard deck with tall arched brass outdoor rinse shower column, rain rose, valve, foot tap, and soap tray.',
+      tags: ['outdoor', 'patio', 'garden', 'fixture'],
+      params: hotelParams('coastal-resort', 'footWash', 'Lower foot-wash tap', 'Ankle-height brass sand-rinse spigot at base'),
     },
     {
       id: 'dumbbell-rack-weight-bench',
@@ -195,10 +180,9 @@ export const hotelBathSpaMeta: readonly ExpansionMetaItem[] = makeHotelMeta(
       name: 'Gym Weight Bench & Dumbbell Rack',
       primary: '#3c454e',
       accent: '#ab966e',
-      description:
-        'Matte-rubber gym floor mat uniting an adjustable leather-and-steel incline workout bench and a compact two-tier steel rack stocked with a detachable set of hexagonal brass-grip dumbbells.',
-      tags: ['gym', 'fitness', 'home', 'residential', 'bench', 'dumbbell', 'weights', 'steel'],
-      params: hotelParams('boutique-slate', 'legRoller', 'Padded ankle rollers', 'Add twin upholstered ankle lock rollers at the front end of the weight bench'),
+      description: 'Rubber gym mat uniting an adjustable leather-and-steel incline workout bench and two-tier rack with hexagonal dumbbells.',
+      tags: ['gym', 'home', 'residential', 'weights'],
+      params: hotelParams('boutique-slate', 'legRoller', 'Padded ankle rollers', 'Twin upholstered ankle rollers at bench front'),
     },
   ],
 );

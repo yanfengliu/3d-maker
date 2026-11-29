@@ -60,9 +60,9 @@ export const hotelDiningEventsPack: readonly ProceduralAssetDef[] = [
     'room-service-trolley',
     'dynamic',
     [
-      hRig('FrontLeftCaster', 'Front-left caster wheel', 'rotate', 'x', [0, 360], 'Spins the front-left service trolley caster wheel'),
-      hRig('FrontRightCaster', 'Front-right caster wheel', 'rotate', 'x', [0, 360], 'Spins the front-right service trolley caster wheel'),
-      hRig('ServingCloche', 'Domed silver cloche', 'slide', 'y', [0, 0.16], 'Lifts the brushed-silver serving dome vertically off the porcelain dinner plate'),
+      hRig('FrontLeftCaster', 'Front-left caster wheel', 'rotate', 'z', [0, 360], 'Spins the front-left service trolley caster wheel'),
+      hRig('FrontRightCaster', 'Front-right caster wheel', 'rotate', 'z', [0, 360], 'Spins the front-right service trolley caster wheel'),
+      hRig('ServingCloche', 'Domed silver cloche', 'slide', 'y', [0, 0.07], 'Lifts the brushed-silver serving dome vertically off the porcelain dinner plate'),
     ],
     [hDet('TableSetting', 'Carafe & table setting', 'Fluted brass carafe, twin brass wine goblets, folded linen napkin, and bud vase with foliage sprig')],
     buildRoomServiceTrolley,

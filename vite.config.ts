@@ -37,6 +37,11 @@ export default defineConfig(({ mode }) => {
           output: {
             entryFileNames: '[name].js',
             chunkFileNames: 'chunks/[name]-[hash].js',
+            codeSplitting: {
+              groups: [
+                { name: 'catalog-meta', test: /src[\\/]models[\\/](?:collections[\\/]meta|expansion[\\/]meta)/ },
+              ],
+            },
           },
         },
         copyPublicDir: false,

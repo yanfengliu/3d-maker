@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { resolveModelParams, type ModelParamValues } from '../../capabilities/param-schema';
 import { createHingeOnFrame, localFrame } from '../kit-frames';
+import { matteMaterial } from '../kit-materials';
 import { mergeStaticParts } from '../merge-static';
 import { box, group, mesh, type Finish, type Point } from '../parts';
 import { hotelDiningEventsMeta } from '../expansion/meta/hotel-dining-events';
@@ -17,6 +18,7 @@ import {
   hTubePath,
   hotelMaterials,
   makeClip,
+  type HotelMaterials,
 } from './hotel-grammar';
 
 function resolveDining(id: string, p: Finish, rawParams?: ModelParamValues, defaultCw = 'grand-heritage', accentMetal = true) {
@@ -34,21 +36,12 @@ function addLathe(parent: T.Object3D, pos: Point, pts: readonly [number, number]
   return mesh(parent, geo, mat, pos);
 }
 
-/** Watertight stadium-oval draped tablecloth with uniform arc-length vertical pleats and closed underside. */
+/** Watertight stadium-oval draped tablecloth with smooth rounded sinusoidal pleats and crisp flat caps. */
 function addPleatedStadiumCloth(
-  parent: T.Object3D,
-  hs: number,
-  r: number,
-  yTop: number,
-  yHem: number,
-  pleated: boolean,
-  mat: T.Material,
-  hd: boolean,
+  parent: T.Object3D, hs: number, r: number, yTop: number, yHem: number, pleated: boolean, mat: T.Material, hd: boolean,
 ): T.Mesh {
-  const segs = hd ? 104 : 40;
-  const straight = hs * 2;
-  const arc = Math.PI * r;
-  const total = straight * 2 + arc * 2;
+  const segs = hd ? 154 : 48;
+  const straight = hs * 2, arc = Math.PI * r, total = straight * 2 + arc * 2;
   const evalEdge = (s: number): [number, number, number, number] => {
     const d = ((s % total) + total) % total;
     if (d <= straight) return [-hs + d, r, 0, 1];
@@ -62,144 +55,192 @@ function addPleatedStadiumCloth(
     const a = -Math.PI * 0.5 - ((d2 - straight) / arc) * Math.PI;
     return [-hs + Math.cos(a) * r, Math.sin(a) * r, Math.cos(a), Math.sin(a)];
   };
-  const amp = pleated ? 0.022 : 0.002;
-  const drop = yTop - yHem;
+  const amp = pleated ? 0.025 : 0.002, drop = yTop - yHem, waveFreq = Math.PI * 44;
   const rings: [number, number, number][] = [
-    [yTop, -0.024, 0],
-    [yTop - 0.014, 0, 0.14],
-    [yTop - drop * 0.32, 0.004, 0.56],
-    [yTop - drop * 0.68, 0.008, 0.88],
-    [yHem, 0.012, 1.0],
+    [yTop, -0.020, 0], [yTop - 0.015, 0, 0], [yTop - drop * 0.26, 0.005, 0.48], [yTop - drop * 0.62, 0.010, 0.86], [yHem, 0.015, 1.0],
   ];
-  const pos: number[] = [];
-  const idx: number[] = [];
-  const starts: number[] = [];
-  for (const [ry, inset, wave] of rings) {
-    starts.push(pos.length / 3);
+  const pos: number[] = [], idx: number[] = [], starts: number[] = [];
+  const pushRing = (ry: number, inset: number, wave: number): number => {
+    const start = pos.length / 3;
     for (let i = 0; i < segs; i++) {
       const u = i / segs;
       const [bx, bz, nx, nz] = evalEdge(u * total);
-      const lift = inset + Math.sin(u * Math.PI * 52) * amp * wave;
+      const lift = inset + Math.sin(u * waveFreq) * amp * wave;
       pos.push(bx + nx * lift, ry, bz + nz * lift);
     }
-  }
-  const topC = pos.length / 3;
-  pos.push(0, yTop, 0);
-  const botC = pos.length / 3;
-  pos.push(0, yHem, 0);
+    return start;
+  };
+  for (const [ry, inset, wave] of rings) starts.push(pushRing(ry, inset, wave));
   for (let rIdx = 0; rIdx + 1 < rings.length; rIdx++) {
-    const a0 = starts[rIdx] ?? 0;
-    const b0 = starts[rIdx + 1] ?? 0;
+    const a0 = starts[rIdx] ?? 0, b0 = starts[rIdx + 1] ?? 0;
     for (let i = 0; i < segs; i++) {
       const ni = (i + 1) % segs;
       idx.push(a0 + i, b0 + i, a0 + ni, b0 + i, b0 + ni, a0 + ni);
     }
   }
-  const first = starts[0] ?? 0;
-  const last = starts[rings.length - 1] ?? 0;
-  for (let i = 0; i < segs; i++) {
-    const ni = (i + 1) % segs;
-    idx.push(topC, first + i, first + ni, botC, last + ni, last + i);
-  }
+  const addCapRing = (ry: number, inset: number, wave: number, upward: boolean) => {
+    const center = pos.length / 3;
+    pos.push(0, ry, 0);
+    const ringStart = pushRing(ry, inset, wave);
+    for (let i = 0; i < segs; i++) {
+      const ni = (i + 1) % segs;
+      if (upward) idx.push(center, ringStart + i, ringStart + ni);
+      else idx.push(center, ringStart + ni, ringStart + i);
+    }
+  };
+  addCapRing(yTop, -0.020, 0, true);
+  addCapRing(yHem, 0.015, 1.0, false);
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
-  const nonIdx = geo.toNonIndexed();
-  geo.dispose();
-  nonIdx.computeVertexNormals();
-  return mesh(parent, nonIdx, mat, [0, 0, 0]);
+  geo.computeVertexNormals();
+  return mesh(parent, geo, mat, [0, 0, 0]);
 }
 
-/** HD-01: Drop-Leaf Service Trolley (Hero #4) */
+/** Swivel caster aligned to roll along ±X (round wheel hubs facing front/back, treads facing end handles). */
+function addTrolleyCaster(
+  parent: T.Object3D, x: number, z: number, deckY: number, wheelR: number, m: HotelMaterials, hd: boolean, pivotName?: string,
+): void {
+  const stemH = Math.max(0.03, deckY - wheelR * 1.15);
+  hCyl(parent, [x, deckY - 0.012, z], wheelR * 0.55, wheelR * 0.55, 0.028, m.brass, hd, 12, 6);
+  hCyl(parent, [x, wheelR + stemH * 0.5, z], wheelR * 0.22, wheelR * 0.28, stemH + 0.015, m.brass, hd, 10, 6);
+  for (const s of [-1, 1]) hBox(parent, [x, wheelR * 1.15, z + s * (wheelR * 0.42)], [wheelR * 0.45, wheelR * 0.95, 0.012], m.brass, false);
+  const host = pivotName
+    ? createHingeOnFrame(parent, pivotName, localFrame({ x, y: wheelR, z }), { axis: 'z', range: [0, 360] }).group
+    : group(parent, '', [x, wheelR, z]);
+  hCyl(host, [0, 0, 0], wheelR, wheelR, wheelR * 0.52, m.metalDark, hd, 16, 8).rotation.x = Math.PI / 2;
+  hCyl(host, [0, 0, 0], wheelR * 0.52, wheelR * 0.52, wheelR * 0.62, m.brass, hd, 10, 6).rotation.x = Math.PI / 2;
+}
+
+class ArcCurve3 extends T.Curve<T.Vector3> {
+  constructor(private readonly c: T.Vector3, private readonly u: T.Vector3, private readonly v: T.Vector3, private readonly a0: number, private readonly a1: number) { super(); }
+  override getPoint(t: number, target = new T.Vector3()): T.Vector3 {
+    const a = this.a0 + (this.a1 - this.a0) * t;
+    return target.copy(this.c).addScaledVector(this.u, Math.cos(a)).addScaledVector(this.v, Math.sin(a));
+  }
+}
+
+/** Low bent-tube brass U-handle built from exact lines + circular-arc bends (parallel arms, dead-level rail below cloche mid-dome). */
+function addBrassPushHandle(parent: T.Object3D, side: -1 | 1, mat: T.Material, hd: boolean): void {
+  const r = 0.012, zH = 0.145, y0 = 0.678, y1 = 0.768, rx = 0.056, rc = 0.028, q = Math.PI * 0.5;
+  const xStart = side * 0.49, xBend = side * 0.562, xOut = side * (0.562 + rx), yArc = y0 + rx, yCor = y1 - rc, zBar = zH - rc;
+  const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
+  const path = new T.CurvePath<T.Vector3>();
+  path.add(new T.LineCurve3(v(xStart, y0, -zH), v(xBend, y0, -zH)));
+  path.add(new ArcCurve3(v(xBend, yArc, -zH), v(0, -rx, 0), v(side * rx, 0, 0), 0, q));
+  path.add(new T.LineCurve3(v(xOut, yArc, -zH), v(xOut, yCor, -zH)));
+  path.add(new ArcCurve3(v(xOut, yCor, -zBar), v(0, 0, -rc), v(0, rc, 0), 0, q));
+  path.add(new T.LineCurve3(v(xOut, y1, -zBar), v(xOut, y1, zBar)));
+  path.add(new ArcCurve3(v(xOut, yCor, zBar), v(0, rc, 0), v(0, 0, rc), 0, q));
+  path.add(new T.LineCurve3(v(xOut, yCor, zH), v(xOut, yArc, zH)));
+  path.add(new ArcCurve3(v(xBend, yArc, zH), v(side * rx, 0, 0), v(0, -rx, 0), 0, q));
+  path.add(new T.LineCurve3(v(xBend, y0, zH), v(xStart, y0, zH)));
+  mesh(parent, new T.TubeGeometry(path, hd ? 40 : 18, r, hd ? 8 : 6, false), mat, [0, 0, 0]);
+  for (const sz of [-zH, zH]) hCyl(parent, [side * 0.548, y0, sz], 0.021, 0.021, 0.024, mat, hd, 10, 6).rotation.z = q;
+}
+
+/** Watertight pointed botanical leaf blade anchored directly inside the stem centerline (outward right-handed winding). */
+function addPointedLeaf(parent: T.Object3D, origin: T.Vector3, dir: T.Vector3, len: number, width: number, mat: T.Material): void {
+  const fwd = dir.clone().normalize();
+  const side = new T.Vector3().crossVectors(fwd, Math.abs(fwd.y) < 0.85 ? new T.Vector3(0, 1, 0) : new T.Vector3(1, 0, 0)).normalize();
+  const up = new T.Vector3().crossVectors(fwd, side).normalize();
+  const pt = (f: number, s: number, u: number) => origin.clone().addScaledVector(fwd, f).addScaledVector(side, s).addScaledVector(up, u);
+  const verts = [pt(-0.005, 0, 0), pt(len * 0.36, width, 0.002), pt(len * 0.36, -width, 0.002), pt(len * 0.42, 0, 0.0045), pt(len * 0.42, 0, -0.0045), pt(len, 0, -0.002)];
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(verts.flatMap(v => [v.x, v.y, v.z]), 3));
+  geo.setIndex([0, 3, 1, 1, 3, 5, 0, 2, 3, 2, 5, 3, 0, 1, 4, 1, 5, 4, 0, 4, 2, 2, 4, 5]);
+  geo.computeVertexNormals();
+  mesh(parent, geo, mat, [0, 0, 0]);
+}
+
+/** HD-01: Drop-Leaf Service Trolley (Hero #4 — matches turnaround reference) */
 export function buildRoomServiceTrolley(root: T.Group, p: Finish, detail: boolean, rawParams?: ModelParamValues): void {
   const { resolved, tone, m, hd } = resolveDining('room-service-trolley', p, rawParams, 'grand-heritage');
   const pleated = resolved.pleatedCloth !== false;
+  const ivoryCloth = matteMaterial('#dfd1b7', 0.94);
+  const porcelain = matteMaterial('#f8f6f0', 0.34);
+  const napkinMat = matteMaterial('#d3c4a7', 0.92);
 
-  // 4 grounded swivel casters + vertical tubular brass legs rising cleanly into tabletop underside
-  addSwivelCaster(root, -0.35, 0.19, 0.155, 0.052, m, hd, 'FrontLeftCaster');
-  addSwivelCaster(root, 0.35, 0.19, 0.155, 0.052, m, hd, 'FrontRightCaster');
-  addSwivelCaster(root, -0.35, -0.19, 0.155, 0.052, m, hd);
-  addSwivelCaster(root, 0.35, -0.19, 0.155, 0.052, m, hd);
+  // 4 grounded swivel casters rolling along ±X + vertical tubular brass legs rising into tabletop underside
+  addTrolleyCaster(root, -0.35, 0.19, 0.155, 0.052, m, hd, 'FrontLeftCaster');
+  addTrolleyCaster(root, 0.35, 0.19, 0.155, 0.052, m, hd, 'FrontRightCaster');
+  addTrolleyCaster(root, -0.35, -0.19, 0.155, 0.052, m, hd);
+  addTrolleyCaster(root, 0.35, -0.19, 0.155, 0.052, m, hd);
   for (const [lx, lz] of [[-0.35, -0.19], [0.35, -0.19], [-0.35, 0.19], [0.35, 0.19]] as const) {
     hCyl(root, [lx, 0.44, lz], 0.015, 0.015, 0.58, m.accent, hd, 10, 6);
   }
 
-  // Lower walnut shelf framed in brass rails + walnut warming hot-box cabinet with brass trim & front pull
+  // Lower walnut shelf + rear-plane crossed brass X-frame struts (100% clear behind walnut warming cabinet!)
   hBox(root, [0, 0.165, 0], [0.70, 0.022, 0.38], m.primary, hd, 0.006);
   for (const sz of [-0.19, 0.19]) hStrut(root, [-0.35, 0.168, sz], [0.35, 0.168, sz], 0.013, m.accent, hd);
   for (const sx of [-0.35, 0.35]) hStrut(root, [sx, 0.168, -0.19], [sx, 0.168, 0.19], 0.013, m.accent, hd);
-  hBox(root, [0, 0.275, 0], [0.46, 0.20, 0.31], m.primary, hd, 0.008);
-  for (const sz of [-0.16, 0.16]) {
+  hStrut(root, [-0.35, 0.172, -0.19], [0.35, 0.62, -0.19], 0.012, m.accent, hd);
+  hStrut(root, [0.35, 0.172, -0.19], [-0.35, 0.62, -0.19], 0.012, m.accent, hd);
+  hBox(root, [0, 0.275, 0.025], [0.46, 0.20, 0.30], m.primary, hd, 0.008);
+  for (const sz of [-0.128, 0.178]) {
     for (const sy of [0.184, 0.366]) hStrut(root, [-0.235, sy, sz], [0.235, sy, sz], 0.009, m.accent, hd);
     for (const sx of [-0.235, 0.235]) hStrut(root, [sx, 0.184, sz], [sx, 0.366, sz], 0.009, m.accent, hd);
-    // Iconic crossed tubular satin-brass X-frame diagonal struts
-    hStrut(root, [-0.35, 0.172, sz > 0 ? 0.19 : -0.19], [0.09, 0.50, sz > 0 ? 0.19 : -0.19], 0.013, m.accent, hd);
-    hStrut(root, [0.35, 0.172, sz > 0 ? 0.19 : -0.19], [-0.09, 0.50, sz > 0 ? 0.19 : -0.19], 0.013, m.accent, hd);
   }
-  if (detail) box(root, [0, 0.34, 0.172], [0.12, 0.018, 0.018], m.accent);
+  if (detail) box(root, [0, 0.325, 0.192], [0.125, 0.018, 0.018], m.accent);
 
-  // Stadium-oval pleated ivory linen tablecloth (1.12 x 0.80 m, hanging cleanly to y = 0.44)
-  addPleatedStadiumCloth(root, 0.17, 0.38, 0.76, 0.44, pleated, m.linen, hd);
+  // Warm matte cream-ivory stadium-oval pleated linen tablecloth (22 smooth vertical folds, crisp oval top)
+  addPleatedStadiumCloth(root, 0.17, 0.38, 0.76, 0.472, pleated, ivoryCloth, hd);
 
-  // Twin curved satin-brass U-shaped end push handles rising gracefully above tabletop rim (peak y = 0.90)
-  for (const s of [-1, 1]) {
-    const pts: Point[] = [
-      [s * 0.48, 0.66, -0.145], [s * 0.585, 0.66, -0.145], [s * 0.635, 0.885, -0.145],
-      [s * 0.635, 0.892, 0], [s * 0.635, 0.885, 0.145], [s * 0.585, 0.66, 0.145], [s * 0.48, 0.66, 0.145],
-    ];
-    hTubePath(root, pts, 0.015, m.accent, hd);
-    for (const sz of [-0.145, 0.145]) {
-      hCyl(root, [s * 0.545, 0.66, sz], 0.024, 0.024, 0.022, m.accent, hd, 10, 6).rotation.z = Math.PI / 2;
-    }
-  }
+  // Twin low curved satin-brass U-shaped end push handles
+  for (const s of [-1, 1] as const) addBrassPushHandle(root, s, m.accent, hd);
 
-  // Porcelain dinner plate + gourmet plated dish revealed underneath the lifting cloche
-  hCyl(root, [-0.22, 0.768, 0], 0.16, 0.135, 0.018, m.linen, hd, 22, 10);
-  hCyl(root, [-0.22, 0.784, 0], 0.088, 0.095, 0.024, m.woodLight, hd, 12, 8);
+  // Raised-rim bright porcelain dinner plate + gourmet plated dish revealed underneath the lifting cloche
+  addLathe(root, [-0.22, 0.76, 0], [
+    [0.001, 0], [0.122, 0], [0.152, 0.016], [0.176, 0.025], [0.172, 0.028], [0.136, 0.014], [0.001, 0.012],
+  ], porcelain, hd, 24, 10);
+  hCyl(root, [-0.22, 0.784, 0], 0.088, 0.095, 0.022, m.woodLight, hd, 12, 8);
   if (detail) {
-    hSphere(root, [-0.18, 0.805, 0.03], [0.055, 0.032, 0.048], m.marble, false);
-    hSphere(root, [-0.25, 0.808, -0.02], [0.048, 0.028, 0.048], m.foliage, false);
+    hSphere(root, [-0.18, 0.804, 0.03], [0.055, 0.032, 0.048], m.marble, false);
+    hSphere(root, [-0.25, 0.806, -0.02], [0.048, 0.028, 0.048], m.foliage, false);
   }
 
-  // Rigged ServingCloche (vertical +Y slide lifting straight off the porcelain dinner plate)
+  // Rigged ServingCloche (vertical +Y slide lifting cleanly off the raised porcelain plate)
   const cloche = group(root, 'ServingCloche', [-0.22, 0.774, 0]);
   addLathe(cloche, [0, 0, 0], [
-    [0.001, 0.086], [0.088, 0.082], [0.114, 0.004], [0.132, 0], [0.134, 0.012],
+    [0.001, 0.086], [0.088, 0.082], [0.114, 0.004], [0.132, 0], [0.136, 0.012],
     [0.124, 0.045], [0.102, 0.086], [0.068, 0.116], [0.024, 0.132], [0.010, 0.138],
     [0.018, 0.150], [0.014, 0.162], [0.001, 0.165],
-  ], m.chrome, hd, 22, 10);
+  ], m.chrome, hd, 24, 10);
   mergeStaticParts(cloche, { tone: 0.14, seed: 2102 });
 
-  // Detachable TableSetting: fluted brass carafe, twin brass goblets, folded linen napkin & bud vase
+  // Detachable TableSetting: smooth satin-brass carafe, tulip goblets, layered linen napkin & leafy bud vase
   const setting = group(root, 'TableSetting', [0, 0.76, 0]);
   addLathe(setting, [0.14, 0, -0.10], [
-    [0.001, 0], [0.056, 0], [0.068, 0.055], [0.056, 0.125], [0.036, 0.18],
-    [0.048, 0.228], [0.040, 0.232], [0.028, 0.175], [0.001, 0.165],
-  ], m.accent, hd, 18, 8);
-  hTubePath(setting, [[0.18, 0.21, -0.10], [0.228, 0.19, -0.10], [0.222, 0.11, -0.10], [0.196, 0.075, -0.10]], 0.009, m.accent, hd);
+    [0.001, 0], [0.054, 0], [0.068, 0.056], [0.056, 0.125], [0.032, 0.182],
+    [0.045, 0.232], [0.038, 0.236], [0.025, 0.178], [0.001, 0.166],
+  ], m.brass, hd, 24, 10);
+  hTubePath(setting, [[0.175, 0.214, -0.10], [0.226, 0.192, -0.10], [0.22, 0.11, -0.10], [0.194, 0.072, -0.10]], 0.009, m.brass, hd);
   if (detail) {
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI * 2) / 8;
-      hCyl(setting, [0.14 + Math.cos(a) * 0.060, 0.075, -0.10 + Math.sin(a) * 0.060], 0.007, 0.010, 0.11, m.accent, hd, 6, 4);
-    }
+    hCyl(setting, [0.14, 0.182, -0.10], 0.037, 0.037, 0.01, m.brass, hd, 18, 8);
   }
   const gobletPts: [number, number][] = [
-    [0.001, 0], [0.032, 0], [0.010, 0.014], [0.008, 0.072], [0.034, 0.102],
-    [0.036, 0.152], [0.031, 0.154], [0.026, 0.108], [0.001, 0.095],
+    [0.001, 0], [0.032, 0], [0.009, 0.014], [0.007, 0.072], [0.022, 0.084], [0.033, 0.104],
+    [0.036, 0.132], [0.035, 0.152], [0.030, 0.154], [0.026, 0.106], [0.001, 0.094],
   ];
-  for (const [gx, gz] of [[0.07, 0.04], [0.20, 0.05]] as const) addLathe(setting, [gx, 0, gz], gobletPts, m.accent, hd, 14, 8);
-  hBox(setting, [0.22, 0.011, 0.195], [0.135, 0.022, 0.175], m.linen, hd, 0.006);
+  for (const [gx, gz] of [[0.07, 0.04], [0.20, 0.05]] as const) addLathe(setting, [gx, 0, gz], gobletPts, m.brass, hd, 20, 8);
+  // Layered folded ecru linen napkin with subtle upper lapel crease
+  hBox(setting, [0.22, 0.008, 0.195], [0.136, 0.016, 0.176], napkinMat, hd, 0.005);
+  hBox(setting, [0.224, 0.019, 0.19], [0.118, 0.011, 0.154], ivoryCloth, hd, 0.004);
   addLathe(setting, [0.34, 0, -0.05], [
-    [0.001, 0], [0.026, 0], [0.032, 0.045], [0.018, 0.118], [0.024, 0.162], [0.018, 0.164], [0.001, 0.142],
-  ], m.accent, hd, 14, 8);
-  hTubePath(setting, [[0.34, 0.15, -0.05], [0.355, 0.215, -0.05], [0.39, 0.275, -0.04]], 0.005, m.foliage, hd);
+    [0.001, 0], [0.026, 0], [0.032, 0.045], [0.017, 0.12], [0.023, 0.164], [0.017, 0.166], [0.001, 0.144],
+  ], m.brass, hd, 18, 8);
+  const stemCurve = new T.CatmullRomCurve3([
+    new T.Vector3(0.34, 0.145, -0.05), new T.Vector3(0.354, 0.214, -0.05), new T.Vector3(0.386, 0.278, -0.042),
+  ]);
+  mesh(setting, new T.TubeGeometry(stemCurve, hd ? 16 : 8, 0.0042, hd ? 8 : 5, false), m.foliage, [0, 0, 0]);
   if (detail) {
-    const leaves: [number, number, number, number][] = [
-      [0.365, 0.205, -0.03, 0.55], [0.338, 0.228, -0.06, -0.58], [0.382, 0.242, -0.03, 0.48],
-      [0.362, 0.262, -0.05, -0.45], [0.398, 0.282, -0.04, 0.25],
+    const sprigs: [number, [number, number, number], number, number][] = [
+      [0.36, [0.78, 0.55, 0.42], 0.054, 0.015], [0.48, [-0.75, 0.58, -0.45], 0.052, 0.015],
+      [0.64, [0.72, 0.56, -0.52], 0.050, 0.014], [0.76, [-0.62, 0.68, 0.52], 0.048, 0.014],
+      [0.88, [0.58, 0.72, 0.35], 0.044, 0.013], [0.99, [0.42, 0.85, 0.18], 0.042, 0.012],
     ];
-    for (const [lx, ly, lz, rz] of leaves) {
-      hSphere(setting, [lx, ly, lz], [0.038, 0.012, 0.018], m.foliage, false).rotation.z = rz;
+    for (const [t, d, len, w] of sprigs) {
+      addPointedLeaf(setting, stemCurve.getPoint(t), new T.Vector3(...d), len, w, m.foliage);
     }
   }
   mergeStaticParts(setting, { tone: 0.2, seed: 2103 });
@@ -207,9 +248,9 @@ export function buildRoomServiceTrolley(root: T.Group, p: Finish, detail: boolea
   finalizeHotelModel(root, ['FrontLeftCaster', 'FrontRightCaster', 'ServingCloche', 'TableSetting'], tone, 2101);
   root.animations = [
     makeClip(root, 'Room Service Reveal', 3.4, [
-      { node: 'FrontLeftCaster', prop: 'rotation', axis: 'x', values: [0, 180, 360] },
-      { node: 'FrontRightCaster', prop: 'rotation', axis: 'x', values: [0, 180, 360] },
-      { node: 'ServingCloche', prop: 'position', axis: 'y', values: [0, 0.15, 0.15, 0] },
+      { node: 'FrontLeftCaster', prop: 'rotation', axis: 'z', values: [0, -180, -360] },
+      { node: 'FrontRightCaster', prop: 'rotation', axis: 'z', values: [0, -180, -360] },
+      { node: 'ServingCloche', prop: 'position', axis: 'y', values: [0, 0.068, 0.068, 0] },
     ]),
   ];
 }

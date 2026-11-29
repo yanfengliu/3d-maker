@@ -13,9 +13,8 @@ import { saveAsset } from '../data/inventory';
 import type { ImportedAsset, ImportEdits } from '../imports/asset';
 import { subscribeImportChanges } from '../imports/changes';
 import {
-  applyLoadedImportEdits, openLocalGlbLazy, openPolyforkGlbLazy, openSavedImport, saveImport,
+  applyLoadedImportEdits, listLoadedImportPaintSlots, openLocalGlbLazy, openPolyforkGlbLazy, openSavedImport, saveImport,
 } from '../imports/library';
-import { listPaintSlots } from '../imports/paint';
 import { buildStudioModel, ensureStudioTemplateLoaded, needsExpansionLoad } from '../models/studio-build';
 import { optimizeForGame } from '../models/optimize-game';
 import { el, notify, report } from '../ui/dom';
@@ -337,7 +336,7 @@ function applyRecipe(input: unknown, carryPose = true): Promise<void> | void {
 const openRemote = (id: string, title: string, signal?: AbortSignal) =>
   openImport(() => openPolyforkGlbLazy(id, title, signal), undefined, signal);
 const getImportEdits = () => imported ? structuredClone(imported.edits) : null;
-const paintSlots = () => imported ? listPaintSlots(imported) : [];
+const paintSlots = () => imported ? listLoadedImportPaintSlots(imported) : [];
 
 function setImportEdits(edits: ImportEdits) {
   if (!imported) throw new Error('Open an imported GLB first.');

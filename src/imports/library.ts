@@ -27,6 +27,23 @@ export function applyLoadedImportEdits(asset: ImportedAsset, next: ImportEdits):
   assetModule.applyImportEdits(asset, next);
 }
 
+export function listLoadedImportPaintSlots(asset: ImportedAsset): ReturnType<ImportAssetModule['listPaintSlots']> {
+  return assetModule ? assetModule.listPaintSlots(asset) : [];
+}
+
+export function pickLoadedImportPaintSlot(
+  ...args: Parameters<ImportAssetModule['pickPaintSlot']>
+): ReturnType<ImportAssetModule['pickPaintSlot']> {
+  return assetModule ? assetModule.pickPaintSlot(...args) : null;
+}
+
+export function colorwayLoadedImportPaintPatch(
+  ...args: Parameters<ImportAssetModule['colorwayPaintPatch']>
+): ReturnType<ImportAssetModule['colorwayPaintPatch']> {
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  return assetModule.colorwayPaintPatch(...args);
+}
+
 export interface ImportEntry {
   id: string;
   name: string;
