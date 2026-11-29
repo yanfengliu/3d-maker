@@ -21,6 +21,7 @@ const REQUIRED_LAZY_CHUNKS = [
   { prefix: 'hydrate-', label: 'lazy character clip hydrator' },
   { prefix: 'GLTFLoader-', label: 'GLTFLoader' },
   { prefix: 'GLTFExporter-', label: 'GLTFExporter' },
+  { prefix: 'asset-', label: 'lazy GLB importer and paint engine' },
   { prefix: 'variations-', label: 'variation geometry builders' },
   { prefix: 'dialogs-', label: 'import/export/AI dialogs' },
 ];
@@ -146,6 +147,13 @@ for (const sym of ['loadCharacterMotions', 'attachCharacterMotions', 'hydrateCha
   assert.ok(motionsExports.has(sym), `dist/sdk/motions.js missing expected export "${sym}".`);
 }
 const sdkCoreClosure = [...collectStaticImportClosure(sdkCorePath)];
+const sdkMetaChunk = sdkCoreClosure.find(p => /[/\\]catalog-meta-[^/\\]+\.js$/.test(p));
+assert.ok(sdkMetaChunk, 'Expected modular SDK core to split catalog-meta chunk.');
+assert.equal(
+  collectStaticImportClosure(sdkMetaChunk).size,
+  1,
+  `Modular SDK ${sdkMetaChunk} must be pure metadata with zero runtime imports.`,
+);
 const sdkCoreKiB = sdkCoreClosure.reduce((sum, p) => sum + gzipKiB(p), 0);
 const sdkMotionsClosure = [...collectStaticImportClosure(sdkMotionsPath)];
 const sdkMotionsKiB = sdkMotionsClosure.reduce((sum, p) => sum + gzipKiB(p), 0);

@@ -196,13 +196,25 @@ describe.each(hotelDiningEventsMeta)('$code $name ($id)', item => {
       }
     }
 
-    // Verify all semantic toggles turned off + alternate colorway preset still pass craft invariants cleanly
+    // Verify all semantic toggles turned off + alternate colorway preset change geometry and pass craft invariants
     const toggleOffParams: Record<string, boolean | string | number> = { colorway: 'coastal-resort' };
+    let toggleCount = 0;
     for (const spec of item.params ?? []) {
-      if (spec.type === 'toggle') toggleOffParams[spec.name] = false;
+      if (spec.type === 'toggle') {
+        toggleOffParams[spec.name] = false;
+        toggleCount++;
+      }
     }
     const alt = buildModel({ ...recipe, quality: 'standard', detail: true, params: toggleOffParams });
     const altAudit = auditModelCraft(alt);
+    if (toggleCount > 0) {
+      const stdBox = new T.Box3().setFromObject(getStd());
+      const altBox = new T.Box3().setFromObject(alt);
+      const changed = countTriangles(alt) !== countTriangles(getStd())
+        || !stdBox.min.equals(altBox.min)
+        || !stdBox.max.equals(altBox.max);
+      expect(changed, `${item.id} structural toggle had no effect on geometry`).toBe(true);
+    }
     expect(altAudit.floatingComponents).toEqual([]);
     expect(altAudit.exposedZFightPairs).toEqual([]);
     expect(altAudit.doubleSidedMeshes).toEqual([]);

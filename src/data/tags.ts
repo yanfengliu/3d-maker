@@ -139,83 +139,62 @@ const CODE_PREFIX_TAGS: Readonly<Record<string, readonly string[]>> = {
   AT: ['wearable'],
 };
 
-/** Maps exact word tokens (case-insensitive) to canonical kebab-case tags. */
-const KEYWORD_TO_TAG: Readonly<Record<string, string>> = {
-  // Objects & furniture
-  armchair: 'chair', armchairing: 'chair', chair: 'chair', chairs: 'chair', stool: 'stool', stools: 'stool',
-  barstool: 'stool', barstools: 'stool', bench: 'bench', benches: 'bench', sofa: 'sofa', sofas: 'sofa',
-  couch: 'sofa', loveseat: 'sofa', banquette: 'sofa', ottoman: 'ottoman', footstool: 'ottoman',
-  bed: 'bed', beds: 'bed', bunk: 'bed', daybed: 'bed', crib: 'bed', cot: 'bed',
-  table: 'table', tables: 'table', desk: 'desk', desks: 'desk', console: 'console', credenza: 'cabinet',
-  sideboard: 'cabinet', cabinet: 'cabinet', cabinets: 'cabinet', cupboard: 'cabinet', hutch: 'cabinet',
-  wardrobe: 'wardrobe', armoire: 'wardrobe', closet: 'closet', bookcase: 'bookcase', shelf: 'shelf',
-  shelves: 'shelf', rack: 'rack', racks: 'rack', stand: 'stand', stands: 'stand', podium: 'podium',
-  lectern: 'podium', counter: 'counter', counters: 'counter', vanity: 'vanity', dresser: 'dresser',
-  mirror: 'mirror', mirrors: 'mirror', lamp: 'lamp', lamps: 'lamp', lantern: 'lamp', lanterns: 'lamp',
-  sconce: 'lamp', chandelier: 'lamp', clock: 'clock', clocks: 'clock', piano: 'piano',
-  door: 'door', doors: 'door', gate: 'gate', gates: 'gate', window: 'window', windows: 'window',
-  elevator: 'elevator', lift: 'elevator', fountain: 'fountain', fountains: 'fountain',
-  cart: 'cart', carts: 'cart', trolley: 'cart', trolleys: 'cart', wagon: 'cart',
-  luggage: 'luggage', suitcase: 'suitcase', suitcases: 'suitcase', baggage: 'baggage',
-  backpack: 'backpack', rucksack: 'backpack', duffel: 'bag', bag: 'bag', bags: 'bag', tote: 'bag',
-  briefcase: 'bag', valise: 'suitcase', trunk: 'suitcase',
-  safe: 'safe', vault: 'safe', minibar: 'minibar', refrigerator: 'fridge', fridge: 'fridge',
-  oven: 'oven', stove: 'stove', range: 'stove', grill: 'grill', fryer: 'fryer', mixer: 'mixer',
-  coffee: 'coffee', espresso: 'coffee', kettle: 'kettle', tea: 'tea', teapot: 'tea', wine: 'wine',
-  champagne: 'wine', buffet: 'buffet', chafing: 'buffet', bar: 'bar', cocktail: 'bar',
-  bathtub: 'bathtub', tub: 'bathtub', shower: 'shower', toilet: 'toilet', bidet: 'toilet',
-  sink: 'sink', towel: 'towel', towels: 'towel', sauna: 'sauna', jacuzzi: 'hot-tub',
-  umbrella: 'umbrella', umbrellas: 'umbrella', lounger: 'lounger', chaise: 'lounger', cabana: 'cabana',
-  planter: 'planter', planters: 'planter', palm: 'plant', plant: 'plant', plants: 'plant', tree: 'tree',
-  sign: 'sign', signs: 'sign', signpost: 'sign', kiosk: 'kiosk', booth: 'booth', stall: 'stall',
-  television: 'tv', flatscreen: 'tv', tv: 'tv', projector: 'projector',
-  washer: 'laundry', laundry: 'laundry', hamper: 'laundry', ironing: 'ironing',
-  dumbbell: 'fitness', treadmill: 'fitness', barbell: 'fitness',
-  hat: 'hat', hats: 'hat', cap: 'hat', helmet: 'helmet', helm: 'helmet', robe: 'robe', bathrobe: 'robe',
-  bell: 'bell', cloche: 'dining', keycard: 'keycard', key: 'key', keys: 'key',
-  // Vehicles & architecture
-  shuttle: 'shuttle', bus: 'bus', minibus: 'bus', van: 'van', truck: 'truck', train: 'train',
-  tramcar: 'tram', boat: 'boat', ship: 'ship', sailboat: 'boat', tugboat: 'boat', ferry: 'boat',
-  biplane: 'aircraft', seaplane: 'aircraft', helicopter: 'aircraft', starfighter: 'aircraft',
-  drone: 'drone', rover: 'rover', robot: 'robot',
-  hotel: 'hotel', motel: 'motel', bungalow: 'bungalow', villa: 'villa', cabin: 'cabin',
-  house: 'house', bakery: 'bakery', library: 'library', lighthouse: 'lighthouse', windmill: 'windmill',
-  tower: 'tower', bridge: 'bridge', canopy: 'canopy', pavilion: 'pavilion',
-  // Themes, spaces & roles
-  hospitality: 'hospitality', resort: 'resort', lobby: 'lobby', reception: 'reception',
-  concierge: 'concierge', bellhop: 'bellhop', bellman: 'bellhop', doorman: 'doorman', valet: 'valet',
-  housekeeping: 'housekeeping', maid: 'housekeeping', guest: 'guest', guests: 'guest',
-  staff: 'staff', suite: 'suite', bedroom: 'bedroom', bathroom: 'bathroom', kitchen: 'kitchen',
-  dining: 'dining', restaurant: 'restaurant', bistro: 'restaurant', cafe: 'cafe', banquet: 'banquet',
-  ballroom: 'banquet', conference: 'conference', boardroom: 'conference', office: 'office',
-  spa: 'spa', wellness: 'spa', massage: 'spa', pool: 'pool', poolside: 'pool', beach: 'beach',
-  patio: 'patio', balcony: 'balcony', terrace: 'patio', garden: 'garden', courtyard: 'courtyard',
-  corridor: 'corridor', hallway: 'corridor', entryway: 'entryway', curbside: 'exterior',
-  airport: 'airport', travel: 'travel', commercial: 'commercial', residential: 'residential',
-  waiter: 'waiter', bartender: 'bartender', mixologist: 'bartender', chef: 'chef', barista: 'barista',
-  pilot: 'pilot', therapist: 'therapist', lifeguard: 'lifeguard', manager: 'manager', engineer: 'engineer',
-  // Materials & styles
-  brass: 'brass', bronze: 'brass', gold: 'brass', marble: 'marble', travertine: 'marble',
-  stone: 'stone', walnut: 'wood', oak: 'wood', teak: 'wood', cedar: 'wood', maple: 'wood',
-  timber: 'wood', wood: 'wood', wooden: 'wood', mahogany: 'wood', bamboo: 'bamboo', rattan: 'rattan',
-  velvet: 'velvet', leather: 'leather', linen: 'linen', boucle: 'upholstered', upholstered: 'upholstered',
-  glass: 'glass', glazed: 'glass', steel: 'metal', stainless: 'metal', iron: 'metal', chrome: 'metal',
-  ceramic: 'ceramic', brick: 'brick',
-  vintage: 'vintage', retro: 'retro', modern: 'modern', victorian: 'victorian', luxury: 'luxury',
-  boutique: 'boutique', folding: 'folding', wheeled: 'wheeled', rolling: 'wheeled', sliding: 'sliding',
-  portable: 'portable', outdoor: 'exterior', indoor: 'interior',
+const SELF_KEYWORDS = (
+  'chair stool bench sofa ottoman bed table desk console cabinet wardrobe closet bookcase shelf rack stand podium '
+  + 'counter vanity dresser mirror lamp clock piano door gate window elevator fountain cart luggage suitcase baggage '
+  + 'backpack bag safe minibar fridge oven stove grill fryer mixer coffee kettle tea wine buffet bar bathtub shower '
+  + 'toilet sink towel sauna umbrella lounger cabana planter plant tree sign kiosk booth stall tv projector laundry '
+  + 'ironing hat helmet robe bell keycard key shuttle bus van truck train boat ship drone rover robot hotel motel '
+  + 'bungalow villa cabin house bakery library lighthouse windmill tower bridge canopy pavilion hospitality resort '
+  + 'lobby reception concierge bellhop doorman valet housekeeping guest staff suite bedroom bathroom kitchen dining '
+  + 'restaurant cafe banquet conference office spa pool beach patio balcony garden courtyard corridor entryway '
+  + 'airport travel commercial residential waiter bartender chef barista pilot therapist lifeguard manager engineer '
+  + 'porter receptionist attendant greeter technician executive apron tailcoat greatcoat waistcoat mansard veranda '
+  + 'rollaway evening summer brass marble stone wood bamboo rattan velvet leather linen upholstered glass ceramic '
+  + 'brick vintage retro modern victorian luxury boutique folding wheeled sliding portable'
+).split(' ');
+
+const SYNONYM_GROUPS: Readonly<Record<string, string>> = {
+  chair: 'armchair armchairing chairs', stool: 'stools barstool barstools', bench: 'benches',
+  sofa: 'sofas couch loveseat banquette', ottoman: 'footstool', bed: 'beds bunk daybed crib cot',
+  table: 'tables', desk: 'desks', cabinet: 'credenza sideboard cabinets cupboard hutch', wardrobe: 'armoire',
+  shelf: 'shelves', rack: 'racks', stand: 'stands', podium: 'lectern', counter: 'counters', mirror: 'mirrors',
+  lamp: 'lamps lantern lanterns sconce chandelier', clock: 'clocks', door: 'doors', gate: 'gates',
+  window: 'windows', elevator: 'lift', fountain: 'fountains', cart: 'carts trolley trolleys wagon',
+  suitcase: 'suitcases valise trunk', backpack: 'rucksack', bag: 'duffel bags tote briefcase', safe: 'vault',
+  fridge: 'refrigerator', stove: 'range', coffee: 'espresso', tea: 'teapot', wine: 'champagne', buffet: 'chafing',
+  bar: 'cocktail', bathtub: 'tub', toilet: 'bidet', towel: 'towels', 'hot-tub': 'jacuzzi hottub',
+  umbrella: 'umbrellas', lounger: 'chaise', planter: 'planters', plant: 'palm plants', sign: 'signs signpost',
+  tv: 'television flatscreen', laundry: 'washer hamper', fitness: 'dumbbell treadmill barbell',
+  hat: 'hats cap sun-hat', helmet: 'helm', robe: 'bathrobe', dining: 'cloche', key: 'keys', bus: 'minibus',
+  tram: 'tramcar', boat: 'sailboat tugboat ferry', aircraft: 'biplane seaplane helicopter starfighter',
+  bellhop: 'bellman', housekeeping: 'maid', guest: 'guests', restaurant: 'bistro', banquet: 'ballroom',
+  conference: 'boardroom', spa: 'wellness massage', pool: 'poolside', patio: 'terrace', corridor: 'hallway',
+  exterior: 'curbside outdoor', interior: 'indoor', bartender: 'mixologist', brass: 'bronze gold',
+  marble: 'travertine', wood: 'walnut oak teak cedar maple timber wooden mahogany', upholstered: 'boucle',
+  glass: 'glazed', metal: 'steel stainless iron chrome', wheeled: 'rolling', reception: 'front-desk',
+  entryway: 'entry', tool: 'tools', vacation: 'tourist',
 };
+
+/** Maps exact word tokens (case-insensitive) to canonical kebab-case tags. */
+const KEYWORD_TO_TAG: Readonly<Record<string, string>> = (() => {
+  const map: Record<string, string> = {};
+  for (const tag of SELF_KEYWORDS) map[tag] = tag;
+  for (const [canon, words] of Object.entries(SYNONYM_GROUPS)) {
+    for (const w of words.split(' ')) map[w] = canon;
+  }
+  return map;
+})();
+
+function recordHasTag(record: TaggedCatalogRecord, tag: string): boolean {
+  if (record.tags.includes(tag)) return true;
+  const alias = KEYWORD_TO_TAG[tag];
+  return alias !== undefined && record.tags.includes(alias);
+}
 
 /** Normalize any user or author tag string into canonical lowercase kebab-case. */
 export function normalizeTag(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .replace(/^(?:#|tag:)+/, '')
-    .replace(/[_\s]+/g, '-')
-    .replace(/[^a-z0-9-]+/g, '')
-    .replace(/-{2,}/g, '-')
-    .replace(/^-|-$/g, '');
+  return raw.trim().toLowerCase().replace(/^(?:#|tag:)+/, '').replace(/[_\s]+/g, '-').replace(/[^a-z0-9-]+/g, '').replace(/-{2,}/g, '-').replace(/^-|-$/g, '');
 }
 
 /** Deterministically derive versatile multi-facet tags from metadata and text. */
@@ -379,13 +358,13 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   }
 
   for (const tag of parsed.excludeTags) {
-    if (record.tags.includes(tag)) return 0;
+    if (recordHasTag(record, tag)) return 0;
   }
 
   if (parsed.requiredTags.length > 0) {
     const ok = parsed.tagMode === 'any'
-      ? parsed.requiredTags.some(tag => record.tags.includes(tag))
-      : parsed.requiredTags.every(tag => record.tags.includes(tag));
+      ? parsed.requiredTags.some(tag => recordHasTag(record, tag))
+      : parsed.requiredTags.every(tag => recordHasTag(record, tag));
     if (!ok) return 0;
   }
 
@@ -419,7 +398,7 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   for (const term of parsed.terms) {
     const normalized = normalizeTag(term);
     let termScore = 0;
-    if (normalized && record.tags.includes(normalized)) termScore = Math.max(termScore, 7);
+    if (normalized && recordHasTag(record, normalized)) termScore = Math.max(termScore, 7);
     else if (normalized && record.tags.some(tag => tag.startsWith(normalized))) termScore = Math.max(termScore, 5);
     else if (normalized && record.tags.some(tag => tag.includes(normalized))) termScore = Math.max(termScore, 3);
     if (nameLower.includes(term)) termScore = Math.max(termScore, 6);

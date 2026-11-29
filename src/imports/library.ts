@@ -8,7 +8,9 @@ let assetModule: ImportAssetModule | null = null;
 let assetPromise: Promise<ImportAssetModule> | null = null;
 
 function loadAssetModule(): Promise<ImportAssetModule> {
-  assetPromise ??= import('./asset').then(mod => { assetModule = mod; return mod; });
+  assetPromise ??= import('./asset')
+    .then(mod => { assetModule = mod; return mod; })
+    .catch((error: unknown) => { assetPromise = null; throw error; });
   return assetPromise;
 }
 
@@ -28,13 +30,15 @@ export function applyLoadedImportEdits(asset: ImportedAsset, next: ImportEdits):
 }
 
 export function listLoadedImportPaintSlots(asset: ImportedAsset): ReturnType<ImportAssetModule['listPaintSlots']> {
-  return assetModule ? assetModule.listPaintSlots(asset) : [];
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  return assetModule.listPaintSlots(asset);
 }
 
 export function pickLoadedImportPaintSlot(
   ...args: Parameters<ImportAssetModule['pickPaintSlot']>
 ): ReturnType<ImportAssetModule['pickPaintSlot']> {
-  return assetModule ? assetModule.pickPaintSlot(...args) : null;
+  if (!assetModule) throw new Error('Import asset module is not loaded.');
+  return assetModule.pickPaintSlot(...args);
 }
 
 export function colorwayLoadedImportPaintPatch(
