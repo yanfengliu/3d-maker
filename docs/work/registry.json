@@ -59,6 +59,10 @@
     {
       "id": 12,
       "theme": "hotel-models-and-tag-search"
+    },
+    {
+      "id": 13,
+      "theme": "scene-lod-batching"
     }
   ]
 }
