@@ -260,7 +260,7 @@ export function buildWroughtIronFlowerCart(root: T.Group, p: Finish, detail: boo
     gStrut(root, [-0.01, 0.34, z], [-0.01, 0.59, z], 0.015, m.primary, hd, 8, 4);
     gStrut(root, [0.38, 0.26, z], [0.38, 0.35, z], 0.018, m.primary, hd, 10, 5);
     addCurvedTube(root, { points: [[-0.42, 0.58, z], [-0.58, 0.72, z], [-0.70, 0.88, z]], radius: 0.015, mat: m.primary, hd, tubularSegsHd: 12, radialSegsHd: 7 });
-    if (scrolls) addCurvedTube(root, { points: [[-0.44, 0.16, z], [-0.26, 0.24, z], [-0.05, 0.34, z], [0.22, 0.28, z]], radius: 0.011, mat: m.iron, hd, tubularSegsHd: 12, radialSegsHd: 6 });
+    if (scrolls) addCurvedTube(root, { points: [[-0.44, 0.16, z], [-0.26, 0.24, z], [-0.05, 0.34, z], [0.20, 0.28, z], [0.38, 0.26, z]], radius: 0.011, mat: m.iron, hd, tubularSegsHd: 12, radialSegsHd: 6 });
   }
   gCyl(root, [0.38, 0.26, 0], 0.018, 0.018, 0.72, m.iron, hd, 10, 5).rotation.x = Math.PI / 2;
   gCyl(root, [-0.70, 0.88, 0], 0.019, 0.019, 0.56, m.woodDark, hd, 10, 5).rotation.x = Math.PI / 2;
@@ -279,15 +279,19 @@ export function buildWroughtIronFlowerCart(root: T.Group, p: Finish, detail: boo
     gBox(root, [bx, by + bh * 0.5, 0], [bw, bh, 0.54], m.cedar, hd, 0.01);
     gBox(root, [bx, by + bh + 0.008, 0], [bw + 0.03, 0.024, 0.58], m.woodDark, hd, 0.005);
     addSoilMound(root, { pos: [bx, by + bh - 0.02, 0], shape: 'rect', width: bw - 0.04, depth: 0.48, height: 0.06, mat: m.soil, hd, seed: 410 + b });
-    for (const fz of [-0.13, 0.13]) {
-      addFoliageCluster(root, { pos: [bx, by + bh + 0.08, fz], radius: 0.135, scale: [1.15, 0.78, 1.05], count: 4, mat: m.foliage, darkMat: m.foliageDark, hd, seed: 420 + b * 10 + Math.round(fz * 20) });
+    for (const fz of [-0.14, 0.14]) {
+      addFoliageCluster(root, { pos: [bx, by + bh + 0.085, fz], radius: 0.135, scale: [1.14, 0.80, 1.04], count: 4, mat: m.foliage, darkMat: m.foliageDark, hd, seed: 420 + b * 10 + Math.round(fz * 20) });
     }
-    // Lush layered florist bloom rosettes with warm pollen centers
+    // Bridge central foliage cushion at fz = 0 so the center blossom sits solidly on lush greenery
+    gSphere(root, [bx, by + bh + 0.088, 0], [0.24, 0.165, 0.25], m.foliageDark, hd, 9, 5);
+    gSphere(root, [bx + 0.03, by + bh + 0.108, 0], [0.19, 0.135, 0.19], m.foliage, hd, 9, 5);
+    // Lush layered florist bloom rosettes seated into the continuous foliage bed with stems to soil
     for (let k = 0; k < 3; k++) {
-      const fz = -0.16 + k * 0.16;
-      const fx = bx + (k === 1 ? 0.055 : -0.045);
-      const fy = by + bh + 0.155 + (k === 1 ? 0.025 : 0);
+      const fz = -0.15 + k * 0.15;
+      const fx = bx + (k === 1 ? 0.045 : -0.04);
+      const fy = by + bh + 0.138 + (k === 1 ? 0.014 : 0);
       const bMat = (b + k) % 2 === 0 ? m.accent : m.blossom;
+      gStrut(root, [fx, by + bh, fz], [fx, fy, fz], 0.014, m.foliageDark, hd, 6, 4);
       gSphere(root, [fx, fy + 0.018, fz], [0.044, 0.032, 0.044], m.brass, hd, 7, 4);
       const petals = detail ? 4 : 3;
       for (let pIdx = 0; pIdx < petals; pIdx++) {
