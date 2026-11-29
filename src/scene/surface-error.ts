@@ -181,7 +181,7 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
       pts.push(pos.getX(ei), pos.getY(ei), pos.getZ(ei));
     }
 
-    // 2. Spatial-grid vertex representatives across 100% of vertices (no early exit; every spatial region/part is covered).
+    // 2. Spatial-grid vertex representatives across 100% of vertices, keeping every occupied 8x8x8 cell (<= 512, no thinning).
     const gridN = 8;
     const invX = maxX > minX ? gridN / (maxX - minX) : 0;
     const invY = maxY > minY ? gridN / (maxY - minY) : 0;
@@ -197,15 +197,8 @@ function buildTriSoup(geo: T.BufferGeometry, maxSamples: number): TriSoup {
       const cellKey = (gx * gridN + gy) * gridN + gz;
       if (!occupied.has(cellKey)) occupied.set(cellKey, i);
     }
-    const cellVerts = [...occupied.values()];
-    const maxCellSamples = Math.max(128, maxSamples);
-    if (cellVerts.length <= maxCellSamples) {
-      for (const vi of cellVerts) pts.push(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
-    } else {
-      for (let k = 0; k < maxCellSamples; k++) {
-        const vi = cellVerts[Math.floor((k * cellVerts.length) / maxCellSamples)] ?? 0;
-        pts.push(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
-      }
+    for (const vi of occupied.values()) {
+      pts.push(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
     }
 
     const pushTriMidpoints = (t: number): void => {

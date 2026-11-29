@@ -83,7 +83,7 @@ export class HlodClusterTracker {
   }
 
   /**
-   * Invalidate and unmount a static HLOD proxy as soon as any member leaves or is removed,
+   * Invalidate and unmount a static HLOD proxy as soon as any member changes transform or is removed,
    * so stale baked geometry never renders ghost copies of moved/deleted objects.
    */
   private invalidateCluster(

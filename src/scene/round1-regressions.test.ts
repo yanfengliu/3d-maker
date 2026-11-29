@@ -104,6 +104,16 @@ describe('Round 1 review regressions (H1, H2, M1-M6, and Lows)', () => {
     fullGeo.dispose();
     omittedGeo.dispose();
     empty.dispose();
+
+    // R3-M1 counterexample: 3,072-tri subdivided box (296 occupied 8x8x8 cells) + 36-tri sphere (< valid/24) in final cell at tail.
+    const bigBox = new T.BoxGeometry(28, 4, 4, 16, 16, 16);
+    const tinyTail = new T.SphereGeometry(0.1, 6, 4).translate(1.75, 0.25, 0.25);
+    const withTail = mergeGeos([bigBox, tinyTail]);
+    const tailErr = estimateSymmetricSurfaceError(withTail, bigBox, 96);
+    expect(tailErr).toBeGreaterThan(1.5);
+    bigBox.dispose();
+    tinyTail.dispose();
+    withTail.dispose();
   });
 
   it('R2-M1 + R2-M2 + R2-M3: bakes hidden Group templates, enforces dist+radius cap on rods, invalidates HLOD on in-sphere moves, and validates batch matrices atomically', () => {
@@ -164,6 +174,25 @@ describe('Round 1 review regressions (H1, H2, M1-M6, and Lows)', () => {
     rod.dispose();
     plateWithRod.dispose();
     cappedRod.geometry.dispose();
+
+    // R3-M2 chained pruning: bolt (y=0.52..0.58) on bracket (y=0.22..0.34) on plate (y=-0.1..0) with cap 0.4m cannot drop BOTH bolt & bracket.
+    const basePlate = new T.BoxGeometry(4, 0.1, 4).translate(0, -0.05, 0);
+    const bracket = new T.BoxGeometry(0.24, 0.12, 0.24).translate(0, 0.28, 0);
+    const bolt = new T.BoxGeometry(0.06, 0.06, 0.06).translate(0, 0.55, 0);
+    const chainGeo = mergeGeos([basePlate, bracket, bolt]);
+    const chainRes = simplifyGeometry(chainGeo, {
+      targetTriangles: 12,
+      minTriangles: 12,
+      pruneSmallComponents: true,
+      maxErrorMeters: 0.4,
+    });
+    // Bolt alone (dist ~0.24 + r~0.05 = 0.29 <= 0.4) may prune against bracket, but bracket then carries chain err 0.29 + 0.34 = 0.63 > 0.4 and stays!
+    expect(chainRes.geometry.boundingBox?.max.y ?? 0).toBeGreaterThan(0.32);
+    basePlate.dispose();
+    bracket.dispose();
+    bolt.dispose();
+    chainGeo.dispose();
+    chainRes.geometry.dispose();
   });
 
   it('M1 + M5: preserves LOD1 emissive bucket in SceneBatchManager and computes posed SkinnedMesh bounds', () => {

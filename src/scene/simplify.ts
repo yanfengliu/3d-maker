@@ -21,7 +21,7 @@ export interface SimplifyOptions {
   targetTriangles?: number;
   /** Minimum triangle floor so low-poly silhouettes never collapse into slivers. Default `12`. */
   minTriangles?: number;
-  /** Optional maximum allowed geometric surface error in meters; skips collapses exceeding it. */
+  /** Optional per-step local & chained-pruning error limit in meters; skips collapses/prunes exceeding it. */
   maxErrorMeters?: number;
   /** Spatial welding tolerance in meters for building the topological edge graph. Default `1e-5`. */
   weldEpsilon?: number;

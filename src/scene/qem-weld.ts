@@ -382,17 +382,11 @@ export function pruneTinyComponents(
   const find = (x: number): number => {
     let r = x;
     while ((parent[r] ?? r) !== r) r = parent[r] ?? r;
-    let cur = x;
-    while (cur !== r) {
-      const next = parent[cur] ?? r;
-      parent[cur] = r;
-      cur = next;
-    }
+    for (let cur = x; cur !== r; ) { const next = parent[cur] ?? r; parent[cur] = r; cur = next; }
     return r;
   };
   const union = (a: number, b: number): void => {
-    const ra = find(a);
-    const rb = find(b);
+    const ra = find(a); const rb = find(b);
     if (ra !== rb) parent[rb] = ra;
   };
 
@@ -441,6 +435,7 @@ export function pruneTinyComponents(
   if (comps.size <= 1) return { aliveTris, prunedErrorMeters: 0 };
   const sorted = [...comps.values()].sort((a, b) => a.area - b.area);
   const dropped = new Uint8Array(sorted.length);
+  const childChainErr = new Float64Array(sorted.length);
   let remaining = aliveTris;
   let prunedError = 0;
 
@@ -455,11 +450,10 @@ export function pruneTinyComponents(
     const comp = sorted[i];
     if (!comp || remaining - comp.tris.length < minTriangles) continue;
     const compRadius = 0.5 * Math.hypot(comp.maxX - comp.minX, comp.maxY - comp.minY, comp.maxZ - comp.minZ);
-    if (maxErrorMeters !== undefined && compRadius > maxErrorMeters) continue;
-    const cx = 0.5 * (comp.minX + comp.maxX);
-    const cy = 0.5 * (comp.minY + comp.maxY);
-    const cz = 0.5 * (comp.minZ + comp.maxZ);
-    let bestSurfSq = Infinity;
+    const priorChain = childChainErr[i] ?? 0;
+    if (maxErrorMeters !== undefined && compRadius + priorChain > maxErrorMeters) continue;
+    const cx = 0.5 * (comp.minX + comp.maxX); const cy = 0.5 * (comp.minY + comp.maxY); const cz = 0.5 * (comp.minZ + comp.maxZ);
+    let bestSurfSq = Infinity; let nearestIdx = -1;
     for (let j = 0; j < sorted.length; j++) {
       if (j === i || dropped[j] === 1) continue;
       const other = sorted[j];
@@ -467,27 +461,25 @@ export function pruneTinyComponents(
       const bSep = boxSeparation(comp, other);
       if (bSep * bSep >= bestSurfSq) continue;
       if (maxErrorMeters === undefined && bSep > 0 && other.tris.length > 512) {
-        const approxSq = bSep * bSep;
-        if (approxSq < bestSurfSq) bestSurfSq = approxSq;
+        bestSurfSq = bSep * bSep; nearestIdx = j;
         continue;
       }
       for (const t of other.tris) {
-        const a = tv[t * 3] ?? 0;
-        const b = tv[t * 3 + 1] ?? 0;
-        const c = tv[t * 3 + 2] ?? 0;
+        const a = tv[t * 3] ?? 0; const b = tv[t * 3 + 1] ?? 0; const c = tv[t * 3 + 2] ?? 0;
         const dSq = pointToTriDistSq(
           cx, cy, cz,
           pos[a * 3] ?? 0, pos[a * 3 + 1] ?? 0, pos[a * 3 + 2] ?? 0,
           pos[b * 3] ?? 0, pos[b * 3 + 1] ?? 0, pos[b * 3 + 2] ?? 0,
           pos[c * 3] ?? 0, pos[c * 3 + 1] ?? 0, pos[c * 3 + 2] ?? 0,
         );
-        if (dSq < bestSurfSq) bestSurfSq = dSq;
+        if (dSq < bestSurfSq) { bestSurfSq = dSq; nearestIdx = j; }
       }
     }
-    // Triangle inequality upper bound: max point on comp is within `dist(center, surface) + compRadius`.
-    const err = compRadius + (Number.isFinite(bestSurfSq) ? Math.sqrt(bestSurfSq) : 0);
+    // Triangle-inequality bound + chained error carried from any component previously pruned against `comp`.
+    const err = priorChain + compRadius + (Number.isFinite(bestSurfSq) ? Math.sqrt(bestSurfSq) : 0);
     if (maxErrorMeters !== undefined && err > maxErrorMeters) continue;
     dropped[i] = 1;
+    if (nearestIdx >= 0 && err > (childChainErr[nearestIdx] ?? 0)) childChainErr[nearestIdx] = err;
     for (const t of comp.tris) triAlive[t] = 0;
     remaining -= comp.tris.length;
     if (err > prunedError) prunedError = err;
