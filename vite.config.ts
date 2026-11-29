@@ -7,6 +7,7 @@ const expansionPackIds = discoverExpansionPackIds();
 const modularEntries: Record<string, string> = {
   core: 'src/sdk-core.ts',
   motions: 'src/sdk-motions.ts',
+  scene: 'src/sdk-scene.ts',
   'packs/collections': 'src/models/collections/index.ts',
   'packs/variations': 'src/models/variations.ts',
   ...Object.fromEntries(expansionPackIds.map(id => [`packs/${id}`, `src/models/expansion/packs/${id}.ts`])),

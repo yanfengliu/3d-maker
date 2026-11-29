@@ -1,6 +1,7 @@
 import type { Object3D } from 'three';
 import { parseCompositeChildren, type CompositeChildSpec } from './compose-schema';
 import { parseIkSpec, type AssetIkSpec } from './ik-schema';
+import { parseLodTiers, type AssetLodTierSpec } from './lod-schema';
 import { parseModelParamSpecs, type ModelParamSpec } from './param-schema';
 import { parseRiggedPartsList, type RiggedPartSpec } from './rig-math';
 import {
@@ -14,6 +15,7 @@ import {
 
 export type * from './compose-schema';
 export type * from './ik-schema';
+export type * from './lod-schema';
 export type * from './param-schema';
 export type { Axis, AxisVector, RiggedMimicSpec, RiggedPartSpec } from './rig-math';
 export type * from './spatial-schema';
@@ -25,6 +27,7 @@ export {
 } from './compose-schema';
 export { axisTuple, parseAxisSpec, propagateMimicValues, sanitizeMimicLinks } from './rig-math';
 export { parseIkSpec } from './ik-schema';
+export { parseLodTiers } from './lod-schema';
 export { parseModelParamSpecs, parseRecipeParams, resolveModelParams } from './param-schema';
 export { parseClearanceZones, parseColliders, parseSurfaces } from './spatial-schema';
 
@@ -120,6 +123,7 @@ export interface AssetCapabilities {
   clearanceZones?: ClearanceZoneSpec[];
   surfaces?: SurfaceSpec[];
   children?: CompositeChildSpec[];
+  lods?: AssetLodTierSpec[];
   clips?: { name: string; duration: number; synthesized?: boolean }[];
   state?: AssetRuntimeState;
 }
@@ -382,6 +386,8 @@ export function parseCapabilities(value: unknown): AssetCapabilities | null {
   if (surfaces) result.surfaces = surfaces;
   const children = parseCompositeChildren(value.children, parseCapabilities);
   if (children) result.children = children;
+  const lods = parseLodTiers(value.lods);
+  if (lods) result.lods = lods;
   const clips = parseClips(value.clips);
   if (clips) result.clips = clips;
   if (isRecord(value.state)) {
