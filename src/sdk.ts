@@ -1,8 +1,15 @@
+import * as T from 'three';
 import { addCharacterAnimations } from './animation/library';
 import { composeAsset as composeAssetRaw, type ComposeAssetOptions } from './capabilities/compose';
 import { parseRecipe } from './data/recipe';
 import { buildModel } from './models';
 import { optimizeForGame, type OptimizeForGameOptions } from './models/optimize-game';
+import {
+  buildAssetLodBundle,
+  type AssetLodBundle,
+  type AssetLodOptions,
+  type ThreeLodOptions,
+} from './scene/asset-lod';
 export {
   catalog,
   getModelParamSpecs,
@@ -108,6 +115,56 @@ export type {
   SurfaceSpec,
   ToggleParamSpec,
 } from './capabilities/schema';
+export {
+  bakeObjectToUnifiedGeometry,
+  buildAssetLodBundle,
+  buildHlodCluster,
+  computeProjectedErrorPx,
+  computeProjectedPixels,
+  computeProjectionScale,
+  distanceForProjectedError,
+  distanceForProjectedPixels,
+  ensureIndexedNormalizedGeometry,
+  measureObjectGeometryStats,
+  parseLodTiers,
+  SceneBatchManager,
+  SceneLodController,
+  selectLodLevel,
+  shouldCastShadow,
+  simplifyGeometry,
+  SpatialHashGrid,
+} from './sdk-scene';
+export type {
+  AssetLodBundle,
+  AssetLodOptions,
+  AssetLodTier,
+  AssetLodTierSpec,
+  BakeUnifiedOptions,
+  BatchInstanceInfo,
+  BatchInstanceOptions,
+  HlodBuildOptions,
+  HlodCluster,
+  HlodClusterItem,
+  LodRecipeSource,
+  LodSelectionTier,
+  ManagedLodObjectDescriptor,
+  ManagedLodState,
+  ObjectGeometryStats,
+  RegisteredBatchAsset,
+  RegisteredBatchTier,
+  RegisterHlodOptions,
+  SceneBatchManagerOptions,
+  SceneBatchStats,
+  SceneLodControllerOptions,
+  SceneLodFrameStats,
+  SelectLodOptions,
+  SimplifyOptions,
+  SimplifyResult,
+  SpatialFrustumStats,
+  SpatialGridOptions,
+  ThreeLodOptions,
+  UnifiedGeometryBuckets,
+} from './sdk-scene';
 /** Build an independent animated Group from validated JSON for a three.js scene. */
 export function createAsset(recipe: unknown, options?: { optimize?: boolean | OptimizeForGameOptions }) {
   const model = addCharacterAnimations(buildModel(parseRecipe(recipe)));
@@ -115,6 +172,30 @@ export function createAsset(recipe: unknown, options?: { optimize?: boolean | Op
     optimizeForGame(model, typeof options.optimize === 'object' ? options.optimize : undefined);
   }
   return model;
+}
+/** Build a semantic 3-tier LOD bundle (`LOD0`, `LOD1`, `LOD2`) + shadow proxy from a recipe or arbitrary Three.js Object3D. */
+export function buildAssetLod(recipeOrObject: unknown, options?: AssetLodOptions): AssetLodBundle {
+  const mergedOpts: AssetLodOptions = {
+    optimizeObject: g => { optimizeForGame(g); },
+    ...options,
+  };
+  if (recipeOrObject instanceof T.Object3D) return buildAssetLodBundle(recipeOrObject, mergedOpts);
+  const parsed = parseRecipe(recipeOrObject);
+  return buildAssetLodBundle(
+    {
+      recipe: parsed as unknown as Record<string, unknown>,
+      buildRecipe: r => createAsset(r),
+    },
+    mergedOpts,
+  );
+}
+/** Build a ready-to-render `THREE.LOD` with SSE-derived distance thresholds alongside its `AssetLodBundle`. */
+export function createAssetLod(
+  recipeOrObject: unknown,
+  options?: AssetLodOptions & ThreeLodOptions,
+): { lod: T.LOD; bundle: AssetLodBundle } {
+  const bundle = buildAssetLod(recipeOrObject, options);
+  return { lod: bundle.toThreeLod(options), bundle };
 }
 /** Compose multiple assets or recipes into a scoped hierarchical Group with preserved knobs, animations, and physics coupling. */
 export function composeAsset(options: ComposeAssetOptions) {

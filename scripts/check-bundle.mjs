@@ -16,6 +16,7 @@ const MAX_INITIAL_JS_GZIP_KIB = 315;
 const MAX_MOTION_PACK_KIB = 320;
 const MAX_SDK_CORE_GZIP_KIB = 165;
 const MAX_SDK_MOTIONS_GZIP_KIB = 25;
+const MAX_SDK_SCENE_GZIP_KIB = 20;
 const REQUIRED_LAZY_CHUNKS = [
   { prefix: 'pack-format-', label: 'binary motion pack decoder (fflate)' },
   { prefix: 'hydrate-', label: 'lazy character clip hydrator' },
@@ -135,8 +136,10 @@ for (const sym of documentedSdkSymbols) {
 // Verify modular tree-shakeable SDK outputs under dist/sdk/.
 const sdkCorePath = join(distDir, 'sdk/core.js');
 const sdkMotionsPath = join(distDir, 'sdk/motions.js');
+const sdkScenePath = join(distDir, 'sdk/scene.js');
 assert.ok(existsSync(sdkCorePath), 'Missing modular SDK entry dist/sdk/core.js.');
 assert.ok(existsSync(sdkMotionsPath), 'Missing modular SDK entry dist/sdk/motions.js.');
+assert.ok(existsSync(sdkScenePath), 'Missing modular SDK entry dist/sdk/scene.js.');
 const coreExports = readExportedSymbols(sdkCorePath);
 for (const sym of [...documentedSdkSymbols, 'registerPack', 'isPackLoaded']) {
   assert.ok(coreExports.has(sym), `dist/sdk/core.js missing expected export "${sym}".`);
@@ -145,10 +148,33 @@ const motionsExports = readExportedSymbols(sdkMotionsPath);
 for (const sym of ['loadCharacterMotions', 'attachCharacterMotions', 'hydrateCharacterClip', 'hydrateAllCharacterClips']) {
   assert.ok(motionsExports.has(sym), `dist/sdk/motions.js missing expected export "${sym}".`);
 }
+const sceneRequiredSymbols = [
+  'simplifyGeometry',
+  'buildAssetLodBundle',
+  'createAssetLod',
+  'SceneBatchManager',
+  'SceneLodController',
+  'SpatialHashGrid',
+  'buildHlodCluster',
+  'computeProjectionScale',
+  'computeProjectedPixels',
+  'computeProjectedErrorPx',
+  'selectLodLevel',
+  'shouldCastShadow',
+];
+for (const sym of [...sceneRequiredSymbols, 'buildAssetLod']) {
+  assert.ok(exportedSymbols.has(sym), `dist/studio-sdk.js missing scene-scaling export "${sym}".`);
+}
+const sceneExports = readExportedSymbols(sdkScenePath);
+for (const sym of sceneRequiredSymbols) {
+  assert.ok(sceneExports.has(sym), `dist/sdk/scene.js missing expected export "${sym}".`);
+}
 const sdkCoreClosure = [...collectStaticImportClosure(sdkCorePath)];
 const sdkCoreKiB = sdkCoreClosure.reduce((sum, p) => sum + gzipKiB(p), 0);
 const sdkMotionsClosure = [...collectStaticImportClosure(sdkMotionsPath)];
 const sdkMotionsKiB = sdkMotionsClosure.reduce((sum, p) => sum + gzipKiB(p), 0);
+const sdkSceneClosure = [...collectStaticImportClosure(sdkScenePath)];
+const sdkSceneKiB = sdkSceneClosure.reduce((sum, p) => sum + gzipKiB(p), 0);
 assert.ok(
   sdkCoreKiB <= MAX_SDK_CORE_GZIP_KIB,
   `dist/sdk/core.js (+ shared chunks) is ${sdkCoreKiB.toFixed(1)} KiB gzip (budget <= ${String(MAX_SDK_CORE_GZIP_KIB)} KiB).`,
@@ -156,6 +182,14 @@ assert.ok(
 assert.ok(
   sdkMotionsKiB <= MAX_SDK_MOTIONS_GZIP_KIB,
   `dist/sdk/motions.js (+ shared chunks) is ${sdkMotionsKiB.toFixed(1)} KiB gzip (budget <= ${String(MAX_SDK_MOTIONS_GZIP_KIB)} KiB).`,
+);
+assert.ok(
+  sdkSceneKiB <= MAX_SDK_SCENE_GZIP_KIB,
+  `dist/sdk/scene.js (+ shared chunks) is ${sdkSceneKiB.toFixed(1)} KiB gzip (budget <= ${String(MAX_SDK_SCENE_GZIP_KIB)} KiB).`,
+);
+assert.ok(
+  !sdkSceneClosure.some(p => p.includes('/packs/') || p.endsWith('/core.js') || p.endsWith('/motions.js')),
+  `dist/sdk/scene.js must remain catalog-free; closure imported: ${sdkSceneClosure.join(', ')}`,
 );
 for (const pack of EXPECTED_SDK_PACKS) {
   const packPath = join(distDir, `sdk/packs/${pack}.js`);
@@ -179,5 +213,5 @@ assert.deepEqual(
 );
 
 console.log(
-  `Bundle check passed: startup JS ${totalInitialKiB.toFixed(1)} KiB gzip (${breakdown.join(', ')}); binary motion pack ${motionPackKiB.toFixed(1)} KiB; modular SDK core ${sdkCoreKiB.toFixed(1)} KiB gzip + motions ${sdkMotionsKiB.toFixed(1)} KiB gzip + ${String(EXPECTED_SDK_PACKS.length)} packs; ${String(parsedCatalog.length)} templates synced in catalog.json and agent-schema.json.`,
+  `Bundle check passed: startup JS ${totalInitialKiB.toFixed(1)} KiB gzip (${breakdown.join(', ')}); binary motion pack ${motionPackKiB.toFixed(1)} KiB; modular SDK core ${sdkCoreKiB.toFixed(1)} KiB gzip + scene ${sdkSceneKiB.toFixed(1)} KiB gzip + motions ${sdkMotionsKiB.toFixed(1)} KiB gzip + ${String(EXPECTED_SDK_PACKS.length)} packs; ${String(parsedCatalog.length)} templates synced in catalog.json and agent-schema.json.`,
 );

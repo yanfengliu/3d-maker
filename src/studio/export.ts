@@ -6,9 +6,12 @@ import { findOwnNodeByName, getLiveController, traverseOwnSubtree, type ExportPo
 import { axisTuple, parseAxisSpec, type RiggedPartSpec } from '../capabilities/rig-math';
 import { inspectAsset, isSynthesizedClip, synthesizeRigClips, type AssetController } from '../capabilities/runtime';
 import { readCapabilities, writeCapabilities } from '../capabilities/schema';
+import { buildAssetLodBundle } from '../scene/asset-lod';
 
 export interface ExportOptions {
   includePartClips?: boolean;
+  /** Compute and embed `extras.formFoundry.lods` tier budgets & SSE error metadata in the exported GLB manifest. */
+  includeLods?: boolean;
 }
 
 function isIdentityTransform(obj: Object3D): boolean {
@@ -333,6 +336,11 @@ export function cloneForExport(
         canonicalizeExportMirroredPivots(inner, child.capabilities.riggedParts, child.nodePrefix ?? '', exportTargets, false);
       }
     });
+  }
+  if (options?.includeLods && !capabilities.lods?.length) {
+    const lodBundle = buildAssetLodBundle(root, { includeShadowProxy: false, writeManifest: false });
+    capabilities.lods = lodBundle.specs;
+    lodBundle.dispose();
   }
   writeCapabilities(root, capabilities);
   return {

@@ -124,7 +124,7 @@ export function isPackLoaded(packId: string): boolean {
 
 /**
  * Build a core starter or registered pack asset without bundling unused expansion packs or humanoid motions.
- * Load optional packs from `./packs/<id>.js` and humanoid motions from `./motions.js` on demand.
+ * Load optional packs from `./packs/<id>.js`, scene-scaling LOD/batching from `./scene.js`, and humanoid motions from `./motions.js` on demand.
  */
 export function createAsset(recipe: unknown, options?: { optimize?: boolean | OptimizeForGameOptions }) {
   const model = buildCoreModel(parseRecipe(recipe));
