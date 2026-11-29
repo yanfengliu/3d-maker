@@ -44,6 +44,11 @@ export function buildOutdoorServingBarTrolley(root: T.Group, p: Finish, detail: 
     gCyl(root, [0.36, 0.76, z], 0.014, 0.014, 0.075, m.accent, hd, 10, 5);
     gCyl(root, [-0.34, 0.76, z], 0.014, 0.014, 0.075, m.accent, hd, 10, 5);
   }
+  // Solid front & rear teak cross-rails tying left/right legs at lower & upper decks (supports DropLeaf hinges cleanly!)
+  for (const cx of [-0.34, 0.36]) {
+    gBox(root, [cx, 0.27, 0], [0.044, 0.038, 0.48], m.primary, hd, 0.006);
+    gBox(root, [cx, 0.72, 0], [0.046, 0.042, 0.48], m.primary, hd, 0.006);
+  }
   addCurvedTube(root, { points: [[-0.34, 0.78, -0.25], [-0.46, 0.82, -0.23], [-0.46, 0.82, 0.23], [-0.34, 0.78, 0.25]], radius: 0.016, mat: m.woodDark, hd });
 
   for (let i = 0; i < 6; i++) {
@@ -52,9 +57,13 @@ export function buildOutdoorServingBarTrolley(root: T.Group, p: Finish, detail: 
     gBox(root, [x, 0.725, 0], [0.095, 0.024, 0.48], m.primary, hd, 0.004);
   }
   if (resolved.bottleRack !== false) {
+    // Wood bottle cradle with seated copper collar rings + twin copper rail bars anchored into the cradle
     gBox(root, [-0.18, 0.34, 0], [0.22, 0.11, 0.44], m.woodDark, hd, 0.006);
+    for (const dx of [-0.052, 0.052]) {
+      gBox(root, [-0.18 + dx, 0.4, 0], [0.016, 0.018, 0.4], m.accent, hd, 0.004);
+    }
     for (const bz of [-0.13, 0, 0.13]) {
-      gTorus(root, [-0.18, 0.42, bz], 0.052, 0.011, m.accent, hd).rotation.x = Math.PI / 2;
+      gTorus(root, [-0.18, 0.398, bz], 0.052, 0.012, m.accent, hd).rotation.x = Math.PI / 2;
       if (detail) {
         gCyl(root, [-0.18, 0.46, bz], 0.036, 0.038, 0.17, m.foliageDark, hd, 12, 6);
         gCyl(root, [-0.18, 0.58, bz], 0.014, 0.024, 0.08, m.foliageDark, hd, 10, 5);
@@ -69,13 +78,13 @@ export function buildOutdoorServingBarTrolley(root: T.Group, p: Finish, detail: 
     mergeStaticParts(wh, { tone: 0.2, seed });
   }
 
-  // DropLeaf slats sit cleanly ON TOP of lower woodDark support battens (zero coplanar top face!)
-  const leaf = createHingeOnFrame(root, 'DropLeaf', localFrame({ x: 0.39, y: 0.725, z: 0 }), { axis: 'z', range: [-82, 0] }).group;
+  // DropLeaf hinge barrels seat flush into front upper cross-rail (x=0.384 outer face) with continuous load path!
+  const leaf = createHingeOnFrame(root, 'DropLeaf', localFrame({ x: 0.388, y: 0.725, z: 0 }), { axis: 'z', range: [-82, 0] }).group;
   for (const sz of [-0.18, 0.18]) {
-    gCyl(leaf, [0, 0, sz], 0.014, 0.014, 0.06, m.accent, hd, 10, 5).rotation.x = Math.PI / 2;
-    gBox(leaf, [0.125, -0.014, sz], [0.24, 0.024, 0.036], m.woodDark, hd, 0.005);
+    gCyl(leaf, [0, 0, sz], 0.015, 0.015, 0.07, m.accent, hd, 10, 5).rotation.x = Math.PI / 2;
+    gBox(leaf, [0.115, -0.014, sz], [0.23, 0.024, 0.036], m.woodDark, hd, 0.005);
   }
-  for (let i = 0; i < 3; i++) gBox(leaf, [0.045 + i * 0.082, 0.008, 0], [0.064, 0.022, 0.48], m.primary, hd, 0.004);
+  for (let i = 0; i < 3; i++) gBox(leaf, [0.04 + i * 0.078, 0.008, 0], [0.068, 0.022, 0.48], m.primary, hd, 0.004);
   mergeStaticParts(leaf, { tone: 0.22, seed: 1602 });
 
   const bucket = group(root, 'IceBucket', [-0.08, 0.738, 0.02]);

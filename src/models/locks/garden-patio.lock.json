@@ -174,8 +174,8 @@
       "label": "Default",
       "situation": "Two-tier slatted teak rolling serving cart with spoked hardwood wheels, hinged drop-leaf, bottle rack, and detachable ice bucket.",
       "recipeHash": "sha256:0aac0bff5dcc40de7c949ee39e866275878989deee3fc358f1e70560c10f882f",
-      "standardHash": "sha256:03df9d49bda90ddd317f7d2f6a77535c550323882700365f53560a9e72c5a38e",
-      "hdHash": "sha256:4a31db65b79d14d9d49070c8be8e06826a5f63ca0c06e496ea564f5f2b458d2e",
+      "standardHash": "sha256:a1930323a2ba3223e9b0b6442fe4bc53fad07128d044ad67dfc12b17d4906356",
+      "hdHash": "sha256:0512bfd13d53bbef858fb783c20a6c0466152e92f932d6072c6bffcb8c6e4349",
       "clips": [
         "Roll & Fold Leaf"
       ],
@@ -372,5 +372,17 @@
       ]
     }
   },
-  "repairs": []
+  "repairs": [
+    {
+      "key": "outdoor-serving-bar-trolley@default",
+      "date": "2026-11-29",
+      "reason": "Seat DropLeaf hinge rail and copper bottle rack rings solidly onto trolley frame",
+      "fromRecipeHash": "sha256:0aac0bff5dcc40de7c949ee39e866275878989deee3fc358f1e70560c10f882f",
+      "toRecipeHash": "sha256:0aac0bff5dcc40de7c949ee39e866275878989deee3fc358f1e70560c10f882f",
+      "fromStandardHash": "sha256:03df9d49bda90ddd317f7d2f6a77535c550323882700365f53560a9e72c5a38e",
+      "toStandardHash": "sha256:a1930323a2ba3223e9b0b6442fe4bc53fad07128d044ad67dfc12b17d4906356",
+      "fromHdHash": "sha256:4a31db65b79d14d9d49070c8be8e06826a5f63ca0c06e496ea564f5f2b458d2e",
+      "toHdHash": "sha256:0512bfd13d53bbef858fb783c20a6c0466152e92f932d6072c6bffcb8c6e4349"
+    }
+  ]
 }
