@@ -363,6 +363,8 @@ export async function verifyBrowsing(page, fixture, out) {
     const tags = window.forgeStudio.listTags({ tags: ['airport'] });
     const taxonomy = window.forgeStudio.listTaxonomy();
     const airportTheme = taxonomy.find(t => t.id === 'airport');
+    const luggageCol = airportTheme?.collections.find(c => c.id === 'airport-luggage');
+    const janitorCol = airportTheme?.collections.find(c => c.id === 'airport-janitor');
     return {
       airportTotal: airportAll.total,
       luggageTotal: luggage.total,
@@ -371,6 +373,8 @@ export async function verifyBrowsing(page, fixture, out) {
       themeCount: taxonomy.length,
       airportThemeCount: airportTheme?.count ?? 0,
       airportCollections: airportTheme?.collections.length ?? 0,
+      airportLuggageCount: luggageCol?.count ?? 0,
+      airportJanitorCount: janitorCol?.count ?? 0,
     };
   });
   assert.ok(tagApiCheck.luggageTotal >= 14, 'Expected >= 14 airport+luggage models via searchTemplates');
@@ -407,12 +411,14 @@ export async function verifyBrowsing(page, fixture, out) {
   await page.clock.fastForward(200);
   await page.screenshot({ path: join(out, 'taxonomy-airport-theme.png') });
   await page.locator('#inventoryCollections button[data-collection-filter="airport-luggage"]').click();
-  await waitGrid(page, 14);
+  await waitGrid(page, Math.min(PAGE_SIZE, tagApiCheck.airportLuggageCount));
+  assert.ok(tagApiCheck.airportLuggageCount >= 14, 'Expected >= 14 Luggage & Bags models');
   assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel · Luggage & Bags');
   await page.clock.fastForward(200);
   await page.screenshot({ path: join(out, 'taxonomy-airport-luggage.png') });
   await page.locator('#inventoryCollections button[data-collection-filter="airport-janitor"]').click();
-  await waitGrid(page, 10);
+  await waitGrid(page, Math.min(PAGE_SIZE, tagApiCheck.airportJanitorCount));
+  assert.ok(tagApiCheck.airportJanitorCount >= 10, 'Expected >= 10 Janitor & Custodial models');
   assert.equal(await page.locator('#listingTitle').textContent(), 'Airport & Travel · Janitor & Custodial');
   // Switching to PolyFork source clears active theme/collection cleanly instead of trapping the grid at 0.
   await source(page, 'polyfork').click();

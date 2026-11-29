@@ -12,6 +12,7 @@ function parseArgs(argv) {
   let collection;
   let pack;
   let limit;
+  let offset;
   let listTagsOnly = false;
   let listTaxonomyOnly = false;
   let json = false;
@@ -38,6 +39,9 @@ function parseArgs(argv) {
     } else if (arg === '--limit' || arg === '-n') {
       const parsed = Number(argv[++i]);
       if (Number.isFinite(parsed) && parsed >= 0) limit = parsed;
+    } else if (arg === '--offset') {
+      const parsed = Number(argv[++i]);
+      if (Number.isFinite(parsed) && parsed >= 0) offset = parsed;
     } else if (arg === '--list-tags') {
       listTagsOnly = true;
     } else if (arg === '--list-taxonomy') {
@@ -46,7 +50,7 @@ function parseArgs(argv) {
       json = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: npm run catalog:search -- [query words | #tag | -tag] [--tag a,b] [--any] [--exclude-tag x] [--category prop] [--theme airport] [--collection airport-luggage] [--pack id] [--limit 20] [--list-tags | --list-taxonomy] [--json]',
+        'Usage: npm run catalog:search -- [query words | #tag | -tag] [--tag a,b] [--any] [--exclude-tag x] [--category prop] [--theme airport] [--collection airport-luggage] [--pack id] [--limit 20] [--offset 0] [--list-tags | --list-taxonomy] [--json]',
       );
       process.exit(0);
     } else {
@@ -65,6 +69,7 @@ function parseArgs(argv) {
       ...(collection ? { collection } : {}),
       ...(pack ? { pack } : {}),
       ...(limit !== undefined ? { limit } : {}),
+      ...(offset !== undefined ? { offset } : {}),
     },
     listTagsOnly,
     listTaxonomyOnly,

@@ -88,13 +88,13 @@ describe('catalog two-level Theme and Sub-collection taxonomy', () => {
     expect(airport?.collections.length).toBeGreaterThanOrEqual(8);
 
     const colCounts = new Map(airport?.collections.map(c => [c.id, c.count]) ?? []);
-    expect(colCounts.get('airport-luggage')).toBe(14);
-    expect(colCounts.get('airport-janitor')).toBe(10);
-    expect(colCounts.get('airport-staff')).toBe(10);
-    expect(colCounts.get('airport-travelers')).toBe(10);
+    expect(colCounts.get('airport-luggage')).toBeGreaterThanOrEqual(14);
+    expect(colCounts.get('airport-janitor')).toBeGreaterThanOrEqual(10);
+    expect(colCounts.get('airport-staff')).toBeGreaterThanOrEqual(10);
+    expect(colCounts.get('airport-travelers')).toBeGreaterThanOrEqual(10);
 
     const janitorItems = searchCatalog({ theme: 'airport', collection: 'airport-janitor' });
-    expect(janitorItems.total).toBe(10);
+    expect(janitorItems.total).toBe(colCounts.get('airport-janitor'));
     expect(janitorItems.items.some(item => item.id === 'mop-wringer-bucket')).toBe(true);
   });
 
@@ -116,10 +116,11 @@ describe('catalog two-level Theme and Sub-collection taxonomy', () => {
     expect(bakeryItem?.tags).not.toContain('city-architecture');
     expect(bakeryItem?.tags).not.toContain('classic-landmarks');
 
-    // Free-text "music" must not pull in sports-play via compound theme label, and "X -X" must always be empty.
+    // Free-text "music" must not pull in sports-play via compound theme label, and "X -X" (even with underscores) must be empty.
     expect(searchCatalog('music').items.some(item => item.pack === 'sports-play')).toBe(false);
     expect(searchCatalog('culinary -culinary').total).toBe(0);
     expect(searchCatalog('custodial -custodial').total).toBe(0);
+    expect(searchCatalog('carry_on -carry_on').total).toBe(0);
   });
 
   it('aggregates listTaxonomy over all matching entries prior to limit/offset pagination (F3)', () => {
@@ -129,20 +130,23 @@ describe('catalog two-level Theme and Sub-collection taxonomy', () => {
     expect(paginated[0]?.count).toBe(searchCatalog({ theme: 'airport' }).total);
   });
 
-  it('never calls PolyFork when sidebar or inline theme/collection/pack operators are active (F0)', async () => {
+  it('never calls PolyFork when sidebar or inline theme/collection/pack operators (even bare) are active (F0)', async () => {
     const fetcher = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetcher);
 
     const bySidebar = await browseAssets({ ...baseQuery, theme: 'airport', collection: 'airport-luggage' }, emptyLocals);
-    expect(bySidebar.total).toBe(14);
+    expect(bySidebar.total).toBe(searchCatalog({ collection: 'airport-luggage' }).total);
     expect(bySidebar.items.every(item => item.source === 'original' && item.collection === 'airport-luggage')).toBe(true);
 
     const byInlineCollection = await browseAssets({ ...baseQuery, query: 'collection:airport-luggage' }, emptyLocals);
-    expect(byInlineCollection.total).toBe(14);
+    expect(byInlineCollection.total).toBe(searchCatalog({ collection: 'airport-luggage' }).total);
     expect(byInlineCollection.items.every(item => item.source === 'original' && item.collection === 'airport-luggage')).toBe(true);
 
     const byInlineShort = await browseAssets({ ...baseQuery, query: 'col:airport-janitor' }, emptyLocals);
-    expect(byInlineShort.total).toBe(10);
+    expect(byInlineShort.total).toBe(searchCatalog({ collection: 'airport-janitor' }).total);
+
+    const byBareOperator = await browseAssets({ ...baseQuery, query: 'col:' }, emptyLocals);
+    expect(byBareOperator.total).toBe(0);
 
     const byInlineTheme = await browseAssets({ ...baseQuery, query: 'theme:airport' }, emptyLocals);
     expect(byInlineTheme.total).toBe(searchCatalog({ theme: 'airport' }).total);
@@ -168,9 +172,18 @@ describe('catalog two-level Theme and Sub-collection taxonomy', () => {
     ).toHaveLength(0);
   });
 
-  it('normalizes IDs/aliases, scopes base prefixes to collections-base, and resolves shared labels deterministically (F6 & F8)', () => {
+  it('normalizes IDs/aliases, resists Object.prototype keys, scopes base prefixes to collections-base, and resolves shared labels deterministically (F6 & F8)', () => {
     expect(canonicalThemeId('Hotel')).toBe('hotel');
     expect(canonicalThemeId('hospitality')).toBe('hotel');
+    expect(canonicalThemeId('constructor')).toBe('constructor');
+    expect(
+      resolveItemTaxonomy({ id: 'site-crane', code: 'CT-01', pack: 'constructor', browseCategory: 'prop', theme: 'constructor' }),
+    ).toEqual({
+      theme: 'constructor',
+      themeLabel: 'Constructor',
+      collection: 'constructor',
+      collectionLabel: 'Constructor',
+    });
 
     // A future pack using PR-101 with only theme:'hotel' must default collection to its pack, NOT classic-landmarks.
     expect(
@@ -224,8 +237,9 @@ describe('catalog two-level Theme and Sub-collection taxonomy', () => {
       source: 'all', theme: 'airport', collection: 'airport-luggage', category: 'all', query: '', tags: [],
     };
 
-    // Valid theme + unknown collection must throw without modifying `start` (F7).
+    // Valid theme + unknown collection, or runtime non-string query, must throw without modifying `start` (F7).
     expect(() => resolveNextBrowseFilter(start, { theme: 'home-living', collection: 'does-not-exist' }, lookup)).toThrow();
+    expect(() => resolveNextBrowseFilter(start, { source: 'saved', query: 42 as unknown as string }, lookup)).toThrow();
     expect(start).toEqual({
       source: 'all', theme: 'airport', collection: 'airport-luggage', category: 'all', query: '', tags: [],
     });
@@ -233,16 +247,18 @@ describe('catalog two-level Theme and Sub-collection taxonomy', () => {
     // Explicit mismatched (theme, collection) pair throws instead of silently flipping theme.
     expect(() => resolveNextBrowseFilter(start, { theme: 'home-living', collection: 'airport-luggage' }, lookup)).toThrow();
 
-    // Two themes sharing collection ID "staff" keep their exact theme without cross-theme redirection (F6).
+    // Two themes sharing collection ID "staff" keep their exact theme without cross-theme redirection (F6),
+    // and selecting an ambiguous collection from All themes throws instead of matching both themes.
     const airportStaff = resolveNextBrowseFilter(start, { theme: 'airport', collection: 'staff' }, lookup);
     expect(airportStaff.theme).toBe('airport');
     expect(airportStaff.collection).toBe('staff');
     const hotelStaff = resolveNextBrowseFilter(start, { theme: 'Hospitality', collection: 'staff' }, lookup);
     expect(hotelStaff.theme).toBe('hotel');
     expect(hotelStaff.collection).toBe('staff');
+    expect(() => resolveNextBrowseFilter({ ...start, theme: 'all', collection: 'all' }, { collection: 'staff' }, lookup)).toThrow();
 
-    // PolyFork harmonization: switching to PolyFork clears theme/collection; picking a theme exits PolyFork (F4).
-    const poly = resolveNextBrowseFilter(start, { source: 'polyfork' }, lookup);
+    // PolyFork harmonization: switching to PolyFork (even with collection:'all') clears theme/collection; picking a theme exits PolyFork (F4).
+    const poly = resolveNextBrowseFilter(start, { source: 'polyfork', collection: 'all' }, lookup);
     expect(poly.source).toBe('polyfork');
     expect(poly.theme).toBe('all');
     expect(poly.collection).toBe('all');

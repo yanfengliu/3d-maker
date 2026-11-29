@@ -9,7 +9,9 @@ import type { BrowseCategory } from './browse.ts';
 import { deriveCatalogTags } from './tags.ts';
 import {
   collectTaxonomyLabels,
+  collectionDisplayLabel,
   resolveItemTaxonomy,
+  themeDisplayLabel,
   type TaxonomyLabelLookup,
 } from './taxonomy.ts';
 
@@ -146,8 +148,15 @@ export function buildCatalogEntries(
   packTaxonomy?: ReadonlyMap<string, PackTaxonomyHint>,
 ): readonly CatalogEntry[] {
   const taxonomyLabels = collectTaxonomyLabels(packTaxonomy);
+  const coreEntries = taxonomyLabels.themes.size > 0 || taxonomyLabels.collections.size > 0
+    ? coreStarterCatalog.map(entry => ({
+        ...entry,
+        themeLabel: themeDisplayLabel(entry.theme, undefined, taxonomyLabels),
+        collectionLabel: collectionDisplayLabel(entry.collection, undefined, entry.theme, taxonomyLabels),
+      }))
+    : coreStarterCatalog;
   return [
-    ...coreStarterCatalog,
+    ...coreEntries,
     ...extraMeta.map(asset => entryFromMeta(asset, packTaxonomy, taxonomyLabels)),
     ...expansionMeta.map(asset => entryFromMeta(asset, packTaxonomy, taxonomyLabels)),
   ];

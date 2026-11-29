@@ -278,7 +278,10 @@ export function parseSearchQuery(input?: string | CatalogSearchQuery): ParsedCat
   let impossible = false;
 
   const constrain = (current: string | undefined, incoming: string): string | undefined => {
-    if (!incoming) return current;
+    if (!incoming) {
+      impossible = true;
+      return current;
+    }
     if (current && current !== incoming) {
       impossible = true;
       return current;
@@ -395,6 +398,7 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   const categoryText = `${record.browseCategory} ${CATEGORY_SEARCH_LABELS[record.browseCategory]}`;
 
   for (const bad of parsed.excludeTerms) {
+    const badTag = normalizeTag(bad);
     if (
       nameLower.includes(bad)
       || idLower.includes(bad)
@@ -403,7 +407,7 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
       || packLower.includes(bad)
       || collectionLower.includes(bad)
       || categoryText.includes(bad)
-      || record.tags.some(tag => tag === bad || tag.includes(bad))
+      || record.tags.some(tag => tag === bad || tag.includes(bad) || (badTag !== '' && (tag === badTag || tag.includes(badTag))))
     ) {
       return 0;
     }

@@ -185,10 +185,14 @@ export function normalizeTaxonomyId(raw: string): string {
     .replace(/^-|-$/g, '');
 }
 
+function ownLookup<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
 /** Canonicalize a theme ID (kebab-case + alias consolidation such as `hospitality` -> `hotel`). */
 export function canonicalThemeId(raw: string): string {
   const clean = normalizeTaxonomyId(raw);
-  return THEME_ALIASES[clean] ?? clean;
+  return ownLookup(THEME_ALIASES, clean) ?? clean;
 }
 
 /** Canonicalize a collection ID into lowercase kebab-case. */
@@ -244,7 +248,7 @@ export function themeDisplayLabel(
   if (hint && canonicalThemeId(hint.themeId) === canonical && hint.themeLabel?.trim()) {
     return hint.themeLabel.trim();
   }
-  return THEME_LABELS[canonical] ?? humanizeTaxonomyId(canonical);
+  return ownLookup(THEME_LABELS, canonical) ?? humanizeTaxonomyId(canonical);
 }
 
 export function collectionDisplayLabel(
@@ -266,7 +270,7 @@ export function collectionDisplayLabel(
   ) {
     return hint.collectionLabel.trim();
   }
-  return COLLECTION_LABELS[canonicalCol] ?? humanizeTaxonomyId(canonicalCol);
+  return ownLookup(COLLECTION_LABELS, canonicalCol) ?? humanizeTaxonomyId(canonicalCol);
 }
 
 /**
@@ -289,10 +293,10 @@ export function resolveItemTaxonomy(
   if (!theme || !collection) {
     const legacy =
       input.pack === 'core'
-        ? CORE_ITEM_TAXONOMY[input.id]
+        ? ownLookup(CORE_ITEM_TAXONOMY, input.id)
         : input.pack === 'collections-base'
-          ? BASE_ITEM_OVERRIDES[input.id] ?? BASE_PREFIX_TAXONOMY[input.code.replace(/-\d+$/, '')]
-          : LEGACY_PACK_TAXONOMY[input.pack];
+          ? ownLookup(BASE_ITEM_OVERRIDES, input.id) ?? ownLookup(BASE_PREFIX_TAXONOMY, input.code.replace(/-\d+$/, ''))
+          : ownLookup(LEGACY_PACK_TAXONOMY, input.pack);
     if (!theme) theme = canonicalThemeId(legacy?.theme ?? input.pack);
     if (!collection) collection = canonicalCollectionId(legacy?.collection ?? input.pack);
   }
