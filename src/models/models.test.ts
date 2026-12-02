@@ -166,7 +166,8 @@ describe.each(allModelVariants)('$key ($recipe.name)', ({ recipe, category, id }
       const weights = geometry.getAttribute('skinWeight')
       let vertex = -1
       for (let i = 0; i < indices.count; i++) {
-        if (indices.getX(i) === armIndex) { vertex = i; break }
+        // A sleeve can blend into the elbow. Exercise a vertex wholly on the upper arm.
+        if (indices.getX(i) === armIndex && weights.getX(i) === 1) { vertex = i; break }
       }
       if (vertex < 0) throw new Error('Upper arm has no bound geometry')
       expect(weights.getX(vertex)).toBe(1)

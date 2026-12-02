@@ -1,3 +1,5 @@
+import { buildHospitalityPerson } from '../../kits/hospitality-person';
+import { hospitalityParams } from '../../kits/hospitality-params';
 import type { ProceduralAssetDef } from '../../collection-types';
 import { hotelPeopleMeta } from '../meta/hotel-people';
 import type { ExpansionMetaItem } from '../types';
@@ -80,4 +82,8 @@ export const hotelPeoplePack: readonly ProceduralAssetDef[] = [
     [rig('ChampagneFlute', 'Champagne flute', 'x', [-28, 28], 'Tilts the stemmed crystal gala champagne flute')],
     [det('EveningStole', 'Draped evening stole', 'Plush draped formal evening shawl stole across the shoulders')],
     buildFormalEveningGalaGuest),
+  { ...charAsset(metaAt('hospitality-person'),
+    [rig('PocketClip', 'Pocket clip', 'z', [-10, 10], 'Tilts the clip on the breast pocket')],
+    [det('ChestPin', 'Lapel pin', 'Small removable brass or enamel pin on the upper lapel')], buildHospitalityPerson),
+    params: hospitalityParams, build: buildHospitalityPerson },
 ];

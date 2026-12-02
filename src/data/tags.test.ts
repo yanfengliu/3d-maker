@@ -121,12 +121,12 @@ describe('versatile catalog tagging and tag search', () => {
     expect(stripTagOperatorsForRemote('#hotel -character cat:prop brass', ['lobby'])).toBe('lobby hotel brass');
   });
 
-  it('discovers all 100 hotel models via #hotel/#hospitality and resolves synonym and domain #tag queries', () => {
+  it('discovers all 101 hotel models via #hotel/#hospitality and resolves synonym and domain #tag queries', () => {
     const hotelPacks = new Set([
       'hotel-lobby', 'hotel-rooms', 'hotel-bath-spa', 'hotel-dining-events', 'hotel-people', 'hotel-architecture-ops',
     ]);
     const hotelEntries = catalog.filter(entry => hotelPacks.has(entry.pack));
-    expect(hotelEntries).toHaveLength(100);
+    expect(hotelEntries).toHaveLength(101);
 
     const byHotel = new Set(searchCatalog('#hotel').items.map(item => item.id));
     const byHospitality = new Set(searchCatalog('#hospitality').items.map(item => item.id));

@@ -134,6 +134,25 @@
         "DoormanCap"
       ]
     },
+    "hospitality-person@default": {
+      "template": "hospitality-person",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Natural-faced hotel receptionist with tailored clothing, a movable pocket clip and removable name pin. Change the outfit, complexion and hairstyle.",
+      "recipeHash": "sha256:45a7bfa5804a1ef121112b8d866e01dcb3f34b3b9eba8d0547c0aa14ff4be93a",
+      "standardHash": "sha256:c6fe14d581f77fef892dfc3c39157d36f3eeac337c4ce4718cf123ff04d10092",
+      "hdHash": "sha256:cb5da6321fbfb886b00177f988adbe58926d5d5245473760ef45c91240a6d3ad",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "PocketClip"
+      ],
+      "detachableParts": [
+        "ChestPin"
+      ]
+    },
     "hotel-bellhop-porter@default": {
       "template": "hotel-bellhop-porter",
       "variation": "default",

@@ -56,7 +56,7 @@ function triangles(root: T.Object3D): number {
 }
 
 describe('hotel-people pack metadata, taxonomy, and file budgets', () => {
-  it('declares 15 unique hospitality staff and guest characters with zero Three.js imports in meta', () => {
+  it('declares 16 unique hospitality staff and guest characters with zero Three.js imports in meta', () => {
     expect(packTaxonomy).toEqual({
       themeId: 'hotel',
       themeLabel: 'Hotel & Hospitality',
@@ -64,12 +64,12 @@ describe('hotel-people pack metadata, taxonomy, and file budgets', () => {
       collectionLabel: 'Hospitality Staff & Guests',
       tags: ['hotel', 'hospitality', 'character'],
     });
-    expect(hotelPeopleMeta).toHaveLength(15);
-    expect(hotelPeoplePack).toHaveLength(15);
+    expect(hotelPeopleMeta).toHaveLength(16);
+    expect(hotelPeoplePack).toHaveLength(16);
     expect(hotelPeoplePack.map(d => d.id)).toEqual(hotelPeopleMeta.map(m => m.id));
-    expect(new Set(hotelPeopleMeta.map(m => m.id)).size).toBe(15);
-    expect(new Set(hotelPeopleMeta.map(m => m.code)).size).toBe(15);
-    expect(new Set(hotelPeopleMeta.map(m => m.name)).size).toBe(15);
+    expect(new Set(hotelPeopleMeta.map(m => m.id)).size).toBe(16);
+    expect(new Set(hotelPeopleMeta.map(m => m.code)).size).toBe(16);
+    expect(new Set(hotelPeopleMeta.map(m => m.name)).size).toBe(16);
 
     for (const [idx, item] of hotelPeopleMeta.entries()) {
       expect(item.category).toBe('Character');
@@ -167,7 +167,7 @@ describe.each(hotelPeopleMeta)('$code $name ($id)', item => {
       const size = new T.Box3().setFromObject(model).getSize(new T.Vector3());
       for (const dim of [size.x, size.y, size.z]) {
         expect(Number.isFinite(dim)).toBe(true);
-        expect(dim).toBeGreaterThan(0.5);
+        expect(dim).toBeGreaterThan(item.scaleClass === 'real-prop' ? 0.16 : 0.5);
         expect(dim).toBeLessThan(5.0);
       }
     }

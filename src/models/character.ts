@@ -14,12 +14,13 @@ function joint(parent: T.Object3D, name: string, position: Point) {
 
 // The part positions are authored in joint-local coordinates. Bake them into one
 // skinned mesh in bind pose; every rigid panel follows its actual skeleton joint.
-function bindSuit(root: T.Group, frame: T.Group, hips: T.Bone) {
+export interface ClothBend { joint: T.Bone; low: number; high: number }
+export function bindCharacterParts(root: T.Group, frame: T.Group, hips: T.Bone, bends?: ReadonlyMap<T.Object3D, ClothBend>) {
   frame.updateMatrixWorld(true)
   const bones: T.Bone[] = []
   const parts = new Map<T.Material, T.BufferGeometry[]>()
+  hips.traverse(object => { if (object instanceof T.Bone) bones.push(object as T.Bone) })
   hips.traverse(object => {
-    if (object instanceof T.Bone) bones.push(object as T.Bone)
     if (!(object instanceof T.Mesh)) return
     let bone = object.parent
     while (bone && !(bone instanceof T.Bone)) bone = bone.parent
@@ -32,9 +33,16 @@ function bindSuit(root: T.Group, frame: T.Group, hips: T.Bone) {
     const count = geometry.getAttribute('position').count
     const indices = new Uint16Array(count * 4)
     const weights = new Float32Array(count * 4)
+    const bend = bends?.get(object)
+    const second = bend ? bones.indexOf(bend.joint) : 0
     for (let i = 0; i < count; i++) {
-      indices[i * 4] = index
-      weights[i * 4] = 1
+      const mix = bend ? 1 - T.MathUtils.smoothstep(geometry.getAttribute('position').getY(i), bend.low, bend.high) : 0
+      indices[i * 4] = mix > 0.5 ? second : index
+      weights[i * 4] = Math.max(mix, 1 - mix)
+      if (mix > 0 && mix < 1) {
+        indices[i * 4 + 1] = mix > 0.5 ? index : second
+        weights[i * 4 + 1] = Math.min(mix, 1 - mix)
+      }
     }
     geometry.deleteAttribute('uv')
     geometry.setAttribute('skinIndex', new T.Uint16BufferAttribute(indices, 4))
@@ -165,7 +173,11 @@ export function character(root: T.Group, p: Finish, pilot: boolean, detail: bool
     else botGear(head, chest, p)
   }
   for (const side of [-1, 1]) limbs(hips, chest, side, p, pilot, detail)
-  bindSuit(root, frame, hips)
+  bindCharacterParts(root, frame, hips)
+  addCharacterMotions(root)
+}
+
+export function addCharacterMotions(root: T.Group) {
   root.userData.studioRig = true
   const walk: T.KeyframeTrack[] = []
   const beats = [0, 0.32, 0.64, 0.96, 1.28]

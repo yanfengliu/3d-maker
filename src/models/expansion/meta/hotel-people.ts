@@ -1,3 +1,4 @@
+import { hospitalityParams } from '../../kits/hospitality-params.ts';
 import { makeHotelMeta, type CompactHotelRow } from '../hotel-meta-helpers.ts';
 import type { ExpansionMetaItem, PackTaxonomyHint } from '../types.ts';
 
@@ -27,4 +28,9 @@ const rows: readonly CompactHotelRow[] = [
   ['formal-evening-gala-guest', 'Formal Evening Gala Guest', '#1b473e', '#d6ae52', 'human guest formal restaurant gala', 'Ballroom evening gala guest in emerald attire with gold clutch, champagne flute, and shawl.'],
 ];
 
-export const hotelPeopleMeta: readonly ExpansionMetaItem[] = makeHotelMeta('hotel-people', 'HP', ['character', 'humanoid'], rows, 'Character', 'character');
+export const hotelPeopleMeta: readonly ExpansionMetaItem[] = [...makeHotelMeta('hotel-people', 'HP', ['character', 'humanoid'], rows, 'Character', 'character'), {
+  id: 'hospitality-person', code: 'HP-16', category: 'Character', browseCategory: 'character', name: 'Hospitality Professional',
+  primary: '#263e50', accent: '#bda274', description: 'Natural-faced hotel receptionist with tailored clothing, a movable pocket clip and removable name pin. Change the outfit, complexion and hairstyle.',
+  pack: 'hotel-people', theme: 'hotel', collection: 'hotel-people', scaleClass: 'real-prop',
+  tags: ['hotel', 'hospitality', 'character', 'humanoid', 'human', 'staff', 'service', 'uniform'], params: hospitalityParams,
+}];
