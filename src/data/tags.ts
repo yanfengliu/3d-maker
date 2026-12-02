@@ -151,8 +151,9 @@ export function deriveCatalogTags(input: TagDerivationInput): readonly string[] 
   add(input.theme);
   if (input.collection && input.collection !== input.pack) add(input.collection);
 
-  // Animal-shaped mechanisms retain their browse grouping; their subject tags describe machinery.
-  if (!(input.browseCategory === 'animal' && seen.has('robot'))) {
+  // The legacy animal shelf also contains mechanical and mythical constructs.
+  const constructedAnimal = input.browseCategory === 'animal' && (seen.has('robot') || seen.has('construct'));
+  if (!constructedAnimal) {
     for (const alias of CATEGORY_ALIASES[input.browseCategory] ?? [input.browseCategory]) add(alias);
   }
   if (input.pack) {

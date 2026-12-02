@@ -90,7 +90,7 @@ export const airportJanitorOpsMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-janitor-ops',
     theme: 'airport',
     collection: 'airport-janitor',
-    tags: ['airport', 'janitor', 'custodial', 'vacuum', 'backpack-vac', 'charging-dock', 'cleaning'],
+    tags: ['airport', 'janitor', 'custodial', 'vacuum', 'backpack-vac', 'charging-dock', 'cleaning', 'commercial'],
   },
   {
     id: 'terminal-trash-recycling-bin',

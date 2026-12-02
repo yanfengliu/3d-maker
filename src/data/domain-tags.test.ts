@@ -21,6 +21,22 @@ describe('subject and setting tags in mixed-use original model packs', () => {
     expect(models).not.toContain(unrelated);
   });
 
+  it.each([
+    ['room-service-trolley', 'room-service'],
+    ['retro-roadside-motel', 'motel'],
+    ['overwater-resort-bungalow', 'bungalow'],
+    ['executive-shuttle-minibus', 'minibus'],
+    ['teak-towel-valet-cabinet', 'cabinet'],
+    ['demi-lune-console-table', 'table'],
+    ['vintage-luggage-scale', 'luggage'],
+    ['compact-minibar-fridge', 'fridge'],
+    ['boucle-chair-and-ottoman', 'upholstered'],
+    ['rattan-bistro-table-set', 'rattan'],
+    ['garden-tool-rack-stand', 'stand'],
+  ])('preserves the authored facet on %s when its display name omits #%s', (id, tag) => {
+    expect(searchCatalog({ tags: [tag] }).items.map(item => item.id)).toContain(id);
+  });
+
   it('distinguishes passenger shuttles from hand-pushed service carts', () => {
     const models = searchCatalog({ theme: 'airport', category: 'vehicle' }).items.map(model => model.id);
     expect(models).toContain('airport-courtesy-cart');

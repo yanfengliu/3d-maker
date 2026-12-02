@@ -11,6 +11,8 @@ const phrases: ReadonlyArray<readonly [string, RegExp]> = [
   ['elevator', /\b(?:elevator|lift) (?:cab|car|door|lobby|pod|portal|shaft|surround)\b|\b(?:freight|passenger|service) (?:elevator|lift)\b/],
   ['stove', /\b(?:burner|cooking|electric|gas|kitchen|wok) range\b(?! hood)|\brange (?:stove|burner)\b/],
   ['plant', /\b(?:coconut|date|entry|kentia|potted|tropical) palms?\b|\bpalm (?:fronds?|grove|leaves|planter|trees?)\b/],
+  ['tree', /(?<!\bcoat )\btrees?\b/],
+  ['hat', /\bhats?\b(?! (?:roof|shaped|steeple)\b)/],
   ['hat', /\b(?:aviator|baseball|captain|flat|gnome|mortarboard|officer|peaked|pillbox|pointed|press|service|visor|work) cap\b/],
   ['helmet', /\b(?:crown|great|knight|plumed|winged) helm\b/],
   ['counter', /\b(?:bakery|bar|buffet|chafing|check in|checkout|conveyor|fountain|kiosk|kitchen|reception|retail|security|serving|shop|sushi|work) counter\b|\bcounter (?:bar stool|glass|shutter|stool|vitrine)\b/],
@@ -32,6 +34,7 @@ export function addContextualTags(name: string, description: string, category: B
   }
   if (['bed', 'bar', 'bell', 'counter', 'elevator'].includes(title)) add(title);
 
+  if (['character', 'attachment'].includes(category) && /\baprons?\b/.test(text)) add('apron');
   if (category === 'character') {
     if (/\b(?:staff member|(?:airport|hotel|kitchen|medical|service|support) staff)\b/.test(text)) add('staff');
     if (/\b(?:wearing|wears|and) (?:a )?(?:\w+ )?cap\b/.test(text)) add('hat');

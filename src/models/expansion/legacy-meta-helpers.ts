@@ -2,6 +2,7 @@ import type { ExpansionMetaItem } from './types.ts';
 
 type ObjectRow = readonly [
   id: string,
+  number: number,
   primary: string,
   accent: string,
   tags: string,
@@ -15,10 +16,9 @@ export function makeObjectPackMeta(
   browseCategory: ExpansionMetaItem['browseCategory'],
   rows: readonly ObjectRow[],
 ): readonly ExpansionMetaItem[] {
-  // Row order defines the published numeric codes, as in the hotel and garden packs. Append new rows.
-  return rows.map(([id, primary, accent, tags, description, displayName], index) => ({
+  return rows.map(([id, number, primary, accent, tags, description, displayName]) => ({
     id,
-    code: `${prefix}-${String(index + 1).padStart(2, '0')}`,
+    code: `${prefix}-${String(number).padStart(2, '0')}`,
     category: 'Object',
     browseCategory,
     name: displayName ?? id.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),

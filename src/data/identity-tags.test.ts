@@ -40,6 +40,14 @@ describe('original model identity and role tags', () => {
     expect(ids('#creature').has('clockwork-crab')).toBe(false);
   });
 
+  it('preserves the stone golem as a humanoid fantasy construct in the creature browse group', () => {
+    const id = 'mossy-stone-golem';
+    expect(ids('cat:animal #humanoid #construct #creature #mythical').has(id)).toBe(true);
+    for (const query of ['#animal', '#human', '#robot', '#wildlife']) {
+      expect(ids(query).has(id), query).toBe(false);
+    }
+  });
+
   it('distinguishes staff from guests throughout the hotel people pack', () => {
     const staff = ids('pack:hotel-people #staff');
     const guests = ids('pack:hotel-people #guest');

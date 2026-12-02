@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inspectAsset } from '../../capabilities/runtime';
+import { loadNodeCatalog } from '../../data/publish';
 import { catalog, resolveVariationRecipe, type Recipe } from '../../data/recipe';
 import type { ProceduralAssetDef } from '../collection-types';
 import { extraAssets } from '../collections';
@@ -75,7 +76,12 @@ describe('expansion types, metadata, and registry plumbing', () => {
       expect(expansionPackOf(item.id)).toBe(item.pack);
     }
     expect(expansionPackOf('relay-drone')).toBeUndefined();
-    expect(extraAssetsMeta).toEqual(
+    const builderFields = extraAssetsMeta.map(item => {
+      const fields = { ...item };
+      delete fields.tags;
+      return fields;
+    });
+    expect(builderFields).toEqual(
       extraAssets.map(a => ({
         id: a.id,
         code: a.code,
@@ -88,6 +94,14 @@ describe('expansion types, metadata, and registry plumbing', () => {
         pack: COLLECTIONS_PACK_ID,
       })),
     );
+  });
+
+  it('publishes the authored tags for every base collection and expansion model', async () => {
+    const published = await loadNodeCatalog();
+    const tagsById = new Map(published.map(entry => [entry.id, entry.tags]));
+    for (const item of [...extraAssetsMeta, ...expansionMeta]) {
+      expect(tagsById.get(item.id), item.id).toEqual(expect.arrayContaining(item.tags ?? []));
+    }
   });
 
   it('registers, queries, and unregisters expansion packs cleanly', () => {

@@ -58,7 +58,7 @@ export const animalsOceanMythMeta: readonly ExpansionMetaItem[] = [
   item('winged-pegasus', 'AO-18', 'Winged Pegasus', '#e6ecf2', '#d9a441',
     'Noble winged stallion standing on a sculpted cloud-stone plinth with sweeping articulated feathered wings.', mythical),
   item('mossy-stone-golem', 'AO-19', 'Mossy Stone Golem', '#6b7068', '#52a357',
-    'Hulking boulder-hewn guardian with glowing rune core, moss-draped shoulders, and heavy swinging stone fists.', mythical),
+    'Hulking boulder-hewn guardian with glowing rune core, moss-draped shoulders, and heavy swinging stone fists.', [...mythical, 'construct', 'humanoid', 'creature']),
   item('nine-tailed-kitsune', 'AO-20', 'Nine-Tailed Kitsune', '#f2ece1', '#d9483b',
     'Mythical folklore fox spirit with tall alert ears, shrine collar orb, turning head, and a fanning nine-tail crown.', mythical),
 ];

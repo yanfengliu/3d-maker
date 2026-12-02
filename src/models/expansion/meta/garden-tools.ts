@@ -34,7 +34,7 @@ const rows: readonly CompactGardenRow[] = [
     'compost soil organic yard bin drum', 'A-frame stand cradling an octagonal rotating compost drum and tray.',
     [['ventCaps', 'Aeration vent caps']]],
   ['garden-tool-rack-stand', 'Timber Garden Tool Organizer', 'prop', '#7e5638', '#4e595e', EC,
-    'shed workshop storage rack spade rake wood tool', 'Slotted cedar caddy holding spade, fork, bow rake, hoe, and pad.',
+    'shed workshop storage rack spade rake wood tool stand', 'Slotted cedar caddy holding spade, fork, bow rake, hoe, and pad.',
     [['lowerTray', 'Bottom boot tray']]],
   ['garden-hand-trowel-set', 'Forged Garden Hand Tool Caddy', 'ultra', '#865b3a', '#9c7d48', EC,
     'potting handheld trowel cultivator caddy wood tool', 'Divided wood caddy with trowel, cultivator, dibber, and twine.',

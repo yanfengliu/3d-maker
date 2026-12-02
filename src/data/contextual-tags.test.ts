@@ -40,6 +40,10 @@ it('distinguishes a staff member from a character carrying a staff', () => {
 });
 
 it.each([
+  ['apron', 'housekeeping-attendant', 'cantilevered-arrival-canopy'],
+  ['tree', 'sakura-blossom-tree', 'turned-coat-tree'],
+  ['hat', 'pointed-wizard-hat', 'crooked-witch-cottage'],
+  ['guest', 'luxury-first-class-guest', 'folding-rollaway-bed'],
   ['bed', 'adjustable-hospital-bed', 'cedar-raised-garden-bed'],
   ['elevator', 'art-deco-elevator-portal', 'twin-pontoon-seaplane'],
   ['hotel', 'commercial-ice-dispenser', 'garden-insect-bee-hotel'],

@@ -10,7 +10,7 @@ export const packTaxonomy: PackTaxonomyHint = {
 };
 
 const rows: readonly CompactHotelRow[] = [
-  ['room-service-trolley', 'Drop-Leaf Service Trolley', '', '', 'catering banquet dining restaurant', 'Rolling brass-and-walnut dining trolley with pleated linen cloth, silver cloche, and carafe.', GH, [['pleatedCloth', 'Pleated linen cloth']]],
+  ['room-service-trolley', 'Drop-Leaf Service Trolley', '', '', 'catering banquet dining restaurant room-service', 'Rolling brass-and-walnut dining trolley with pleated linen cloth, silver cloche, and carafe.', GH, [['pleatedCloth', 'Pleated linen cloth']]],
   ['chafing-buffet-counter', 'Marble Buffet & Chafing Counter', '', '', 'banquet catering dining restaurant event', 'Fluted walnut and travertine buffet credenza on brass plinth with chafing dishes and glass guard.', GH, [['sneezeGuard', 'Glass sneeze guard']]],
   ['brass-carving-gueridon', 'Brass Carving & Flambé Cart', '', '', 'catering fine-dining dining restaurant', 'Rolling mahogany-and-brass dining cart on casters with rails, hinged leaf, and carving dome.', GH, [['galleryRails', 'Brass gallery rails']]],
   ['fluted-cocktail-bar-counter', 'Fluted Cocktail Bar Counter', '', '', 'lounge dining restaurant', 'Curved walnut and travertine cocktail bar with brass footrail, ice well, and backlit riser.', GH, [['bottleRiser', 'Backlit bottle riser']]],
