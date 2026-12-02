@@ -3,7 +3,6 @@ import '../ui/style.css';
 import '../ui/workspace.css';
 import type * as T from 'three';
 import type { ExportOptions } from './export';
-import { downloadStudioGlb, exportStudioGlb } from './export-flow';
 import { attachCharacterAnimations } from '../animation/lazy';
 import { createAssetController, type AssetController } from '../capabilities/runtime';
 import { readCapabilities } from '../capabilities/schema';
@@ -292,11 +291,15 @@ function remix(newName?: string) {
   toolbar();
   shelf.markSelection();
 }
-
 const exportTarget = () => ({ stage, recipe, imported, originalController });
-const exportGLB = (options?: ExportOptions) => exportStudioGlb(exportTarget(), options);
-const downloadGlb = (options?: ExportOptions) => downloadStudioGlb(name(), exportTarget(), options);
-
+function exportGLB(options?: ExportOptions) {
+  const target = exportTarget();
+  return import('./export-flow').then(flow => flow.exportStudioGlb(target, options));
+}
+function downloadGlb(options?: ExportOptions) {
+  const filename = name(), target = exportTarget();
+  return import('./export-flow').then(flow => flow.downloadStudioGlb(filename, target, options));
+}
 const shelf = setupShelf({
   activeKey: () => {
     if (selection.id) return 'saved:' + selection.id;

@@ -5,7 +5,7 @@ type ObjectRow = readonly [
   number: number,
   primary: string,
   accent: string,
-  tags: string,
+  tags: string | null,
   description: string,
   displayName?: string,
 ];
@@ -26,6 +26,6 @@ export function makeObjectPackMeta(
     accent,
     description,
     pack,
-    tags: tags.split(' '),
+    ...(tags === null ? {} : { tags: tags.split(' ') }),
   }));
 }
