@@ -60,7 +60,7 @@ describe('hotel-lobby metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Hotel & Hospitality',
       collectionId: 'hotel-lobby',
       collectionLabel: 'Lobby, Entry & Reception',
-      tags: ['hotel', 'hospitality', 'lobby', 'interior'],
+      tags: ['hotel', 'hospitality'],
     });
     expect(hotelLobbyMeta).toHaveLength(18);
     expect(hotelLobbyPack).toHaveLength(18);

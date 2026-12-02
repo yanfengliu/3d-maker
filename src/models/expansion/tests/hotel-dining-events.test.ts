@@ -60,7 +60,7 @@ describe('hotel-dining-events metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Hotel & Hospitality',
       collectionId: 'hotel-dining-events',
       collectionLabel: 'Dining, Bar & Events',
-      tags: ['hotel', 'hospitality', 'dining', 'restaurant', 'bar', 'event', 'conference'],
+      tags: ['hotel', 'hospitality'],
     });
     expect(hotelDiningEventsMeta).toHaveLength(16);
     expect(hotelDiningEventsPack).toHaveLength(16);

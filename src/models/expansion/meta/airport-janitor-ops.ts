@@ -264,7 +264,7 @@ export const airportJanitorOpsMeta: readonly ExpansionMetaItem[] = [
     id: 'airport-courtesy-cart',
     code: 'AJ-19',
     category: 'Object',
-    browseCategory: 'prop',
+    browseCategory: 'vehicle',
     name: 'Airport Courtesy Cart',
     primary: '#d8e0e6',
     accent: '#276599',

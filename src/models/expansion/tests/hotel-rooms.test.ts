@@ -60,7 +60,7 @@ describe('hotel-rooms metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Hotel & Hospitality',
       collectionId: 'hotel-rooms',
       collectionLabel: 'Guest Rooms & Suites',
-      tags: ['hotel', 'hospitality', 'bedroom', 'suite', 'residential', 'interior'],
+      tags: ['hotel', 'hospitality', 'suite', 'residential'],
     });
     expect(hotelRoomsMeta).toHaveLength(20);
     expect(hotelRoomsPack).toHaveLength(20);

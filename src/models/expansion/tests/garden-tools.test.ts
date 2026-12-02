@@ -60,7 +60,7 @@ describe('garden-tools metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Garden & Botanical',
       collectionId: 'garden-tools',
       collectionLabel: 'Gardening Tools, Potting & Care',
-      tags: ['garden', 'tool', 'equipment', 'exterior'],
+      tags: ['garden', 'equipment', 'exterior'],
     });
     expect(gardenToolsMeta).toHaveLength(20);
     expect(gardenToolsPack).toHaveLength(20);
@@ -77,7 +77,7 @@ describe('garden-tools metadata, taxonomy, and file conventions', () => {
       expect(item.theme).toBe('garden');
       expect(item.collection).toBe('garden-tools');
       expect(item.tags).toContain('garden');
-      expect(item.tags).toContain('tool');
+      expect(item.tags).toContain('equipment');
       expect(item.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       expect(item.params?.length ?? 0).toBeGreaterThanOrEqual(2);
       expect(item.params?.length ?? 0).toBeLessThanOrEqual(4);

@@ -38,6 +38,7 @@ describe('versatile catalog tagging and tag search', () => {
       description: 'Cellar timber tasting rack cradling oak casks.',
       browseCategory: 'prop',
       pack: 'culinary-market',
+      explicitTags: ['culinary', 'dining'],
     });
     expect(barrelTags).toEqual(expect.arrayContaining(['wood', 'wine', 'rack', 'culinary', 'dining']));
     expect(barrelTags).not.toContain('bar');
@@ -46,6 +47,23 @@ describe('versatile catalog tagging and tag search', () => {
     const cradle = catalog.find(entry => entry.id === 'rocking-cradle');
     expect(hatbox?.tags).not.toContain('bed');
     expect(cradle?.tags).toContain('bed');
+  });
+
+  it('indexes narrow materials and objects without expanding exact queries to every broader match', () => {
+    for (const [query, expected, unrelated] of [
+      ['#walnut', 'upholstered-king-bed', 'cedar-raised-garden-bed'],
+      ['#bronze', 'bronze-war-chariot', 'brass-spyglass'],
+      ['#brass', 'brass-spyglass', 'bronze-war-chariot'],
+      ['#gold', 'royal-guard', 'brass-spyglass'],
+      ['#helicopter', 'rescue-helicopter', 'vintage-biplane'],
+      ['#interior', 'retro-refrigerator', 'offset-barrel-smoker'],
+      ['#exterior', 'charcoal-kettle-grill', 'retro-refrigerator'],
+    ] as const) {
+      const hits = searchCatalog(query).items.map(entry => entry.id);
+      expect(hits, query).toContain(expected);
+      expect(hits, query).not.toContain(unrelated);
+    }
+    expect(searchCatalog('#wood #walnut').items.some(row => row.id === 'upholstered-king-bed')).toBe(true);
   });
 
   it('tags every single entry in the catalog and returns sorted tag facets', () => {

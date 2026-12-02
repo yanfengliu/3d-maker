@@ -1,5 +1,9 @@
 # Studio defect register
 
+## 2026-12-01 — Original catalog tags confused human characters with robots
+
+The character category applied the person tag to both people and machines. Mixed packs also promoted roles, settings and genres to every member, while broad synonym lookup classified an elephant’s trunk as luggage and bronze as brass. Original model metadata now declares subject identity and mixed-pack attributes. The catalog tests cover exact search, aliases, exclusions, role separation and ambiguous words. The studio browser gate searches for human and robot characters through the inventory controls.
+
 ## 2026-11-28 — Distant SFO traveller surfaces tore during animation
 
 Triangles in the first reduced Family Traveller connected vertices assigned to different rigid joints, and some garment edges had only one incident face. V2 closes and overlaps each rigid body section. `src/data/sfo-site-glbs.test.ts` imports the shipped GLB, requires two oppositely wound faces per welded edge, checks the one-joint assignment of every triangle and regenerates the portable mesh for comparison in every sampled pose.

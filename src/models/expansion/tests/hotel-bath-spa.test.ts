@@ -60,7 +60,7 @@ describe('hotel-bath-spa metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Hotel & Hospitality',
       collectionId: 'hotel-bath-spa',
       collectionLabel: 'Bath, Spa & Poolside',
-      tags: ['hotel', 'hospitality', 'bathroom', 'spa', 'pool', 'wellness', 'resort'],
+      tags: ['hotel', 'hospitality'],
     });
     expect(hotelBathSpaMeta).toHaveLength(16);
     expect(hotelBathSpaPack).toHaveLength(16);

@@ -1,16 +1,5 @@
-import type { BrowseCategory } from '../../../data/browse';
-
-export interface ExpansionMetaItem {
-  readonly id: string;
-  readonly code: string;
-  readonly category: 'Object' | 'Character';
-  readonly browseCategory: BrowseCategory;
-  readonly name: string;
-  readonly primary: string;
-  readonly accent: string;
-  readonly description: string;
-  readonly pack: string;
-}
+import type { ExpansionMetaItem } from '../types.ts';
+export type { ExpansionMetaItem } from '../types.ts';
 
 const PACK = 'scifi-stations';
 
@@ -21,6 +10,7 @@ const item = (
   primary: string,
   accent: string,
   description: string,
+  ...tags: string[]
 ): ExpansionMetaItem => ({
   id,
   code,
@@ -30,6 +20,7 @@ const item = (
   primary,
   accent,
   description,
+  tags,
   pack: PACK,
 });
 
@@ -153,6 +144,7 @@ export const scifiStationsMeta: readonly ExpansionMetaItem[] = [
     '#d99b26',
     '#3b4b59',
     'Tracked industrial base rail with swiveling turret column and articulated dual-segment robotic crane arm ending in a cargo grapple claw.',
+    'robot',
   ),
   item(
     'SS-16',

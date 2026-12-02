@@ -1,22 +1,11 @@
-import type { BrowseCategory } from '../../../data/browse';
-
-export interface ExpansionMetaItem {
-  readonly id: string;
-  readonly code: string;
-  readonly category: 'Object' | 'Character';
-  readonly browseCategory: BrowseCategory;
-  readonly name: string;
-  readonly primary: string;
-  readonly accent: string;
-  readonly description: string;
-  readonly pack: string;
-}
+import type { ExpansionMetaItem } from '../types.ts';
+export type { ExpansionMetaItem } from '../types.ts';
 
 const PACK = 'kitchen-appliances';
 const item = (
-  id: string, code: string, name: string, primary: string, accent: string, description: string,
+  id: string, code: string, name: string, primary: string, accent: string, description: string, setting = 'interior',
 ): ExpansionMetaItem => ({
-  id, code, category: 'Object', browseCategory: 'prop', name, primary, accent, description, pack: PACK,
+  id, code, category: 'Object', browseCategory: 'prop', name, primary, accent, description, pack: PACK, tags: [setting],
 });
 
 export const kitchenAppliancesMeta: readonly ExpansionMetaItem[] = [
@@ -31,8 +20,8 @@ export const kitchenAppliancesMeta: readonly ExpansionMetaItem[] = [
   item('convection-toaster-oven', 'KA-09', 'Convection Toaster Oven', '#546874', '#d99848', 'Artisan convection toaster oven on a baking stand with rotating temperature dial and drop-down glass door.'),
   item('commercial-ice-dispenser', 'KA-10', 'Commercial Ice Dispenser', '#6a7c88', '#4298a8', 'Tall stainless hotel ice dispenser with louvered condenser head, push-paddle chute lever, and service bin hatch.'),
   item('dual-zone-wine-cooler', 'KA-11', 'Dual-Zone Wine Cooler', '#3e444b', '#b8683a', 'Tall dual-zone wine cellar cabinet with framed tinted glass door and pull-out slatted oak bottle shelf.'),
-  item('charcoal-kettle-grill', 'KA-12', 'Charcoal Kettle Grill', '#2d373d', '#d95432', 'Classic enameled spherical charcoal kettle grill on rolling tripod wheels with hinged domed vent lid.'),
-  item('offset-barrel-smoker', 'KA-13', 'Offset Barrel Smoker', '#393e42', '#d9692b', 'Heavy horizontal steel-drum offset barbecue smoker with counterweighted barrel lid and opening side firebox door.'),
+  item('charcoal-kettle-grill', 'KA-12', 'Charcoal Kettle Grill', '#2d373d', '#d95432', 'Classic enameled spherical charcoal kettle grill on rolling tripod wheels with hinged domed vent lid.', 'exterior'),
+  item('offset-barrel-smoker', 'KA-13', 'Offset Barrel Smoker', '#393e42', '#d9692b', 'Heavy horizontal steel-drum offset barbecue smoker with counterweighted barrel lid and opening side firebox door.', 'exterior'),
   item('commercial-wok-station', 'KA-14', 'Commercial Wok Station', '#78848c', '#d86634', 'Stainless restaurant wok range with seasoned wok pan, swiveling overhead water faucet arm, and rotating flame valve.'),
   item('induction-chef-island', 'KA-15', 'Induction Chef Island', '#4b5a63', '#cf8d48', 'Modern monolithic induction island with overhead pot arch, sliding utensil drawer, and swinging copper pot hook.'),
   item('canopy-range-hood', 'KA-16', 'Canopy Range Hood Station', '#7d8a91', '#d68a3c', 'Freestanding island pyramid canopy range hood over a cook frame with tilting baffle filter and spinning exhaust fan.'),

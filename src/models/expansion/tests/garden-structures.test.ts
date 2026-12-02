@@ -61,7 +61,7 @@ describe('garden-structures metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Garden & Botanical',
       collectionId: 'garden-structures',
       collectionLabel: 'Garden Architecture & Structures',
-      tags: ['garden', 'architecture', 'exterior', 'structure'],
+      tags: ['garden', 'exterior'],
     });
     expect(gardenStructuresMeta).toHaveLength(20);
     expect(gardenStructuresPack).toHaveLength(20);
@@ -78,7 +78,7 @@ describe('garden-structures metadata, taxonomy, and file conventions', () => {
       expect(item.theme).toBe('garden');
       expect(item.collection).toBe('garden-structures');
       expect(item.tags).toContain('garden');
-      expect(item.tags).toContain('structure');
+      expect(item.tags?.includes('structure')).toBe(item.id !== 'glass-cloche-bell-jar');
       expect(item.params?.length ?? 0).toBeGreaterThanOrEqual(2);
       expect(item.params?.length ?? 0).toBeLessThanOrEqual(4);
       expect(item.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);

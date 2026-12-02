@@ -113,12 +113,12 @@ function starter(
 }
 
 export const coreStarterCatalog: readonly CatalogEntry[] = [
-  starter('relay-drone', 'RD-01', 'Object', 'Relay Drone', '#efb634', '#e8e4cf', 'A field quadcopter built around a compact sensor pod.', { browseCategory: 'vehicle', pack: 'core' }),
-  starter('field-rover', 'FR-02', 'Object', 'Field Rover', '#d67c43', '#e9ddc6', 'An all-terrain rover for ground surveys.', { browseCategory: 'vehicle', pack: 'core' }),
-  starter('survey-bot', 'SB-03', 'Character', 'Survey Bot', '#a6bfc2', '#e9d58b', 'An articulated field robot built for inspection work.', { browseCategory: 'character', pack: 'core' }),
+  starter('relay-drone', 'RD-01', 'Object', 'Relay Drone', '#efb634', '#e8e4cf', 'A field quadcopter built around a compact sensor pod.', { browseCategory: 'vehicle', pack: 'core', explicitTags: ['robot'] }),
+  starter('field-rover', 'FR-02', 'Object', 'Field Rover', '#d67c43', '#e9ddc6', 'An all-terrain rover for ground surveys.', { browseCategory: 'vehicle', pack: 'core', explicitTags: ['robot'] }),
+  starter('survey-bot', 'SB-03', 'Character', 'Survey Bot', '#a6bfc2', '#e9d58b', 'An articulated field robot built for inspection work.', { browseCategory: 'character', pack: 'core', explicitTags: ['humanoid', 'robot'] }),
   starter('cargo-pod', 'CP-04', 'Object', 'Cargo Pod', '#91a68c', '#e7d9b7', 'A reinforced equipment pod for field transport.', { browseCategory: 'prop', pack: 'core' }),
   starter('signal-tower', 'ST-05', 'Object', 'Signal Tower', '#ddc5a0', '#d86b4d', 'A remote communications station with a directional antenna.', { browseCategory: 'building', pack: 'core' }),
-  starter('field-pilot', 'FP-06', 'Character', 'Field Pilot', '#cf8361', '#e7d7bb', 'A suited pilot equipped for field operations.', { browseCategory: 'character', pack: 'core' }),
+  starter('field-pilot', 'FP-06', 'Character', 'Field Pilot', '#cf8361', '#e7d7bb', 'A suited pilot equipped for field operations.', { browseCategory: 'character', pack: 'core', explicitTags: ['humanoid', 'human'] }),
 ];
 
 function entryFromMeta(

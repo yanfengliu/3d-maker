@@ -60,7 +60,7 @@ describe('garden-wildlife-water metadata, taxonomy, and file conventions', () =>
       themeLabel: 'Garden & Botanical',
       collectionId: 'garden-wildlife-water',
       collectionLabel: 'Garden Water Features, Wildlife & Ornaments',
-      tags: ['garden', 'wildlife', 'water', 'nature', 'exterior'],
+      tags: ['garden', 'exterior'],
     });
     expect(gardenWildlifeWaterMeta).toHaveLength(20);
     expect(gardenWildlifeWaterPack).toHaveLength(20);

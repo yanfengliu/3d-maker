@@ -40,7 +40,7 @@ function countTriangles(root: T.Object3D): number {
 }
 
 describe('airport-janitor-ops pack metadata, taxonomy, and file budgets', () => {
-  it('declares 20 unique studio-scale airport janitor and terminal-ops props with exact taxonomy', () => {
+  it('declares 20 unique studio-scale airport janitor and terminal-ops assets with exact taxonomy', () => {
     expect(packTaxonomy).toEqual({
       themeId: 'airport',
       themeLabel: 'Airport & Travel',
@@ -59,7 +59,7 @@ describe('airport-janitor-ops pack metadata, taxonomy, and file budgets', () => 
 
     for (const [idx, item] of airportJanitorOpsMeta.entries()) {
       expect(item.category).toBe('Object');
-      expect(item.browseCategory).toBe('prop');
+      expect(item.browseCategory).toBe(item.id === 'airport-courtesy-cart' ? 'vehicle' : 'prop');
       expect(item.pack).toBe('airport-janitor-ops');
       expect(item.theme).toBe('airport');
       expect(item.collection).toBe(idx < 10 ? 'airport-janitor' : 'airport-terminal-ops');

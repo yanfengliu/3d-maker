@@ -6,7 +6,7 @@ export const packTaxonomy: PackTaxonomyHint = {
   themeLabel: 'Garden & Botanical',
   collectionId: 'garden-patio',
   collectionLabel: 'Patio, Seating & Outdoor Living',
-  tags: ['garden', 'patio', 'furniture', 'exterior'],
+  tags: ['garden', 'patio', 'exterior'],
 };
 
 const EC = 'english-cottage', MT = 'mediterranean-terracotta', ZS = 'zen-stone', BC = 'botanical-conservatory';

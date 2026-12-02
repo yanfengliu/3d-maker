@@ -60,7 +60,7 @@ describe('garden-patio metadata, taxonomy, and file conventions', () => {
       themeLabel: 'Garden & Botanical',
       collectionId: 'garden-patio',
       collectionLabel: 'Patio, Seating & Outdoor Living',
-      tags: ['garden', 'patio', 'furniture', 'exterior'],
+      tags: ['garden', 'patio', 'exterior'],
     });
     expect(gardenPatioMeta).toHaveLength(20);
     expect(gardenPatioPack).toHaveLength(20);

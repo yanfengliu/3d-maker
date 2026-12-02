@@ -62,7 +62,7 @@ describe('hotel-people pack metadata, taxonomy, and file budgets', () => {
       themeLabel: 'Hotel & Hospitality',
       collectionId: 'hotel-people',
       collectionLabel: 'Hospitality Staff & Guests',
-      tags: ['hotel', 'hospitality', 'character', 'staff', 'guest', 'people'],
+      tags: ['hotel', 'hospitality', 'character'],
     });
     expect(hotelPeopleMeta).toHaveLength(15);
     expect(hotelPeoplePack).toHaveLength(15);

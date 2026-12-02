@@ -29,7 +29,7 @@ const item = (
   pack: PACK,
   theme: 'airport',
   collection: 'airport-store-retail',
-  tags: ['airport', 'retail', 'duty-free', ...tags],
+  tags: ['airport', 'retail', ...tags],
 });
 
 export const airportStoreRetailMeta: readonly ExpansionMetaItem[] = [
@@ -39,7 +39,7 @@ export const airportStoreRetailMeta: readonly ExpansionMetaItem[] = [
     'Duty-Free Perfume Display',
     '#2b384c',
     '#d4a957',
-    ['perfume', 'fragrance', 'display', 'turntable', 'boutique'],
+    ['duty-free', 'perfume', 'fragrance', 'display', 'turntable', 'boutique'],
     'Tiered circular duty-free fragrance island with faceted glass perfume flacons, illuminated boutique header arch, and rotating tester turntable.',
   ),
   item(
@@ -75,7 +75,7 @@ export const airportStoreRetailMeta: readonly ExpansionMetaItem[] = [
     'Duty-Free Spirits Cabinet',
     '#6b452c',
     '#cfa04a',
-    ['liquor', 'spirits', 'cabinet', 'showcase', 'vitrine'],
+    ['duty-free', 'liquor', 'spirits', 'cabinet', 'showcase', 'vitrine'],
     'Illuminated amber-walnut and brass duty-free spirits display cabinet with sculpted bottles, gold price plaques, and hinged glass showcase door.',
   ),
   item(
@@ -93,7 +93,7 @@ export const airportStoreRetailMeta: readonly ExpansionMetaItem[] = [
     'Chocolate Confection Gondola',
     '#5c3728',
     '#dfb04c',
-    ['chocolate', 'confectionery', 'sweets', 'gondola', 'island'],
+    ['duty-free', 'chocolate', 'confectionery', 'sweets', 'gondola', 'island'],
     'Tiered duty-free island gondola heaped with triangular chocolate bars and ribboned truffle gift boxes beneath an illuminated arch with sliding promo drawer.',
   ),
   item(
@@ -111,7 +111,7 @@ export const airportStoreRetailMeta: readonly ExpansionMetaItem[] = [
     'Sunglasses Display Tower',
     '#30353d',
     '#c89a56',
-    ['sunglasses', 'eyewear', 'mirror', 'tower', 'boutique'],
+    ['duty-free', 'sunglasses', 'eyewear', 'mirror', 'tower', 'boutique'],
     'Tall rotating duty-free eyewear pedestal pairing vertical vanity mirrors with stacked sunglass display rows on a weighted bronze-trimmed plinth.',
   ),
   item(

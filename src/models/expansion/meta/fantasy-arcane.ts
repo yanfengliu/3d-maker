@@ -1,16 +1,5 @@
-import type { BrowseCategory } from '../../../data/browse';
-
-export interface ExpansionMetaItem {
-  readonly id: string;
-  readonly code: string;
-  readonly category: 'Object' | 'Character';
-  readonly browseCategory: BrowseCategory;
-  readonly name: string;
-  readonly primary: string;
-  readonly accent: string;
-  readonly description: string;
-  readonly pack: string;
-}
+import type { ExpansionMetaItem } from '../types.ts';
+export type { ExpansionMetaItem } from '../types.ts';
 
 const item = (
   code: string,
@@ -19,6 +8,7 @@ const item = (
   primary: string,
   accent: string,
   description: string,
+  ...tags: string[]
 ): ExpansionMetaItem => ({
   id,
   code,
@@ -28,6 +18,7 @@ const item = (
   primary,
   accent,
   description,
+  tags,
   pack: 'fantasy-arcane',
 });
 
@@ -63,6 +54,7 @@ export const fantasyArcaneMeta: readonly ExpansionMetaItem[] = [
     '#6e3f27',
     '#c43e4b',
     'Iron-banded dungeon chest with a snapping upper jaw lined with conical fangs, curling crimson tongue, and peering monster eyes.',
+    'creature', 'mythical',
   ),
   item(
     'FA-05',

@@ -1,3 +1,5 @@
+import { addContextualTags } from './contextual-tags.ts';
+import { addWordTags, canonicalTag } from './tag-vocabulary.ts';
 import type { BrowseCategory } from './browse.ts';
 import { canonicalCollectionId, canonicalThemeId } from './taxonomy.ts';
 
@@ -88,7 +90,7 @@ const CATEGORY_SEARCH_LABELS: Readonly<Record<BrowseCategory, string>> = {
 
 const CATEGORY_ALIASES: Readonly<Record<string, readonly string[]>> = {
   prop: ['prop'],
-  character: ['character', 'person'],
+  character: ['character'],
   vehicle: ['vehicle', 'transport'],
   building: ['building', 'architecture'],
   animal: ['animal', 'creature'],
@@ -100,96 +102,31 @@ const CATEGORY_ALIASES: Readonly<Record<string, readonly string[]>> = {
 const PACK_BASE_TAGS: Readonly<Record<string, readonly string[]>> = {
   core: ['field', 'sci-fi', 'exploration'],
   'home-furniture': ['home', 'residential', 'furniture', 'interior'],
-  'kitchen-appliances': ['kitchen', 'appliance', 'culinary', 'interior'],
-  'culinary-market': ['culinary', 'food', 'market', 'dining'],
+  'kitchen-appliances': ['kitchen', 'appliance', 'culinary'],
+  'culinary-market': ['market'],
   'characters-civilian': ['civilian', 'everyday'],
-  'characters-adventure': ['adventure', 'fantasy'],
-  'buildings-civic': ['civic', 'urban'],
+  'characters-adventure': ['adventure'],
   'buildings-world': ['world', 'heritage'],
-  'buildings-fantasy-scifi': ['fantasy', 'sci-fi'],
   'street-civic': ['street', 'civic', 'urban', 'exterior'],
-  'sports-play': ['sports', 'recreation', 'fitness'],
+  'sports-play': ['recreation'],
   'music-stage': ['music', 'stage', 'entertainment'],
-  'science-medical': ['science', 'medical', 'laboratory'],
+  'science-medical': ['science'],
   'scifi-stations': ['sci-fi', 'space', 'station'],
   'fantasy-arcane': ['fantasy', 'arcane', 'medieval'],
   'workshop-machinery': ['workshop', 'industrial', 'machinery'],
-  'vehicles-road': ['road', 'urban'],
-  'vehicles-sea-air': ['maritime', 'aviation'],
-  'vehicles-scifi-fantasy': ['sci-fi', 'fantasy'],
-  'animals-wild': ['wildlife', 'nature'],
-  'animals-ocean-myth': ['ocean', 'mythical', 'nature'],
+  'animals-wild': ['nature'],
+  'animals-ocean-myth': ['nature'],
   'terrain-biomes': ['nature', 'biome'],
   'terrain-structures': ['structure', 'exterior'],
-  'handheld-tools': ['tool', 'equipment'],
-  'handheld-fantasy-scifi': ['fantasy', 'sci-fi'],
+  'handheld-tools': ['equipment'],
   'attachments-wearables': ['wearable', 'gear'],
   'airport-luggage': ['airport', 'travel', 'luggage', 'baggage'],
 };
 
-const CODE_PREFIX_TAGS: Readonly<Record<string, readonly string[]>> = {
-  BT: ['town', 'heritage'],
-  BS: ['sci-fi', 'industrial'],
-  CH: ['costumed'],
-  VH: ['transport'],
-  AN: ['wildlife'],
-  TR: ['nature'],
-  PR: ['prop'],
-  HI: ['handheld'],
-  AT: ['wearable'],
-};
-
-const SELF_KEYWORDS = (
-  'chair stool bench sofa ottoman bed table desk console cabinet wardrobe closet bookcase shelf rack stand podium '
-  + 'counter vanity dresser mirror lamp clock piano door gate window elevator fountain cart luggage suitcase baggage '
-  + 'backpack bag safe minibar fridge oven stove grill fryer mixer coffee kettle tea wine buffet bar bathtub shower '
-  + 'toilet sink towel sauna umbrella lounger cabana planter plant tree sign kiosk booth stall tv projector laundry '
-  + 'ironing hat helmet robe bell keycard key shuttle bus van truck train boat ship drone rover robot hotel motel '
-  + 'bungalow villa cabin house bakery library lighthouse windmill tower bridge canopy pavilion hospitality resort '
-  + 'lobby reception concierge bellhop doorman valet housekeeping guest staff suite bedroom bathroom kitchen dining '
-  + 'restaurant cafe banquet conference office spa pool beach patio balcony garden courtyard corridor entryway '
-  + 'airport travel commercial residential waiter bartender chef barista pilot therapist lifeguard manager engineer '
-  + 'porter receptionist attendant greeter technician executive apron tailcoat greatcoat waistcoat mansard veranda '
-  + 'rollaway evening summer brass marble stone wood bamboo rattan velvet leather linen upholstered glass ceramic '
-  + 'brick vintage retro modern victorian luxury boutique folding wheeled sliding portable'
-).split(' ');
-
-const SYNONYM_GROUPS: Readonly<Record<string, string>> = {
-  chair: 'armchair armchairing chairs', stool: 'stools barstool barstools', bench: 'benches',
-  sofa: 'sofas couch loveseat banquette', ottoman: 'footstool', bed: 'beds bunk daybed crib cot',
-  table: 'tables', desk: 'desks', cabinet: 'credenza sideboard cabinets cupboard hutch', wardrobe: 'armoire',
-  shelf: 'shelves', rack: 'racks', stand: 'stands', podium: 'lectern', counter: 'counters', mirror: 'mirrors',
-  lamp: 'lamps lantern lanterns sconce chandelier', clock: 'clocks', door: 'doors', gate: 'gates',
-  window: 'windows', elevator: 'lift', fountain: 'fountains', cart: 'carts trolley trolleys wagon',
-  suitcase: 'suitcases valise trunk', backpack: 'rucksack', bag: 'duffel bags tote briefcase', safe: 'vault',
-  fridge: 'refrigerator', stove: 'range', coffee: 'espresso', tea: 'teapot', wine: 'champagne', buffet: 'chafing',
-  bar: 'cocktail', bathtub: 'tub', toilet: 'bidet', towel: 'towels', 'hot-tub': 'jacuzzi hottub',
-  umbrella: 'umbrellas', lounger: 'chaise', planter: 'planters', plant: 'palm plants', sign: 'signs signpost',
-  tv: 'television flatscreen', laundry: 'washer hamper', fitness: 'dumbbell treadmill barbell',
-  hat: 'hats cap sun-hat', helmet: 'helm', robe: 'bathrobe', dining: 'cloche', key: 'keys', bus: 'minibus',
-  tram: 'tramcar', boat: 'sailboat tugboat ferry', aircraft: 'biplane seaplane helicopter starfighter',
-  bellhop: 'bellman', housekeeping: 'maid', guest: 'guests', restaurant: 'bistro', banquet: 'ballroom',
-  conference: 'boardroom', spa: 'wellness massage', pool: 'poolside', patio: 'terrace', corridor: 'hallway',
-  exterior: 'curbside outdoor', interior: 'indoor', bartender: 'mixologist', brass: 'bronze gold',
-  marble: 'travertine', wood: 'walnut oak teak cedar maple timber wooden mahogany', upholstered: 'boucle',
-  glass: 'glazed', metal: 'steel stainless iron chrome', wheeled: 'rolling', reception: 'front-desk',
-  entryway: 'entry', tool: 'tools', vacation: 'tourist',
-};
-
-/** Maps exact word tokens (case-insensitive) to canonical kebab-case tags. */
-const KEYWORD_TO_TAG: Readonly<Record<string, string>> = (() => {
-  const map: Record<string, string> = {};
-  for (const tag of SELF_KEYWORDS) map[tag] = tag;
-  for (const [canon, words] of Object.entries(SYNONYM_GROUPS)) {
-    for (const w of words.split(' ')) map[w] = canon;
-  }
-  return map;
-})();
+const SUBJECT_TAGS = new Set(['human', 'robot', 'humanoid']);
 
 function recordHasTag(record: TaggedCatalogRecord, tag: string): boolean {
-  if (record.tags.includes(tag)) return true;
-  const alias = KEYWORD_TO_TAG[tag];
-  return alias !== undefined && record.tags.includes(alias);
+  return record.tags.includes(tag) || record.tags.includes(canonicalTag(tag));
 }
 
 /** Normalize any user or author tag string into canonical lowercase kebab-case. */
@@ -206,22 +143,25 @@ export function deriveCatalogTags(input: TagDerivationInput): readonly string[] 
     if (clean.length >= 2) seen.add(clean);
   };
 
-  if (input.explicitTags) for (const tag of input.explicitTags) add(tag);
+  if (input.explicitTags) for (const tag of input.explicitTags) {
+    add(tag);
+    addWordTags(normalizeTag(tag), add);
+  }
   if (input.packTags) for (const tag of input.packTags) add(tag);
   add(input.theme);
   if (input.collection && input.collection !== input.pack) add(input.collection);
 
-  for (const alias of CATEGORY_ALIASES[input.browseCategory] ?? [input.browseCategory]) add(alias);
+  // Animal-shaped mechanisms retain their browse grouping; their subject tags describe machinery.
+  if (!(input.browseCategory === 'animal' && seen.has('robot'))) {
+    for (const alias of CATEGORY_ALIASES[input.browseCategory] ?? [input.browseCategory]) add(alias);
+  }
   if (input.pack) {
     for (const tag of PACK_BASE_TAGS[input.pack] ?? []) add(tag);
   }
-  const prefix = input.code.replace(/-\d+$/, '');
-  for (const tag of CODE_PREFIX_TAGS[prefix] ?? []) add(tag);
-
-  const phraseSource = `${input.id.replace(/-/g, ' ')} ${input.name} ${input.description}`.toLowerCase();
+  const phraseSource = `${input.name} ${input.description}`.toLowerCase();
   if (/\bart[\s-]deco\b/.test(phraseSource)) add('art-deco');
   if (/\broom[\s-]service\b/.test(phraseSource)) add('room-service');
-  if (/\bfront[\s-]desk\b/.test(phraseSource)) add('reception');
+  if (/\bfront[\s-]desk\b/.test(phraseSource)) { add('front-desk'); add('reception'); }
   if (/\bcheck[\s-]in\b/.test(phraseSource)) add('check-in');
   if (/\bhot[\s-]tub\b/.test(phraseSource)) add('hot-tub');
   if (/\bsci[\s-]fi\b/.test(phraseSource)) add('sci-fi');
@@ -230,9 +170,11 @@ export function deriveCatalogTags(input: TagDerivationInput): readonly string[] 
 
   const words = phraseSource.match(/[a-z0-9]+/g) ?? [];
   for (const word of words) {
-    const mapped = KEYWORD_TO_TAG[word];
-    if (mapped) add(mapped);
+    if (input.pack && SUBJECT_TAGS.has(canonicalTag(word))) continue;
+    if (canonicalTag(word) === 'guest' && input.browseCategory !== 'character') continue;
+    addWordTags(word, add);
   }
+  addContextualTags(input.name, input.description, input.browseCategory, add);
 
   return [...seen].sort();
 }
@@ -376,7 +318,14 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
   const collectionLower = `${record.collection ?? ''} ${record.collectionLabel ?? ''}`.toLowerCase();
   const categoryText = `${record.browseCategory} ${CATEGORY_SEARCH_LABELS[record.browseCategory]}`;
 
+  // In the original catalog a subject query is exact. "Human" is a prefix of "humanoid"
+  // and "bot" is a prefix of "botanical"; neither denotes the same subject.
+  const isSubjectQuery = (term: string) => record.code !== '' && SUBJECT_TAGS.has(canonicalTag(term));
   for (const bad of parsed.excludeTerms) {
+    if (isSubjectQuery(bad)) {
+      if (recordHasTag(record, bad)) return 0;
+      continue;
+    }
     const badTag = normalizeTag(bad);
     if (
       nameLower.includes(bad)
@@ -396,6 +345,7 @@ export function scoreCatalogRecord(record: TaggedCatalogRecord, parsed: ParsedCa
 
   let score = 0;
   for (const term of parsed.terms) {
+    if (isSubjectQuery(term) && !recordHasTag(record, term)) return 0;
     const normalized = normalizeTag(term);
     let termScore = 0;
     if (normalized && recordHasTag(record, normalized)) termScore = Math.max(termScore, 7);

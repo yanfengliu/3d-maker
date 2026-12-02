@@ -19,7 +19,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'janitor', 'custodian', 'cleaning', 'terminal', 'maintenance'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'janitor', 'custodian', 'cleaning', 'terminal', 'maintenance'],
     description: 'Terminal custodian in a teal work shirt, dark bib work apron, utility belt with spray pouch, detachable work cap, and sweeping custodial floor mop.',
   },
   {
@@ -33,7 +33,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'flight-attendant', 'cabin-crew', 'airline', 'steward', 'uniform'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'flight-attendant', 'cabin-crew', 'airline', 'steward', 'uniform'],
     description: 'Airline cabin crew member in a tailored navy blazer with lapel wings badge, fluttering crimson neck scarf, manifest folio, and detachable pillbox service cap.',
   },
   {
@@ -47,7 +47,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'tsa', 'security', 'checkpoint', 'officer', 'screening'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'tsa', 'security', 'checkpoint', 'officer', 'screening'],
     description: 'Checkpoint security officer in a navy uniform shirt with shoulder epaulettes, shield and sleeve badges, tactical duty belt, pivoting shoulder radio mic, and detachable hip radio.',
   },
   {
@@ -61,7 +61,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'gate-agent', 'check-in', 'boarding', 'counter', 'airline'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'gate-agent', 'check-in', 'boarding', 'counter', 'airline'],
     description: 'Boarding gate desk agent wearing a tailored airline waistcoat, swiveling single-ear headset mic boom, boarding tablet, and detachable gate ID badge lanyard.',
   },
   {
@@ -75,7 +75,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'ramp', 'baggage-handler', 'ground-crew', 'hi-vis', 'tarmac'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'ramp', 'baggage-handler', 'ground-crew', 'hi-vis', 'tarmac'],
     description: 'Ground ramp baggage handler in a hi-vis reflective vest, heavy work gloves, molded protective knee pads, tilting barcode tag scanner, and detachable aviation ear-defender muffs.',
   },
   {
@@ -89,7 +89,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'marshaller', 'tarmac', 'ground-crew', 'batons', 'hi-vis'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'marshaller', 'tarmac', 'ground-crew', 'batons', 'hi-vis'],
     description: 'Tarmac aircraft marshaller in a hi-vis striped jacket, safety belt, reflective signal baton cuffs, waving illuminated marshalling wands, and detachable protective aviation headset.',
   },
   {
@@ -103,7 +103,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'customs', 'border', 'immigration', 'inspector', 'officer'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'customs', 'border', 'immigration', 'inspector', 'officer'],
     description: 'Border and customs inspector in a dark navy belted tunic with gold shield badge, shoulder epaulettes, tilting side-holstered radio, and detachable peaked service cap.',
   },
   {
@@ -117,7 +117,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'atc', 'air-traffic-controller', 'tower', 'comms', 'radar'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'atc', 'air-traffic-controller', 'tower', 'comms', 'radar'],
     description: 'Control tower air traffic controller in a collared knit polo with spectacles, flight-strip clipboard, swiveling boom comms headset, and detachable tower badge lanyard.',
   },
   {
@@ -131,7 +131,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'paramedic', 'emt', 'medical', 'responder', 'emergency'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'paramedic', 'emt', 'medical', 'responder', 'emergency'],
     description: 'Terminal EMT paramedic in a medical response polo with red cross emblem, hi-vis shoulder stripes, swaying draped stethoscope, duty belt, and detachable trauma belt pouch.',
   },
   {
@@ -145,7 +145,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-staff',
-    tags: ['airport', 'staff', 'duty-free', 'clerk', 'retail', 'boutique', 'concourse'],
+    tags: ['airport', 'humanoid', 'human', 'staff', 'duty-free', 'clerk', 'retail', 'boutique', 'concourse'],
     description: 'Terminal duty-free boutique associate in a tailored vest with bow tie, gold nametag, swinging ribboned gift tote bag, and detachable diagonal boutique sash.',
   },
   {
@@ -159,7 +159,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'business', 'executive', 'passenger', 'suit', 'frequent-flyer'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'business', 'executive', 'passenger', 'suit', 'frequent-flyer'],
     description: 'Executive business traveler in a crisp tailored suit coat with silk tie, spectacles, metallic wristwatch, tilting leather boarding folder, and detachable conference lanyard.',
   },
   {
@@ -173,7 +173,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'backpacker', 'adventure', 'hiking', 'passenger', 'daypack'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'backpacker', 'adventure', 'hiking', 'passenger', 'daypack'],
     description: 'Adventure traveler in an olive field jacket and cuffed knit beanie carrying a tilting stainless travel canteen and a detachable chest-strapped expedition daypack.',
   },
   {
@@ -187,7 +187,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'tourist', 'vacation', 'resort', 'passenger', 'camera'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'tourist', 'vacation', 'resort', 'passenger', 'camera'],
     description: 'Resort vacation traveler in a patterned collared shirt with sunglasses, tilting chest-slung travel camera, and detachable wide-brimmed straw sun hat.',
   },
   {
@@ -201,7 +201,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'winter', 'ski', 'parka', 'passenger', 'cold-weather'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'winter', 'ski', 'parka', 'passenger', 'cold-weather'],
     description: 'Cold-weather ski traveler in a quilted alpine parka and draped winter scarf with hinged forehead ski goggles and a detachable pom knit toque.',
   },
   {
@@ -215,7 +215,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'student', 'commuter', 'hoodie', 'headphones', 'passenger'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'student', 'commuter', 'hoodie', 'headphones', 'passenger'],
     description: 'Young student flyer in a layered hooded sweatshirt and baseball cap wearing swiveling over-ear headphones and a detachable diagonal campus sling pack.',
   },
   {
@@ -229,7 +229,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'senior', 'retired', 'passenger', 'cardigan', 'comfort'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'senior', 'retired', 'passenger', 'cardigan', 'comfort'],
     description: 'Retired traveler in a cozy knit cardigan vest with round spectacles, rolled travel guide, adjustable plush neck travel pillow, and detachable tweed flat cap.',
   },
   {
@@ -243,7 +243,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'family', 'parent', 'passenger', 'sling', 'neck-pillow'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'family', 'parent', 'passenger', 'sling', 'neck-pillow'],
     description: 'Family traveler in a layered travel cardigan with a crossbody diaper organizer sling featuring a hinged top flap and a detachable cushioned neck travel pillow.',
   },
   {
@@ -257,7 +257,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'luxury', 'first-class', 'lounge', 'passenger', 'overcoat'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'luxury', 'first-class', 'lounge', 'passenger', 'overcoat'],
     description: 'First-class lounge guest in a tailored belted overcoat with designer silk scarf, gold-framed sunglasses, tilting leather travel clutch, and detachable chic fedora.',
   },
   {
@@ -271,7 +271,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'athlete', 'sports', 'team', 'tracksuit', 'passenger'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'athlete', 'sports', 'team', 'tracksuit', 'passenger'],
     description: 'Team-sport traveler in a striped warm-up tracksuit jacket with team shoulder duffel sling, tilting squeeze sports bottle, and detachable athletic visor cap.',
   },
   {
@@ -285,7 +285,7 @@ export const airportPeopleMeta: readonly ExpansionMetaItem[] = [
     pack: 'airport-people',
     theme: 'airport',
     collection: 'airport-travelers',
-    tags: ['airport', 'traveler', 'photographer', 'press', 'camera', 'dslr', 'passenger'],
+    tags: ['airport', 'humanoid', 'human', 'traveler', 'photographer', 'press', 'camera', 'dslr', 'passenger'],
     description: 'Press photographer traveler in a multi-pocket utility vest with spare lens hip pouch, tilting chest-strapped dual-lens DSLR camera, and detachable peaked press cap.',
   },
 ];

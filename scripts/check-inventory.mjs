@@ -355,6 +355,16 @@ export async function verifyBrowsing(page, fixture, out) {
   await waitGrid(page, Math.min(PAGE_SIZE, origChars));
   await open(page, 'Field Pilot').click();
 
+  // Use the visible search control while both Originals and Characters are selected.
+  await page.locator('#inventorySearch').fill('robot');
+  await open(page, 'Clockwork Automaton').waitFor();
+  await open(page, 'Survey Bot').waitFor();
+  assert.equal(await open(page, 'Field Pilot').count(), 0);
+  await page.locator('#inventorySearch').fill('human');
+  await open(page, 'Field Pilot').waitFor();
+  assert.equal(await open(page, 'Survey Bot').count(), 0);
+  await page.locator('#inventorySearch').fill('');
+
   // Verify versatile tag search AND two-level Theme + Sub-collection taxonomy across UI and window.forgeStudio API.
   const tagApiCheck = await page.evaluate(() => {
     const airportAll = window.forgeStudio.searchTemplates('#airport');

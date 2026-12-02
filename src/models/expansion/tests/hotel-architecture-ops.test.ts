@@ -60,7 +60,7 @@ describe('hotel-architecture-ops metadata, taxonomy, and file conventions', () =
       themeLabel: 'Hotel & Hospitality',
       collectionId: 'hotel-architecture-ops',
       collectionLabel: 'Architecture, Fleet & Ops',
-      tags: ['hotel', 'hospitality', 'architecture', 'operations', 'resort'],
+      tags: ['hotel', 'hospitality'],
     });
     expect(hotelArchitectureOpsMeta).toHaveLength(15);
     expect(hotelArchitectureOpsPack).toHaveLength(15);
