@@ -100,7 +100,7 @@ describe('expansion types, metadata, and registry plumbing', () => {
     const published = await loadNodeCatalog();
     const tagsById = new Map(published.map(entry => [entry.id, entry.tags]));
     for (const item of [...extraAssetsMeta, ...expansionMeta]) {
-      expect(tagsById.get(item.id), item.id).toEqual(expect.arrayContaining(item.tags ?? []));
+      expect(tagsById.get(item.id), item.id).toEqual(expect.arrayContaining([...(item.tags ?? [])]));
     }
   });
 
