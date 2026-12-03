@@ -12,7 +12,7 @@ Give new models, variations and dataset releases their own version or ID. Keep a
 
 ## Deterministic craft checks and six-angle visual inspection
 
-Before creating any model or variation, study the closest actual PolyFork model. Use the [authoring skill](../../.agents/skills/author-3d-model/SKILL.md) to inspect its rendered shape and GLB construction, and record which observations guide the original. When there is no exact counterpart, study the nearest comparable subject or construction.
+Search original models, PolyFork assets and existing variations first. Reuse a fitting asset. A new model or variation needs a specific unmet visual, spatial or behavioral requirement. Before creating it, study the closest actual PolyFork model. Use the [authoring skill](../../.agents/skills/author-3d-model/SKILL.md) to inspect its rendered shape and GLB construction, and record which observations guide the original. When there is no exact counterpart, study the nearest comparable subject or construction.
 
 Every procedural model and variation is checked first by enforceable deterministic tests (`src/models/craft-invariants.test.ts`, run inside `npm run verify`) and then visually inspected across all six cardinal directions (`Front`, `Back`, `Left`, `Right`, `Top`, `Bottom`) plus the `3/4` view before locking variations or shipping.
 

@@ -97,7 +97,7 @@ Every nondegenerate triangle in these five references has three matching vertex 
 
 ## End-to-end authoring procedure
 
-For generating new original procedural models or batch kit variations, follow the five-stage workflow packaged in `.agents/skills/author-3d-model/SKILL.md`:
+Use catalog models and their available variations when they meet the scene’s requirements. Check scale, silhouettes, materials and working contacts in the intended view. When a gap calls for a new original or variation, follow the five-stage workflow packaged in `.agents/skills/author-3d-model/SKILL.md`:
 
 1. **Kit grammar, brief, and 2D turnaround art**: Reuse shared matte palettes, frame-anchored placement (`bboxFrame`, `placeOnFrame`, `createHingeOnFrame`, `gridFrames`, `ringFrames` in `src/models/kit-frames.ts`), and joinery helpers in `src/models/kit-grammar.ts` / `src/models/kit-materials.ts`, study the closest actual PolyFork mesh, record its construction in the part brief, and render front and rear three-quarter reference views before coding geometry.
 2. **Parametric model-as-code + static mesh merge**: Declare semantic structural knobs (`ModelParamSpec[]` via `src/capabilities/param-schema.ts`), compress static sub-meshes with `mergeStaticParts()` (`src/models/merge-static.ts`) for compact draw calls, deterministic `tone` vertex-color shading, and optional procedural vertex-color shaders (`colorFn` — `upwardBlendShader`, `heightBandShader`, `grainShader`) while preserving live `primary`/`accent` tint zones and rigged/detachable pivots.

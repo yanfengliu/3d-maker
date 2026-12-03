@@ -9,7 +9,9 @@ Follow this five-stage procedure for every new original model or variation. Keep
 
 ## Stage 1: PolyFork mesh study, part brief and kit grammar
 
-Before modeling, find the closest PolyFork subject in the dataset or publisher catalog. Open the actual GLB, inspect it from several angles, and examine how its geometry, surface colors, materials and moving parts produce that silhouette. Compare character faces, clothing volumes and joint placement at the intended game-camera distance. When a direct counterpart is absent, study a related model with the same construction problem.
+First search the Form Foundry and PolyFork catalogs, including existing variations. Try the best candidate at the intended scale and, where relevant, in its working pose. Use the catalog asset when it meets the need. Change a recipe or author a variation only for a concrete unmet requirement, and record that requirement and the closest candidate in the brief. Author a new base model only when reuse and an existing base variation cannot meet it.
+
+When new geometry is justified, find the closest PolyFork subject in the dataset or publisher catalog. Open the actual GLB, inspect it from several angles, and examine how its geometry, surface colors, materials and moving parts produce that silhouette. Compare character faces, clothing volumes and joint placement at the intended game-camera distance. When a direct counterpart is absent, study a related model with the same construction problem.
 
 1. Record the PolyFork reference ID, source, useful measurements and visible construction decisions in the part brief at `output/briefs/<slug>/brief.md`. Include the target dimensions, load paths, back/side/bottom details, moving parts, structural controls and draw-call budget.
 2. Save front and rear three-quarter views from the actual reference as `output/briefs/<slug>/reference.jpg` under comparable lighting. Use additional concept art when exploring a genuinely new silhouette.
