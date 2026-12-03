@@ -2,7 +2,7 @@
 
 ## 2026-12-02 — The hotel cast lacked the facial planes and uniform silhouettes of the PolyFork references
 
-The earlier hospitality person used a smoothly shaded ring profile for faces and clothing. Its small eyes, rounded hair and similar uniforms made staff and guests look alike at game distance. The Hotel Cast variation derives its planar construction from five measured publisher GLBs. The cast tests check hard triangle normals across all roles, uniform and headwear dimensions, fastener contact and thigh weights at garment hems. The studio browser gate selects the variation and changes the visible uniform.
+The earlier hospitality person used a smoothly shaded ring profile for faces and clothing. Its small eyes, rounded hair and similar uniforms made staff and guests look alike at game distance. The Hotel Cast variation derives its planar construction from five measured publisher GLBs. The cast tests check hard triangle normals across all roles, uniform and headwear dimensions, fastener contact, thigh weights at garment hems, and clearance between fabric and trousers through opposing strides. The studio browser gate selects the variation and changes the visible uniform.
 
 ## 2026-12-01 — Original catalog tags confused human characters with robots
 

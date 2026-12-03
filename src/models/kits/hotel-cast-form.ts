@@ -48,6 +48,20 @@ export function cut(parent: T.Object3D, mat: T.Material, rows: Course[], hd = fa
   return mesh(parent,geometry,mat,[0,0,0]);
 }
 
+// Both broad faces of cloth spanning the legs need vertices inside the region
+// where the weights cross from the left thigh to the right one. Bevels alone
+// leave one large triangle spanning the entire stride.
+export function drapedShell(parent:T.Object3D, mat:T.Material, rows:Course[], hd:boolean) {
+  const cornersForCut=hd?softCorners:corners;
+  const section:Section=cornersForCut.flatMap(([x,z],i)=>{
+    const next=cornersForCut[(i+1)%cornersForCut.length];
+    if(!next || Math.abs(z)!==1 || next[1]!==z) return [[x,z]];
+    const fractions=[.18,.31,.41,.50,.59,.69,.82];
+    return [[x,z],...fractions.map(t=>[T.MathUtils.lerp(x,next[0],t),z] as [number,number])];
+  });
+  return cut(parent,mat,rows,hd,section);
+}
+
 // A closed extruded fabric patch or hair lock, with outline specified on its visible face.
 // The points run counterclockwise when viewed from the front.
 export function patch(parent:T.Object3D, mat:T.Material, points:Point[], depth=.009) {

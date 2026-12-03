@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { group } from '../parts';
 import type { ClothBend } from '../character';
-import { block, cut, patch, type Cloth, type Course } from './hotel-cast-form';
+import { block, cut, drapedShell, patch, type Cloth, type Course } from './hotel-cast-form';
 
 export const shortSleeve=(role:string)=>['dining','bar','resort','housekeeping','travel'].includes(role);
 export function sleeveCloth(m:Cloth,role:string) {
@@ -55,7 +55,7 @@ function apron(hips:T.Bone,chest:T.Bone,m:Cloth,role:string) {
   const hem=role==='dining'?-.370:role==='bar'?-.190:-.259;
   cut(hips,fabric,[[.006,.153,.115],[.047,.151,.117]],false);
   const skirt=draped(fabric);
-  cut(hips,skirt,[[hem,.148,.010,.142],[hem+.028,.160,.012,.143],[-.105,.157,.013,.139],[.042,.140,.010,.113]],false);
+  drapedShell(hips,skirt,[[hem,.148,.010,.142],[hem+.028,.160,.012,.143],[-.105,.157,.013,.139],[.042,.140,.010,.113]],false);
   for(const s of [-1,1]) {
     const tie=block(hips,fabric,[s*.037,-.040,-.116],[.030,.112,.014]);
     tie.rotation.z=s*.28;
@@ -112,7 +112,7 @@ export function dressTorso(hips:T.Bone,spine:T.Bone,chest:T.Bone,m:Cloth,role:st
   bends.set(body,{joint:spine,low:1.13,high:1.27});
   cut(hips,evening?m.primary:m.pants,[[-.110,.134,.091],[-.064,.148,.099],[.052,.146,.107]],hd);
   if(coat) {
-    cut(hips,draped(m.ivory),[[-.170,.193,.134],[-.144,.190,.130],[-.027,.170,.125],[.052,.153,.112]],hd);
+    drapedShell(hips,draped(m.ivory),[[-.170,.193,.134],[-.144,.190,.130],[-.027,.170,.125],[.052,.153,.112]],hd);
   }
   if(blazer) lapels(chest,m,role);
   else if (['maintenance','dining','resort','travel'].includes(role)) collar(chest,m);
@@ -121,7 +121,7 @@ export function dressTorso(hips:T.Bone,spine:T.Bone,chest:T.Bone,m:Cloth,role:st
     const shawl=cut(chest,m.accent,[[.003,.188,.127],[.047,.193,.117],[.089,.115,.080]],hd);
     shawl.rotation.z=.085;
     patch(chest,m.accent,[[.094,.054,.115],[.137,.038,.116],[.122,-.178,.130],[.090,-.146,.133]]);
-    cut(hips,draped(m.primary),[[-.288,.198,.153],[-.248,.191,.146],[-.063,.165,.127],[.058,.138,.106]],hd);
+    drapedShell(hips,draped(m.primary),[[-.288,.198,.153],[-.248,.191,.146],[-.063,.165,.127],[.058,.138,.106]],hd);
   }
   if(role==='maintenance' || travel) {
     cut(hips,m.leather,[[-.018,.150,.116],[.032,.151,.116]],hd);
