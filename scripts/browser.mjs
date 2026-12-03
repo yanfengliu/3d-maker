@@ -41,3 +41,12 @@ export async function waitFrames(page, count = 4, timeoutMs = 10_000) {
     { n: count, ms: timeoutMs },
   );
 }
+
+export async function pauseAt(page, fraction) {
+  if (/Pause/.test(await page.locator('#play').innerText())) await page.click('#play');
+  await page.locator('#timeline').evaluate((input, value) => {
+    input.value = String(value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, fraction);
+  await waitFrames(page, 4);
+}

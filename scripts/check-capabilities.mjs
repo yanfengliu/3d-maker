@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { waitFrames } from './browser.mjs';
+import { pauseAt, waitFrames } from './browser.mjs';
 
 const origin = 'https://polyfork.dev';
 const assetId = 'shopfront-fixture-01';
@@ -356,10 +356,12 @@ export async function verifyCapabilities(browser, originUrl, site, out) {
     await page.waitForFunction(() => window.forgeStudio.getRecipe()?.variation === 'hotel-cast');
     assert.equal(await page.locator('#param-cut').inputValue(), 'faceted');
     await page.selectOption('#param-outfit', 'chef');
-    await waitFrames(page, 4);
+    await pauseAt(page, 0);
     const chefPortrait = await canvasSample(page);
-    await page.selectOption('#param-outfit', 'porter');
     await waitFrames(page, 4);
+    assert.equal((await canvasSample(page)).sig, chefPortrait.sig, 'The portrait must stay fixed between samples');
+    await page.selectOption('#param-outfit', 'porter');
+    await pauseAt(page, 0);
     assert.equal(await page.evaluate(() => window.forgeStudio.getRecipe()?.params?.outfit), 'porter');
     assert.notEqual((await canvasSample(page)).sig, chefPortrait.sig, 'Changing the hotel uniform must change its rendered shape');
     await page.screenshot({ path: join(out, 'hotel-cast-porter.png') });

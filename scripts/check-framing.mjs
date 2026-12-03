@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { waitFrames } from './browser.mjs';
+import { pauseAt, waitFrames } from './browser.mjs';
 import { inventoryFixture } from './check-inventory.mjs';
 
 async function selectClip(page, query, expected) {
@@ -14,15 +14,6 @@ async function selectClip(page, query, expected) {
   assert.equal(await page.locator('#motionName').innerText(), expected);
   await page.click('#clearMotionSearch');
   assert.equal(await page.locator('[data-clip]:visible').count(), 87);
-}
-
-async function pauseAt(page, fraction) {
-  if (/Pause/.test(await page.locator('#play').innerText())) await page.click('#play');
-  await page.locator('#timeline').evaluate((input, value) => {
-    input.value = String(value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, fraction);
-  await waitFrames(page, 4);
 }
 
 async function subjectBounds(page) {
