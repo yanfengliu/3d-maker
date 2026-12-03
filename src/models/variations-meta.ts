@@ -11,6 +11,7 @@ import type {
   SurfaceSpec,
   VariationSummary,
 } from '../capabilities/schema.ts';
+import { hotelCastParams } from './kits/hospitality-params.ts';
 import type { Finish } from './parts.ts';
 
 export type { VariationSummary };
@@ -125,6 +126,15 @@ export function variationKey(template: string, variation?: string): string {
  * Append-only metadata catalog of named model variations (zero Three.js or geometry builder imports).
  */
 export const modelVariationMeta: readonly ModelVariationMeta[] = [
+  {
+    template: 'hospitality-person',
+    id: 'hotel-cast',
+    label: 'Hotel Cast',
+    situation: 'Square-faced guests and staff with planar hair, tailored uniforms and role-specific workwear.',
+    paramSpecs: hotelCastParams,
+    recipe: { name: 'Hotel Cast', primary: '#783446', accent: '#c8a35a',
+      params: { outfit: 'porter', complexion: 'sienna', hair: 'crop', cut: 'faceted' } },
+  },
   {
     template: 'bakery-shopfront',
     id: 'winter-frost',

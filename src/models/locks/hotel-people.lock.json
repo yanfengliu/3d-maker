@@ -153,6 +153,25 @@
         "ChestPin"
       ]
     },
+    "hospitality-person@hotel-cast": {
+      "template": "hospitality-person",
+      "variation": "hotel-cast",
+      "label": "Hotel Cast",
+      "situation": "Square-faced guests and staff with planar hair, tailored uniforms and role-specific workwear.",
+      "recipeHash": "sha256:2d8b8dc96ef667193ac768723e2019c0bd81fc4bf51d5b22cde6beb6b6053db9",
+      "standardHash": "sha256:7dc8ad6fbaa2e2cf2634d437779989e602c5b35960cc9330449aa3b63e966d0a",
+      "hdHash": "sha256:c53bee476fdbb12a01c9ba6556a6ce438555c940bc23355ff7b0abd6e4049d14",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "PocketClip"
+      ],
+      "detachableParts": [
+        "ChestPin"
+      ]
+    },
     "hotel-bellhop-porter@default": {
       "template": "hotel-bellhop-porter",
       "variation": "default",

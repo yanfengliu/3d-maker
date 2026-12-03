@@ -12,6 +12,8 @@ Give new models, variations and dataset releases their own version or ID. Keep a
 
 ## Deterministic craft checks and six-angle visual inspection
 
+Before creating any model or variation, study the closest actual PolyFork model. Use the [authoring skill](../../.agents/skills/author-3d-model/SKILL.md) to inspect its rendered shape and GLB construction, and record which observations guide the original. When there is no exact counterpart, study the nearest comparable subject or construction.
+
 Every procedural model and variation is checked first by enforceable deterministic tests (`src/models/craft-invariants.test.ts`, run inside `npm run verify`) and then visually inspected across all six cardinal directions (`Front`, `Back`, `Left`, `Right`, `Top`, `Bottom`) plus the `3/4` view before locking variations or shipping.
 
 - **Never weaken or bypass `src/models/craft-invariants.test.ts`.** It enforces zero unintended floating components, zero exposed coplanar Z-fighting pairs across all models, watertight 6-direction coverage and zero `DoubleSide` meshes, grounding bounds (`-0.025 <= minY <= 0.08`), detachable-part structural integrity, and PBR material hygiene. Only genuinely levitating fantasy elements may be added to `INTENTIONAL_FLOATING_KEYS` with a documented comment.

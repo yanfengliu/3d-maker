@@ -20,7 +20,7 @@ To verify a release against the airport checkout containing its recorded source 
 
 ## Polyfork dataset
 
-The local dataset is in `dataset/polyfork/`. The 26 November 2026 snapshot contains the publisher’s 3,639-entry public index, a newer complete roster of 3,645 free API records, and two original GLBs. The remaining binaries are available on demand through the studio’s Polyfork search. [Public index](https://github.com/lucas-martinic/polyfork-catalog) · [API](https://polyfork.dev/api)
+The local dataset is in `dataset/polyfork/`. The 2 December 2026 refresh verified 3,815 unique free API records and two complete example GLBs. The separately pinned public index contains 3,639 entries. The original 26 November snapshot contained 3,645 free API records. Other model binaries are available on demand through the studio’s Polyfork search. [Public index](https://github.com/lucas-martinic/polyfork-catalog) · [API](https://polyfork.dev/api)
 
 | Local file | Contents |
 | --- | --- |

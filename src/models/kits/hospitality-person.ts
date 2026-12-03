@@ -3,6 +3,7 @@ import { resolveModelParams, type ModelParamValues } from '../../capabilities/pa
 import { addCharacterMotions, bindCharacterParts, type ClothBend } from '../character';
 import { hardwareMaterial, matteMaterial } from '../kit-materials';
 import { box, group, tube, type Finish } from '../parts';
+import { buildHotelCast } from './hotel-cast';
 import { addFace, faceMaterials } from './hospitality-face';
 import { bone, clothPanel, form, oval } from './hospitality-form';
 import { hospitalityParams } from './hospitality-params';
@@ -122,6 +123,10 @@ function accessories(chest:T.Bone, head:T.Bone, hand:T.Bone, m:Palette, outfit:s
 
 export function buildHospitalityPerson(root:T.Group, p:Finish, detail:boolean, raw?:ModelParamValues) {
   const params=resolveModelParams(hospitalityParams,raw);
+  if (raw?.cut === 'faceted') {
+    buildHotelCast(root,p,detail,params);
+    return;
+  }
   const outfit=String(params.outfit), style=String(params.hair);
   const m=materials(p,String(params.complexion),style,outfit), n=p.hd ? 18 : 10;
   const bends:Bends=new Map();

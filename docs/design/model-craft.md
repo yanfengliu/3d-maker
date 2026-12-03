@@ -89,11 +89,17 @@ This writes full-resolution `front.png`, `back.png`, `left.png`, `right.png`, `t
 - **Articulated clearance**: Rigged hinges/slides sit on visible pivots/tracks and stay attached through their declared motion range.
 - **360-degree finish quality**: Back and side elevations carry cohesive trim, proportions, and silhouette rather than looking unfinished compared to the front 3/4 hero angle.
 
+## Hospitality character references
+
+The Juniper House cast was studied against five PolyFork GLBs under the same camera and lighting. Their heads have a broad brow, square jaw, stepped hair, horizontal eye marks and a nose that projects in profile. Role silhouettes vary at the shoulders, sleeves, apron and shoes. The bellhop’s epaulettes widen the coat, the waiter’s long apron has a visible hem, and the chef’s pleated toque gives the crown a distinct outline. [Bellhop](https://polyfork.dev/asset/bellhop-053c4d), [Waiter](https://polyfork.dev/asset/waiter-73dab1), [Arriving Hotel Guest](https://polyfork.dev/asset/arriving-hotel-guest-b03353), [Carving Chef](https://polyfork.dev/asset/carving-chef-102bf5), [Lounge Bartender](https://polyfork.dev/asset/lounge-bartender-9d425a).
+
+Every nondegenerate triangle in these five references has three matching vertex normals. They range from 3,139 to 4,089 nondegenerate triangles and each uses one untextured vertex-color material, with roughness 0.85 and metalness zero. Use matched front and back views to judge which changes to the outlines and plane breaks survive the game camera.
+
 ## End-to-end authoring procedure
 
 For generating new original procedural models or batch kit variations, follow the five-stage workflow packaged in `.agents/skills/author-3d-model/SKILL.md`:
 
-1. **Kit grammar, brief, and 2D turnaround art**: Reuse shared matte palettes, frame-anchored placement (`bboxFrame`, `placeOnFrame`, `createHingeOnFrame`, `gridFrames`, `ringFrames` in `src/models/kit-frames.ts`), and joinery helpers in `src/models/kit-grammar.ts` / `src/models/kit-materials.ts`, write a part brief, and generate a front+rear 2D reference image before coding geometry.
+1. **Kit grammar, brief, and 2D turnaround art**: Reuse shared matte palettes, frame-anchored placement (`bboxFrame`, `placeOnFrame`, `createHingeOnFrame`, `gridFrames`, `ringFrames` in `src/models/kit-frames.ts`), and joinery helpers in `src/models/kit-grammar.ts` / `src/models/kit-materials.ts`, study the closest actual PolyFork mesh, record its construction in the part brief, and render front and rear three-quarter reference views before coding geometry.
 2. **Parametric model-as-code + static mesh merge**: Declare semantic structural knobs (`ModelParamSpec[]` via `src/capabilities/param-schema.ts`), compress static sub-meshes with `mergeStaticParts()` (`src/models/merge-static.ts`) for compact draw calls, deterministic `tone` vertex-color shading, and optional procedural vertex-color shaders (`colorFn` — `upwardBlendShader`, `heightBandShader`, `grainShader`) while preserving live `primary`/`accent` tint zones and rigged/detachable pivots.
 3. **Truth harness & automatic metadata**: Lock versioned variations (`npm run variations:lock`), verify craft invariants, spatial colliders/clearances/surfaces, measured `ik` (`src/capabilities/ik-derive.ts`), and render all seven views plus `trace.json` (`npm run inspect:model`).
 4. **Fresh-session adversarial visual judge**: Run an isolated read-only subagent reviewing ONLY the brief, 2D reference image, `metrics.json`, and all 7 PNGs; fix every concrete visual defect and re-verify until approved.

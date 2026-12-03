@@ -11,3 +11,7 @@ export const hospitalityParams: readonly ModelParamSpec[] = [
   choice('complexion', 'Complexion', ['umber', 'sienna', 'peach', 'olive', 'ebony']),
   choice('hair', 'Hairstyle', ['crop', 'bun', 'bob', 'curls', 'silver']),
 ];
+
+export const hotelCastParams: readonly ModelParamSpec[] = [
+  ...hospitalityParams, choice('cut', 'Character cut', ['faceted', 'tailored']),
+];

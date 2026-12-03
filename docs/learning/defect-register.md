@@ -1,5 +1,9 @@
 # Studio defect register
 
+## 2026-12-02 — The hotel cast lacked the facial planes and uniform silhouettes of the PolyFork references
+
+The earlier hospitality person used a smoothly shaded ring profile for faces and clothing. Its small eyes, rounded hair and similar uniforms made staff and guests look alike at game distance. The Hotel Cast variation derives its planar construction from five measured publisher GLBs. The cast tests check hard triangle normals across all roles, uniform and headwear dimensions, fastener contact and thigh weights at garment hems. The studio browser gate selects the variation and changes the visible uniform.
+
 ## 2026-12-01 — Original catalog tags confused human characters with robots
 
 The character category applied the person tag to both people and machines. Mixed packs also promoted roles, settings and genres to every member, while broad synonym lookup classified an elephant’s trunk as luggage and bronze as brass. Original model metadata now declares subject identity and mixed-pack attributes. The catalog tests cover exact search, aliases, exclusions, role separation and ambiguous words. The studio browser gate searches for human and robot characters through the inventory controls.

@@ -1,19 +1,19 @@
 ---
 name: author-3d-model
-description: End-to-end procedure for authoring original procedural Three.js models and versioned variations in Form Foundry — from part brief and 2D concept reference through kit-grammar code, semantic structural knobs, static mesh merging with tonal vertex-color jitter, deterministic craft/spatial/IK gates, and fresh-session adversarial visual judging. Use whenever creating one or a batch of original 3D models or kit variations.
+description: End-to-end procedure for authoring original procedural Three.js models and versioned variations in Form Foundry — from direct PolyFork mesh study and part brief through kit-grammar code, semantic structural knobs, static mesh merging with tonal vertex-color jitter, deterministic craft/spatial/IK gates, and fresh-session adversarial visual judging. Use whenever creating one or a batch of original 3D models or kit variations.
 ---
 
 # Authoring Original 3D Models in Form Foundry
 
 Follow this five-stage procedure for every new original model or variation. Keep raw concept art, briefs, and renders inside gitignored `output/` directories, follow [the replacement rules](../../../docs/policies/local-rules.md) when a strictly better version can retire its predecessor without regression or side effects, and keep every `src/**/*.ts` file at or below 500 physical lines.
 
-## Stage 1: Kit Grammar, Part Brief, and 2D Reference Art
+## Stage 1: PolyFork mesh study, part brief and kit grammar
 
-Before writing Three.js geometry, lock the visual and physical spec on paper and in a 2D turnaround image so proportions, back-side craft, and joinery are concrete before coding.
+Before modeling, find the closest PolyFork subject in the dataset or publisher catalog. Open the actual GLB, inspect it from several angles, and examine how its geometry, surface colors, materials and moving parts produce that silhouette. Compare character faces, clothing volumes and joint placement at the intended game-camera distance. When a direct counterpart is absent, study a related model with the same construction problem.
 
-1. Define or reuse a cohesive kit grammar in `src/models/kit-grammar.ts`: shared real-world meter scale (compare against `docs/design/model-craft.md` corpus medians), matte PBR discipline (`roughness: 0.84–0.90`, `metalness: 0` for stone/wood/plaster/cloth; metallic `roughness: 0.42–0.48` strictly for hardware), and 2–3 named colorways.
-2. Write a compact part-list brief at `output/briefs/<slug>/brief.md` naming target W × H × D in meters (`minY = 0` except buoyant watercraft), silhouette load paths, back/side/bottom detail, rigged/detachable node names and motion axes, 2–5 semantic structural knobs, and draw-call budget.
-3. Generate a 2D front-3/4 + rear-3/4 turnaround reference image using the `image-generator` subagent on the studio `#e7e8e1` warm-gray backdrop. Because `image-generator` writes `.jpg` into the conversation artifact directory, copy it to `output/briefs/<slug>/reference.jpg` and inspect it directly with `read_file` before writing geometry.
+1. Record the PolyFork reference ID, source, useful measurements and visible construction decisions in the part brief at `output/briefs/<slug>/brief.md`. Include the target dimensions, load paths, back/side/bottom details, moving parts, structural controls and draw-call budget.
+2. Save front and rear three-quarter views from the actual reference as `output/briefs/<slug>/reference.jpg` under comparable lighting. Use additional concept art when exploring a genuinely new silhouette.
+3. Define or reuse a kit grammar in `src/models/kit-grammar.ts` covering meter scale, material response and colorways. Build original geometry from the brief and compare the result to the observed reference in Stage 4.
 
 ## Stage 2: Parametric Model-as-Code Authoring
 
@@ -77,7 +77,7 @@ Fix every real `MUST-FIX` defect, re-run Stage 3 (`git checkout -- src/models/va
 
 When generating a kit of many original models:
 1. Lock the shared kit grammar (`src/models/kit-grammar.ts` or `src/models/kits/<kit>-grammar.ts`) first and prove one hero model through Stages 1–4 before scaling out.
-2. Fan out independent models in parallel across isolated subagents or `run_workflow` (each owning its own brief, `image-generator` turnaround, dedicated model file, and fresh-session visual judge), while serializing shared registry edits (`src/models/variations.ts`, `src/models/collections/index.ts`, `public/agent-schema.json`, `src/models/variations.lock.json`) on the coordinator branch.
+2. Fan out independent models in parallel across isolated subagents or `run_workflow` (each owning its own brief, PolyFork reference views, dedicated model file, and fresh-session visual judge), while serializing shared registry edits (`src/models/variations.ts`, `src/models/collections/index.ts`, `public/agent-schema.json`, `src/models/variations.lock.json`) on the coordinator branch.
 3. Before merging to `main`:
    - Confirm every `src/**/*.ts` file is `<= 500` physical lines.
    - Run `npm run verify`, `npm run check:studio:ci`, and full `npm run check:studio` (including testing any new `params` controls live in the studio UI).

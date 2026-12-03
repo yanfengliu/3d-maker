@@ -349,6 +349,21 @@ export async function verifyCapabilities(browser, originUrl, site, out) {
     await page.uncheck('[data-detach-part="RoofSnow"]');
     assert.equal((await page.evaluate(() => window.forgeStudio.listParts().detachable.find(p => p.name === 'RoofSnow')?.visible)), false);
 
+    // The hotel must be able to discover the same wardrobe that the studio shows and exports.
+    await page.evaluate(() => window.forgeStudio.selectVariation('default', 'hospitality-person'));
+    await page.waitForFunction(() => window.forgeStudio.getRecipe()?.template === 'hospitality-person');
+    await page.selectOption('#variation', 'hotel-cast');
+    await page.waitForFunction(() => window.forgeStudio.getRecipe()?.variation === 'hotel-cast');
+    assert.equal(await page.locator('#param-cut').inputValue(), 'faceted');
+    await page.selectOption('#param-outfit', 'chef');
+    await waitFrames(page, 4);
+    const chefPortrait = await canvasSample(page);
+    await page.selectOption('#param-outfit', 'porter');
+    await waitFrames(page, 4);
+    assert.equal(await page.evaluate(() => window.forgeStudio.getRecipe()?.params?.outfit), 'porter');
+    assert.notEqual((await canvasSample(page)).sig, chefPortrait.sig, 'Changing the hotel uniform must change its rendered shape');
+    await page.screenshot({ path: join(out, 'hotel-cast-porter.png') });
+
     // Switch via agent API to Relay Drone Cargo Lifter and verify exported GLB self-describes its variation.
     await page.evaluate(() => { window.forgeStudio.selectVariation('cargo-lifter', 'relay-drone'); });
     await page.waitForFunction(() => document.getElementById('sceneName')?.textContent === 'Relay Drone (Cargo Lifter)');
