@@ -84,7 +84,7 @@ When generating a kit of many original models:
    - Confirm every `src/**/*.ts` file is `<= 500` physical lines.
    - Run `npm run verify`, `npm run check:studio:ci`, and full `npm run check:studio` (including testing any new `params` controls live in the studio UI).
    - Remove temporary worktree symlinks and confirm no `output/` files or binaries `> 512 KiB` are staged.
-   - Append a dated line to `docs/devlog/summary.md`, fast-forward merge to `main`, remove the worktree/branch, push `origin/main`, and follow GitHub Actions CI to green.
+   - Write an outcome-first commit message per R24 (no `docs/devlog/`), merge to `main`, push `origin/main`, and follow GitHub Actions CI to green.
 
 ## Composing Multi-Piece Assets (Assemblies & Scenes)
 
