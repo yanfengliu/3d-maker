@@ -158,11 +158,24 @@ describe('venice-lagoon pack metadata, craft invariants, and knob extremes', () 
     const board = model.getObjectByName('DaymarkBoard');
     expect(board).toBeDefined();
     if (!board) return;
-    // Verify DaymarkBoard mounting yokes physically embed inside BOTH front splayed pilings (x = ±0.13..±0.16, y = 2.14 & 2.58)
-    const boardBox = new T.Box3().setFromObject(board);
-    expect(boardBox.min.z).toBeLessThan(0.155);
-    expect(boardBox.max.x).toBeGreaterThanOrEqual(0.14);
-    expect(boardBox.min.x).toBeLessThanOrEqual(-0.14);
+    // Verify rear mounting vertices (z < 0.18) span across BOTH front splayed pilings (x = ±0.13..±0.16);
+    // fails red (-0.026..+0.026) if direct piling yokes are absent when ironCollars is false!
+    let minRearX = Infinity;
+    let maxRearX = -Infinity;
+    const v = new T.Vector3();
+    board.traverse(obj => {
+      if (!(obj instanceof T.Mesh)) return;
+      const pos = (obj.geometry as T.BufferGeometry).getAttribute('position');
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+        if (v.z < 0.18) {
+          if (v.x < minRearX) minRearX = v.x;
+          if (v.x > maxRearX) maxRearX = v.x;
+        }
+      }
+    });
+    expect(minRearX).toBeLessThanOrEqual(-0.14);
+    expect(maxRearX).toBeGreaterThanOrEqual(0.14);
     const audit = auditModelCraft(model);
     expect(audit.floatingComponents).toEqual([]);
     expect(audit.exposedZFightPairs).toEqual([]);
