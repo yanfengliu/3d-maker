@@ -26,6 +26,6 @@ export function makeObjectPackMeta(
     accent,
     description,
     pack,
-    ...(tags === null ? {} : { tags: tags.split(' ') }),
+    ...(tags === null ? {} : { tags: tags === '' ? [] : tags.split(' ') }),
   }));
 }
