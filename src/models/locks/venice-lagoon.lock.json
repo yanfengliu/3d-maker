@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "entries": {
+    "venetian-bricola@default": {
+      "template": "venetian-bricola",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-pile lashed oak navigation dolphin with waterline wear, collars, and daymark.",
+      "recipeHash": "sha256:4ef54ea074b7fd7b5b84ed35c9c35f7d050a2ed5755cdab9d414a53850e13e1f",
+      "standardHash": "sha256:f9c8b5b4904144450b023243b28782ad09662d63474917b4414b57ed130417dd",
+      "hdHash": "sha256:2110f067b2265f7963cc6e24987bad3b4f372b0f3af5d9685632056350ec411b",
+      "clips": [
+        "Lagoon breeze"
+      ],
+      "riggedParts": [
+        "ChannelVane"
+      ],
+      "detachableParts": [
+        "DaymarkBoard"
+      ]
+    },
+    "venetian-gondolier@default": {
+      "template": "venetian-gondolier",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Rigged Venetian gondolier in striped maglia jersey, neckerchief, and boater hat.",
+      "recipeHash": "sha256:65413a31b8335c20ff58d0c37fc3a253fa6c826734fd5a60def7982487b1bafb",
+      "standardHash": "sha256:960a42696c6f049801d12ba293f66dac8567f74a9942c1abfbff391f3983c87c",
+      "hdHash": "sha256:4a2d86a300572ed8dd973e1cf8e2fa647c848283c7f23821c4166f5e33ea6002",
+      "clips": [
+        "Idle",
+        "Walk"
+      ],
+      "riggedParts": [
+        "OarBadge"
+      ],
+      "detachableParts": [
+        "PagliettaHat"
+      ]
+    },
+    "venetian-handcart-porter@default": {
+      "template": "venetian-handcart-porter",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Stair-climbing carrello handcart with alloy frame, spoked wheels, and strapped crates.",
+      "recipeHash": "sha256:0b1ed0923dca33f7c98bb3be539be81d1ca59b3ccf3c3bdfc2ba53bffdb7d734",
+      "standardHash": "sha256:2041b193cdf46df800c0ae9923d5db0a163b358a6924695d13b7dbea5913245f",
+      "hdHash": "sha256:88e14a710e064be7c671f3683f967f5f422015763003a573afe35e567544f827",
+      "clips": [
+        "Bridge roll"
+      ],
+      "riggedParts": [
+        "WheelAxle"
+      ],
+      "detachableParts": [
+        "CargoCrateStack"
+      ]
+    },
+    "venetian-refuse-barge@default": {
+      "template": "venetian-refuse-barge",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Lagoon work barge with twin lidded waste skips, tire fenders, and deck crane.",
+      "recipeHash": "sha256:e68c4f642fe8a1f7ed2d4b23fd1bed278d9ff11c397ec0d955f442ab317843f9",
+      "standardHash": "sha256:f3dffdf219ab520bf12af15f9cb9aadf11fad96244e0047bded747f0c491ec68",
+      "hdHash": "sha256:eb01a6c3f2e0fb3158b0dc75bc9c5b20815629c9c90087d4af158457f24e047d",
+      "clips": [
+        "Skip hoist"
+      ],
+      "riggedParts": [
+        "DeckCrane",
+        "CraneJib"
+      ],
+      "detachableParts": [
+        "TwinWasteSkips"
+      ]
+    },
+    "venetian-street-lantern@default": {
+      "template": "venetian-street-lantern",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Fluted cast-iron ferale lamppost on an Istrian plinth with scrolled glazed cage.",
+      "recipeHash": "sha256:4738bc3c0e66780a7fc591a73135e1d36fceea68b78e02301d156ff200962eef",
+      "standardHash": "sha256:8c1eb381711947da31bd7ea5dfdab177f54c25d7a3dfb8f550864fba31263177",
+      "hdHash": "sha256:99a706b1f51da47fba82fb420a2606cbf89bd1e364601201ad75ef2e7492a320",
+      "clips": [
+        "Service check"
+      ],
+      "riggedParts": [
+        "AccessDoor"
+      ],
+      "detachableParts": [
+        "LanternCrown"
+      ]
+    },
+    "venetian-vaporetto@default": {
+      "template": "venetian-vaporetto",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Venetian waterbus with bow boarding well, wheelhouse, glazed salon, and radar.",
+      "recipeHash": "sha256:8d23570f523b9c82a84eebe4fbe5b3c81cb0c532c3ae568e0c886ead1baaba42",
+      "standardHash": "sha256:f491a8af23c08f8e5dcdfe644ee1eefc7d4b3a3b84be92f2f267dc32bdf452f9",
+      "hdHash": "sha256:9c1db42eea9a28a245f37479f98caddc759dccf103fdc80a5d5b8df975da7057",
+      "clips": [
+        "Canal cruise"
+      ],
+      "riggedParts": [
+        "RadarScanner",
+        "SternRudder"
+      ],
+      "detachableParts": [
+        "LifebuoySet"
+      ]
+    },
+    "venetian-water-taxi@default": {
+      "template": "venetian-water-taxi",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Varnished mahogany motoscafo with flared bow, raked windshield, sunroof, and cockpit.",
+      "recipeHash": "sha256:d9d0303d5d72269401bb667386b7dde67d8859a0e6f3d7cfa2bb6d64f957cc97",
+      "standardHash": "sha256:4c8e7577c14cfa0a8edc47c8410ac34f6c32cf6b133aaa70f925b4234f8e1714",
+      "hdHash": "sha256:c7a8a259f14ae58e124655fb818e4d9eab9ec27093719ec6e5a8b4ec2137f0c1",
+      "clips": [
+        "Lagoon arrival"
+      ],
+      "riggedParts": [
+        "SlidingSunroof",
+        "SteeringWheel"
+      ],
+      "detachableParts": [
+        "AftBaggageDeck"
+      ]
+    },
+    "venetian-wellhead@default": {
+      "template": "venetian-wellhead",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Octagonal Istrian marble vera da pozzo wellhead with plinth, bosses, and dome lid.",
+      "recipeHash": "sha256:701357f560d0eba22f3d71e31d346cadfe721532f537238e1d6f436475535ad2",
+      "standardHash": "sha256:65fd24b912ea1676b5064420df525173481532065cb7b997358c505f86fb85a1",
+      "hdHash": "sha256:5a29c6a7e6393c8cbf8e97fa4a42810b0eadefe87ed179c98d759621f5bc7785",
+      "clips": [
+        "Well inspection"
+      ],
+      "riggedParts": [
+        "DomeLid"
+      ],
+      "detachableParts": [
+        "WaterBucket"
+      ]
+    }
+  },
+  "repairs": []
+}
