@@ -127,4 +127,44 @@ describe('venice-lagoon pack metadata, craft invariants, and knob extremes', () 
       }
     },
   );
+
+  it('produces 4 distinct Skin colors across all venetian-gondolier complexion presets', () => {
+    const entry = catalog.find(c => c.id === 'venetian-gondolier');
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    const hexes = new Set<string>();
+    for (const complexion of ['fair', 'olive', 'tan', 'brown']) {
+      const model = buildModel({ ...entry.recipe, quality: 'standard', params: { complexion } });
+      let skinHex = '';
+      model.traverse(obj => {
+        if (!(obj instanceof T.Mesh)) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat instanceof T.MeshStandardMaterial && mat.name === 'Skin') skinHex = '#' + mat.color.getHexString();
+        }
+      });
+      expect(skinHex, `Skin color for ${complexion}`).not.toBe('');
+      hexes.add(skinHex);
+    }
+    expect(hexes.size).toBe(4);
+  });
+
+  it('keeps venetian-bricola DaymarkBoard physically anchored to front pilings when ironCollars is false', () => {
+    const entry = catalog.find(c => c.id === 'venetian-bricola');
+    expect(entry).toBeDefined();
+    if (!entry) return;
+    const model = buildModel({ ...entry.recipe, quality: 'standard', params: { daymarkSign: true, ironCollars: false } });
+    model.updateWorldMatrix(true, true);
+    const board = model.getObjectByName('DaymarkBoard');
+    expect(board).toBeDefined();
+    if (!board) return;
+    // Verify DaymarkBoard mounting yokes physically embed inside BOTH front splayed pilings (x = ±0.13..±0.16, y = 2.14 & 2.58)
+    const boardBox = new T.Box3().setFromObject(board);
+    expect(boardBox.min.z).toBeLessThan(0.155);
+    expect(boardBox.max.x).toBeGreaterThanOrEqual(0.14);
+    expect(boardBox.min.x).toBeLessThanOrEqual(-0.14);
+    const audit = auditModelCraft(model);
+    expect(audit.floatingComponents).toEqual([]);
+    expect(audit.exposedZFightPairs).toEqual([]);
+  });
 });

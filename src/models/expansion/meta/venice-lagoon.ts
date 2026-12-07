@@ -43,7 +43,7 @@ const ROWS: readonly Row[] = [
 
 export const veniceLagoonMeta: readonly ExpansionMetaItem[] = ROWS.map(([id, browseCategory, name, primary, accent, description, tags, params, scaleClass = 'studio'], idx) => ({
   id,
-  code: `VN-0${String(idx + 1)}`,
+  code: `VN-${String(idx + 1).padStart(2, '0')}`,
   category: browseCategory === 'character' ? 'Character' : 'Object',
   browseCategory,
   name,

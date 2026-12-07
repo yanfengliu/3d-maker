@@ -471,12 +471,16 @@ export function buildVenetianBricola(root: T.Group, p: Finish, detail: boolean, 
   arrow.rotation.x = Math.PI / 2;
   gBox(vane, [0, 0.05, -0.19], [0.032, 0.14, 0.12], m.accent, hd, 0.004);
 
-  // Detachable Venetian diamond DaymarkBoard embedded solidly into bracket & tightened front collars (0 floating gap!)
+  // Detachable Venetian diamond DaymarkBoard embedded solidly into bracket, collars, and (when collars off) direct piling yokes
   const board = group(root, 'DaymarkBoard', [0, 2.36, 0.262]);
   if (daymarkSign) {
     gBox(board, [0, 0, -0.022], [0.042, 0.48, 0.03], m.iron, hd, 0.004);
     gBox(board, [0, -0.22, -0.068], [0.052, 0.034, 0.11], m.iron, hd, 0.004);
     gBox(board, [0, 0.22, -0.084], [0.052, 0.034, 0.14], m.iron, hd, 0.004);
+    if (!ironCollars) {
+      gBox(board, [0, -0.22, -0.107], [0.3, 0.034, 0.032], m.iron, hd, 0.004);
+      gBox(board, [0, 0.22, -0.125], [0.25, 0.034, 0.032], m.iron, hd, 0.004);
+    }
     const outer = gBox(board, [0, 0, 0.001], [0.3, 0.3, 0.028], m.accent, hd, 0.006);
     outer.rotation.z = Math.PI / 4;
     const inner = gBox(board, [0, 0, 0.016], [0.19, 0.19, 0.014], m.cream, hd, 0.004);

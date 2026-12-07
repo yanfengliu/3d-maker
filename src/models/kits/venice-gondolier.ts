@@ -234,13 +234,21 @@ function attachPagliettaBoater(head: T.Bone, m: Cloth, hd: boolean, detail: bool
   mergeStaticParts(hat, { tone: 0.12, seed: 606, namePrefix: 'PagliettaHat' });
 }
 
+const COMPLEXION_MAP: Readonly<Record<string, string>> = {
+  fair: 'peach',
+  olive: 'olive',
+  tan: 'sienna',
+  brown: 'ebony',
+};
+
 export function buildVenetianGondolier(root: T.Group, p: Finish, detail: boolean, raw?: ModelParamValues): void {
   const meta = veniceLagoonMeta.find(item => item.id === 'venetian-gondolier');
   const params = resolveModelParams(meta?.params, raw);
   const hd = p.hd;
   const style = String(params.hair ?? 'short');
   const rowsPerBand = String(params.stripeStyle ?? 'classic') === 'broad' ? 2 : 1;
-  const m = castMaterials(p, String(params.complexion ?? 'olive'), style, 'leisure');
+  const skinKey = COMPLEXION_MAP[String(params.complexion ?? 'olive')] ?? 'olive';
+  const m = castMaterials(p, skinKey, style, 'leisure');
   const stripeMat = new T.MeshStandardMaterial({
     name: 'Striped maglia',
     color: '#ffffff',
