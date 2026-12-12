@@ -73,18 +73,18 @@ Prompt template for the judge:
 You are a strict, adversarial 3D asset visual judge in a fresh session. Read only the brief, reference image, metrics.json, and all 7 studio PNGs (perspective, front, back, left, right, top, bottom). Reject unless the model holds up from all 6 angles against the brief and reference art. Check: (1) silhouette and proportions vs reference, (2) 360-degree joinery, load paths, mitered joints, and flush contact (no floating parts, clipping, or awkward stubs), (3) matte surface harmony and seam-free curves/shingles/rails, (4) back/side/top/bottom completeness, (5) draw calls and triangle efficiency (note inspect:model renders HD and ground shadows can trip viewport edge flags — distinguish shadows from real clipping). Return VERDICT: APPROVE or REJECT, numbered MUST-FIX DEFECTS citing exact PNG files and concrete fixes, and optional MINOR POLISH. Do not edit files.
 ```
 
-Fix every real `MUST-FIX` defect, re-run Stage 3 (`git checkout -- src/models/variations.lock.json` before `npm run variations:lock` while the variation is still unreleased on your branch), and invoke a fresh judge session until `APPROVE` (cap at 5 repair rounds per fleet rule `[R11]`; if stuck after 2 similar failures, rethink the geometry construction).
+Fix every real `MUST-FIX` defect, re-run Stage 3 (for an unreleased variation, undo only your own lock entry before `npm run variations:lock` and preserve other writers’ changes), and invoke a fresh judge session until `APPROVE` (cap at 5 repair rounds per fleet rule `[R11]`; if stuck after 2 similar failures, rethink the geometry construction).
 
 ## Stage 5: Scaling to Batches and Shipping
 
 When generating a kit of many original models:
 1. Lock the shared kit grammar (`src/models/kit-grammar.ts` or `src/models/kits/<kit>-grammar.ts`) first and prove one hero model through Stages 1–4 before scaling out.
-2. Fan out independent models in parallel across isolated subagents or `run_workflow` (each owning its own brief, PolyFork reference views, dedicated model file, and fresh-session visual judge), while serializing shared registry edits (`src/models/variations.ts`, `src/models/collections/index.ts`, `public/agent-schema.json`, `src/models/variations.lock.json`) on the coordinator branch.
-3. Before merging to `main`:
+2. Fan out independent models in parallel on `main` across subagents or `run_workflow` (each owning its own brief, PolyFork reference views, dedicated model file, and fresh-session visual judge), while serializing shared registry edits (`src/models/variations.ts`, `src/models/collections/index.ts`, `public/agent-schema.json`, `src/models/variations.lock.json`) through the coordinator.
+3. Before committing the batch on `main`
    - Confirm every `src/**/*.ts` file is `<= 500` physical lines.
    - Run `npm run verify`, `npm run check:studio:ci`, and full `npm run check:studio` (including testing any new `params` controls live in the studio UI).
-   - Remove temporary worktree symlinks and confirm no `output/` files or binaries `> 512 KiB` are staged.
-   - Write an outcome-first commit message per R24 (no `docs/devlog/`), merge to `main`, push `origin/main`, and follow GitHub Actions CI to green.
+   - Confirm no `output/` files or binaries `> 512 KiB` are staged.
+   - Write an outcome-first commit message per R24 (no `docs/devlog/`), commit directly on `main`, push to `origin/main`, and follow GitHub Actions CI to green.
 
 ## Composing Multi-Piece Assets (Assemblies & Scenes)
 
