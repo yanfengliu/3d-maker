@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "entries": {
+    "peninsula-california-ranch@default": {
+      "template": "peninsula-california-ranch",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Single-story California Ranch with hipped roof, porch, and garage.",
+      "recipeHash": "sha256:9673ed86c126aceefe15ca626e47bf095d397e201949edd41c2034101546f078",
+      "standardHash": "sha256:3de645d196c4f1ee7c1db38d524e329c25a816ab90cbbd9314dca59b60c1d4e1",
+      "hdHash": "sha256:d1d1d01f39987caa6a04513014be7dd22e67c5ad216e66a3b886b342846c35ee",
+      "clips": [
+        "Front door welcome"
+      ],
+      "riggedParts": [
+        "FrontDoor"
+      ],
+      "detachableParts": [
+        "BrickChimney"
+      ]
+    },
+    "peninsula-craftsman-bungalow@default": {
+      "template": "peninsula-craftsman-bungalow",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Bay Area Craftsman bungalow with stone piers, eaves, and chimney.",
+      "recipeHash": "sha256:686cdaf8a9748cc22369bcb1c548524c5486be34e773d18147eb16469cd47196",
+      "standardHash": "sha256:6f866b5fbfa5800838a0ca7598e33bb6f03efa6ac1b0a4dfd8f4c6e4c6a33a1c",
+      "hdHash": "sha256:6dd20fee407528dfd8a03fc63b918c1cd0c022dec9578c7bab6683eb32eafa45",
+      "clips": [
+        "Front door welcome"
+      ],
+      "riggedParts": [
+        "FrontDoor"
+      ],
+      "detachableParts": [
+        "StoneChimney"
+      ]
+    },
+    "peninsula-midcentury-eichler@default": {
+      "template": "peninsula-midcentury-eichler",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Peninsula Mid-Century Eichler with clerestory roof and exposed beams.",
+      "recipeHash": "sha256:dbca43a0dcfd77738b3dd305f4cac01728aeed6173a14d9cf29367b350864f08",
+      "standardHash": "sha256:92368a65faf59f085cfd7309a87590eb33c921e660ee61c8af44a88f9873dacd",
+      "hdHash": "sha256:1a879b80f1dd22a57603a9118282fc3cc913272eab173c7749db6a9b186d311b",
+      "clips": [
+        "Front door welcome"
+      ],
+      "riggedParts": [
+        "FrontDoor"
+      ],
+      "detachableParts": [
+        "ModernFlue"
+      ]
+    },
+    "peninsula-spanish-mission@default": {
+      "template": "peninsula-spanish-mission",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Spanish Mission stucco home with terracotta roof and mission parapet.",
+      "recipeHash": "sha256:4b53ca9f323ef5281c07cee7f8a62c63f55f378f3167c81bc7378064bc4af3cf",
+      "standardHash": "sha256:da9d5afe8f45877556f3e74b9cdb8ac5be207d164dfc1992539e26155ed4c749",
+      "hdHash": "sha256:42a7d97027efa7120ba4b4ab3e6a09f1a9a21ea139a056132b18833d3cd822f0",
+      "clips": [
+        "Front door welcome"
+      ],
+      "riggedParts": [
+        "FrontDoor"
+      ],
+      "detachableParts": [
+        "MissionChimney"
+      ]
+    },
+    "peninsula-two-story-bay@default": {
+      "template": "peninsula-two-story-bay",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Two-story Peninsula home with upper bay window over garage and porch.",
+      "recipeHash": "sha256:6474817e815a343e6f00ade4e837d62b5df1c8f2f6b199f09050688697a53c0d",
+      "standardHash": "sha256:c1b67024bf74aeb711c658fc4b2d3bcb6003ead7f56e4f4c1d9f5cf4689891c4",
+      "hdHash": "sha256:3a1f41a51bbefe481ec4187b2945d2ddeade965346f07152d31b4e5dd9100fbf",
+      "clips": [
+        "Front door welcome"
+      ],
+      "riggedParts": [
+        "FrontDoor"
+      ],
+      "detachableParts": [
+        "SideBrickChimney"
+      ]
+    }
+  },
+  "repairs": []
+}

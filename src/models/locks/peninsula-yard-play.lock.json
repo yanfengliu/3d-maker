@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "entries": {
+    "backyard-bbq-grill-station@default": {
+      "template": "backyard-bbq-grill-station",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Hooded stainless gas BBQ grill with side shelves and red cooler.",
+      "recipeHash": "sha256:ac4579fc1d54acc3d77f5b320db89d03edf90eeb549c1738c8b41a98daebd40f",
+      "standardHash": "sha256:d5b4f2537e2fd7160c53e6596cce8ef26d071208f421359ac266c2cfad0fbbe0",
+      "hdHash": "sha256:f1b3578e265e232dd5c25768c151d8e99fabb1279e1db7503349a6b73aff430f",
+      "clips": [
+        "Hood open"
+      ],
+      "riggedParts": [
+        "GrillHood"
+      ],
+      "detachableParts": [
+        "PatioCooler"
+      ]
+    },
+    "backyard-doghouse@default": {
+      "template": "backyard-doghouse",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Pitched shingled redwood doghouse with bone sign and water bowl.",
+      "recipeHash": "sha256:9ba281f3de5b3938be257f057a13ebee20a427699d531e03af38ee3bc484538b",
+      "standardHash": "sha256:9f77c23b4013b2f6d19410c4acb31615e8086b0bdbd99055817c047635c5c464",
+      "hdHash": "sha256:0036af23d08ecd8ec6dfab1a14648b99a3d4615caedb9ab40e5763cef9b9b443",
+      "clips": [
+        "Sign sway"
+      ],
+      "riggedParts": [
+        "BoneSign"
+      ],
+      "detachableParts": [
+        "WaterBowl"
+      ]
+    },
+    "backyard-soccer-goal@default": {
+      "template": "backyard-soccer-goal",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Tubular backyard soccer goal with angled stanchions, net, and ball.",
+      "recipeHash": "sha256:3b94f1c3defca634fe2ea3ab8be4bdd53a0499ff4d6c9aa3ac89cfdb9a3b9eb6",
+      "standardHash": "sha256:43d8755f7e0c9273f5763d1fbcb645656a1aa78bef79e7b60e86e990e4639a87",
+      "hdHash": "sha256:60035a94de9d39b938a487b29c14723d5e1c4dee72b3165316904ac210a056ad",
+      "clips": [
+        "Ball roll"
+      ],
+      "riggedParts": [
+        "SoccerBall"
+      ],
+      "detachableParts": [
+        "SoccerBall"
+      ]
+    },
+    "backyard-trampoline@default": {
+      "template": "backyard-trampoline",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Circular trampoline with W-legs, spring pad, net poles, and ladder.",
+      "recipeHash": "sha256:bb4f67207cc0080cb983dad973f992057792644e90ae63c264dfa790674a0e57",
+      "standardHash": "sha256:1a997c8d6c30f011c5cdc731ccea835c01a737ee68b1675c31e2326d0909a3ca",
+      "hdHash": "sha256:76e6b46396996b21e44047b098f933091d490d882791897b0af486fc60446984",
+      "clips": [
+        "Bounce sway"
+      ],
+      "riggedParts": [
+        "BounceBall"
+      ],
+      "detachableParts": [
+        "AccessLadder"
+      ]
+    },
+    "inflatable-kiddie-pool@default": {
+      "template": "inflatable-kiddie-pool",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Three-ring inflatable wading pool with rubber duck and beach ball.",
+      "recipeHash": "sha256:bc72e442ed2df8344eec04ecf4741ae911d6d1a37149243a76ca165cd1f874d1",
+      "standardHash": "sha256:2fc9f170fd6d0c236ab02ac8674ce13c5cf25a1dbf734e977a188c3ea10ca226",
+      "hdHash": "sha256:4691b1fa6a46cb7335df2286a0f7aa088231c6b203a31094626040c5d20f9e61",
+      "clips": [
+        "Duck bob"
+      ],
+      "riggedParts": [
+        "FloatingDuck"
+      ],
+      "detachableParts": [
+        "PoolToys"
+      ]
+    },
+    "kids-ride-on-toy-car@default": {
+      "template": "kids-ride-on-toy-car",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Red-and-yellow kids ride-on coupe with chunky wheels and headlights.",
+      "recipeHash": "sha256:7d47beff1910ae0cc7c8d0673287b4bc8d574997362c7f3034dc6125e78e9abc",
+      "standardHash": "sha256:b9bda0c7f67c42cb56ef5757ff7357d57e88d3ef4b9cd981811ff7c29010fc68",
+      "hdHash": "sha256:cececa32009b6ea2866d6ea95f4194037d668b02219bd721d8e9673bb8d58099",
+      "clips": [
+        "Steer wiggle"
+      ],
+      "riggedParts": [
+        "SteeringWheel"
+      ],
+      "detachableParts": [
+        "RoofHandle"
+      ]
+    },
+    "kids-wooden-sandbox@default": {
+      "template": "kids-wooden-sandbox",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cedar corner-benched sandbox with sandcastle, bucket, and shovel.",
+      "recipeHash": "sha256:557b988dedbde8d008812b7072a389cb1461e224e9ab1b07ded40308794ee5c8",
+      "standardHash": "sha256:fe106e52487fff8fe068145bd0669b69ef52e84166e470026ebf0d0f25a32f7d",
+      "hdHash": "sha256:8d73bc77049f16501e0dfb00b53b5fa3d461fdc14c9855f70d317205f86b3cc4",
+      "clips": [
+        "Pennant flutter"
+      ],
+      "riggedParts": [
+        "CastlePennant"
+      ],
+      "detachableParts": [
+        "SandboxToys"
+      ]
+    },
+    "pool-float-ring-set@default": {
+      "template": "pool-float-ring-set",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Flamingo-coral inflatable swim ring with beach ball and foam noodle.",
+      "recipeHash": "sha256:4645066d30cf499e1bdbc9c31c3c704e11e8a92cea189cbe2f5da0dc8a1252a2",
+      "standardHash": "sha256:f9f800f24182fcbff7562365c4dea656fafcbbbf3286e95d8c89130f3b88af71",
+      "hdHash": "sha256:6073a4114aca037c8312615ee0be98ad2870658177431cc57d95d1f7c19c3be3",
+      "clips": [
+        "Float rock"
+      ],
+      "riggedParts": [
+        "FloatBeachBall"
+      ],
+      "detachableParts": [
+        "FloatBeachBall"
+      ]
+    },
+    "wooden-swing-set@default": {
+      "template": "wooden-swing-set",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Cedar A-frame swing set with play fort, ladder, and green slide.",
+      "recipeHash": "sha256:8948b569c99c76324cd3fccd32e75d527cdbe4365b64673daca17a506371b4b7",
+      "standardHash": "sha256:76117debc625c0c4155f92b69991b6c7fbbd84c6a2d030fd5af26b908b929a5d",
+      "hdHash": "sha256:6130ef83525153f2d20e76b0943ce0c5e2e190f76e0f6026e268a59f819ffb5f",
+      "clips": [
+        "Swing rock"
+      ],
+      "riggedParts": [
+        "LeftSwing",
+        "RightSwing"
+      ],
+      "detachableParts": [
+        "PlaySlide"
+      ]
+    }
+  },
+  "repairs": []
+}

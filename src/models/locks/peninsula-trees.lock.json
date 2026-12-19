@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "entries": {
+    "california-coast-live-oak@default": {
+      "template": "california-coast-live-oak",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Gnarled coast live oak with flared roots, boughs, and matte canopy.",
+      "recipeHash": "sha256:f6066a2e4f80b8d3e27cbf5f149e7fcb73aaaa24bfed0428c34306fd8fbf2ee9",
+      "standardHash": "sha256:c4f85aa772e215648dc3303d2a14e08af4c8b7cd0c476a235474064a1751cb5d",
+      "hdHash": "sha256:9996b5d0a7beb925d63baf1e6bc3437041c3eceda75e1869d3587266bd152ea5",
+      "clips": [
+        "Breeze sway"
+      ],
+      "riggedParts": [
+        "OakCanopy"
+      ],
+      "detachableParts": [
+        "LowerBough"
+      ]
+    },
+    "california-garden-shrub@default": {
+      "template": "california-garden-shrub",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Multi-stemmed coastal garden shrub with layered leaves and flower buds.",
+      "recipeHash": "sha256:6fca08d88626b8fcefcd2c1a56a501d5f1991741db83bd9122c42d3d230d5be7",
+      "standardHash": "sha256:e131085adaa752f558452a6aa8a76624acd1eb356ec7bdd31241ab8fc7616469",
+      "hdHash": "sha256:2979a6313f684ee5d0e3d8d2543c2ab7bdd4a6a3e6593c9b930b0dc27c5b033e",
+      "clips": [
+        "Breeze sway"
+      ],
+      "riggedParts": [
+        "ShrubFoliage"
+      ],
+      "detachableParts": [
+        "TopBlossom"
+      ]
+    },
+    "italian-cypress-tree@default": {
+      "template": "italian-cypress-tree",
+      "variation": "default",
+      "label": "Default",
+      "situation": "California Italian cypress with bark trunk and tufted vertical fronds.",
+      "recipeHash": "sha256:cd5692ec612c4ec2be159d5e739289777f06f49c8620b13cee4d648bd27bf89d",
+      "standardHash": "sha256:07f2dd395e6423070ebb56f4d1d04845cc704ef28aefba0c1ff8a0a21947b630",
+      "hdHash": "sha256:eb1beb7ab787f1f0bc4241431228c08de485e1cde5b0311776f31643bcf6ddea",
+      "clips": [
+        "Breeze sway"
+      ],
+      "riggedParts": [
+        "CypressFoliage"
+      ],
+      "detachableParts": [
+        "SpireTuft"
+      ]
+    },
+    "ornamental-flowering-tree@default": {
+      "template": "ornamental-flowering-tree",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Peninsula flowering street tree with forked limbs and pink blossoms.",
+      "recipeHash": "sha256:7ee437a5c6c99236f3615ac971a93b425ebeddce51bc61827adf5568ce5bbf71",
+      "standardHash": "sha256:482d4b6664770f8a82abcc0256ef0e5f2c7a0bde3cda18ab4fa639c4c20dbec5",
+      "hdHash": "sha256:1a7d3a9a3567ee28b654d192866ae1088b2446487fda14386a2605d8905c4651",
+      "clips": [
+        "Breeze sway"
+      ],
+      "riggedParts": [
+        "BlossomCrown"
+      ],
+      "detachableParts": [
+        "BlossomTop"
+      ]
+    },
+    "peninsula-broadleaf-tree@default": {
+      "template": "peninsula-broadleaf-tree",
+      "variation": "default",
+      "label": "Default",
+      "situation": "Bay Area sycamore street tree with forked limbs and airy leaf pads.",
+      "recipeHash": "sha256:9e03a955f1b96d62387fb6c573c5bdc435ea242e5e44663c1be80031f33c3ba7",
+      "standardHash": "sha256:2dedcae327ba986642effd39725f26e5cdb74123431eda8da41b666c0f8b37e0",
+      "hdHash": "sha256:9e9b15552def66aea4ec6eed33b5b14c20cef166190843954cc0f1a65b67f3ba",
+      "clips": [
+        "Breeze sway"
+      ],
+      "riggedParts": [
+        "BroadleafCrown"
+      ],
+      "detachableParts": [
+        "CrownPeak"
+      ]
+    }
+  },
+  "repairs": []
+}
