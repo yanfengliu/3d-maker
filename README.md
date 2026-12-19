@@ -1,6 +1,6 @@
 # Form Foundry
 
-Browse and edit 3D assets on one desktop page. The inventory combines six studio originals, the free PolyFork catalog and your saved assets. Search by name or choose a category, then select a thumbnail to open it in the adjacent three.js editor. Your search, filters and page stay in place while you customize, animate or export the model.
+Browse and edit 3D assets on one desktop page. The inventory combines procedural studio originals, the free PolyFork catalog and your saved assets. Search by name or choose a category, then select a thumbnail to open it in the adjacent three.js editor. Your search, filters and page stay in place while you customize, animate or export the model.
 
 [Open the studio](https://yanfengliu.github.io/3d-maker/)
 
@@ -18,7 +18,7 @@ Use Node 24. Run `npm ci`, then `npm run dev`. For a production build and checks
 
 Choose a humanoid. **Properties** and **Animation** appear together beneath the viewport. The first clip plays when an asset opens. Search by motion and click any clip to play it immediately. Choose **Play all clips** to cycle through the whole list. Press **Space** to pause or resume. Pause to scrub a pose. Compatible PolyFork humanoids can use all 85 downloadable CC0 motions. Field Pilot and Survey Bot also keep their two original cycles. Exporting a GLB includes the entire available set even if you never previewed it. Animals, machines and unsupported rigs retain their embedded clips.
 
-[Studio and PolyFork website comparison](docs/design/polyfork-comparison.md) · [Motion source and credits](docs/dataset.md#character-motion-library)
+[Motion source and credits](docs/dataset.md#character-motion-library)
 
 ## Use an asset in a game
 
@@ -38,7 +38,7 @@ mixer.clipAction(character.animations.find(clip => clip.name === 'Walk')).play()
 // In your game's frame update, call mixer.update(deltaSeconds).
 ```
 
-The six original templates and SDK are available under the [MIT license](LICENSE). For PolyFork’s free assets, its license allows inclusion in commercial games. Its free meshes can also be redistributed under CC BY 4.0 with the source credit and changes indicated. PolyFork’s HD editions use its paid offering. [PolyFork licensing](https://polyfork.dev/licensing)
+The original templates and SDK are available under the [MIT license](LICENSE). For PolyFork’s free assets, its license allows inclusion in commercial games. Its free meshes can also be redistributed under CC BY 4.0 with the source credit and changes indicated. PolyFork’s HD editions use its paid offering. [PolyFork licensing](https://polyfork.dev/licensing)
 
 ## Work with an agent
 
